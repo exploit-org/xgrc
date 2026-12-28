@@ -1,0 +1,797 @@
+controls:
+  - id: governance.independent-approval
+    area: Governance
+    owner: decisions
+    title: Independent policy approval
+    objective: Policies are approved by somebody other than their author.
+    checks:
+      - id: register.policy-second-person
+        title: Every policy in effect was approved by somebody other than its author
+        label: Approved by a second person
+        action: Get an independent approval
+        why: The author decided alone, so nobody else has looked for mistakes.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the policy and choose Edit
+              Send the draft for approval
+              Another approver reviews and approves it
+        fact: register.policies
+        expression: independentApproval
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Have the next version approved by somebody who did not write it.
+        examples:
+          proven: { topic: access-control, effective: true, answered: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken: { topic: access-control, effective: true, answered: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: false }
+
+  - id: governance.risk-method
+    area: Risk
+    owner: security
+    title: Risk assessment method
+    objective: Rating scales, the acceptance limit and the risk decider are defined.
+    checks:
+      - id: register.method-recorded
+        title: The risk assessment method is recorded
+        label: Method recorded
+        action: Record the risk assessment method
+        why: Two people can rate the same risk differently, because they have no common scale.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the method under Risks
+              Confirm or change the scales for likelihood and impact, and the matrix
+              Set the highest acceptable level
+              Select the person who decides on risks above it, and save. This needs a second person
+        fact: register.method
+        expression: recorded
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Record the scales, the acceptable level and the risk decider.
+        examples:
+          proven: { recorded: true }
+          broken: { recorded: false }
+
+  - id: governance.risk-register
+    area: Risk
+    owner: security
+    title: Risk treatment
+    objective: Risks above the limit have a key control or a valid acceptance.
+    checks:
+      - id: register.risk-treated
+        title: Every mitigated risk above the limit has a key control
+        label: Key control linked
+        action: Link a key control to the risk
+        why: Nothing shows what keeps this risk down.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the risk
+              Under Mitigate, add the controls that reduce it
+              Mark at least one as key
+              If no control fits, choose Accept, Transfer or Avoid
+        fact: register.risks
+        expression: treatment != "MITIGATE" || !aboveLimit || keyProtections > 0
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Link a key control, or choose another treatment.
+        examples:
+          proven: { treatment: MITIGATE, aboveLimit: true, keyProtections: 1, acceptanceValid: true, onTime: true }
+          broken: { treatment: MITIGATE, aboveLimit: true, keyProtections: 0, acceptanceValid: true, onTime: true }
+      - id: register.risk-acceptance-valid
+        title: No risk acceptance has expired
+        label: Acceptance valid
+        action: Renew the risk decision
+        why: Nobody has confirmed that the company still wants to carry this risk.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the risk
+              Review its rating
+              Accept it again with a new end date, or choose Mitigate, Transfer or Avoid
+              Above the limit, the risk decider confirms the acceptance
+        fact: register.risks
+        expression: acceptanceValid
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Renew the acceptance, or choose another treatment.
+        examples:
+          proven: { treatment: ACCEPT, aboveLimit: true, keyProtections: 1, acceptanceValid: true, onTime: true }
+          broken: { treatment: ACCEPT, aboveLimit: true, keyProtections: 1, acceptanceValid: false, onTime: true }
+
+  - id: governance.risk-plan
+    area: Risk
+    owner: security
+    title: Risk treatment deadlines
+    objective: Risk treatments are completed by their due date.
+    checks:
+      - id: register.risk-on-time
+        title: No risk treatment is past its due date
+        label: Treatment on time
+        action: Complete the overdue treatment
+        why: The risk stays as it is, because the planned work is not finished.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the risk to see what is still missing
+              Finish the mitigation, or stop the activity you avoid, and record the completion date
+              If it needs more time, set a new due date. Above the limit, the risk decider confirms it
+              If it will not be done, choose another treatment
+        fact: register.risks
+        expression: onTime
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the treatment, or have a new due date confirmed.
+        examples:
+          proven: { treatment: MITIGATE, aboveLimit: true, keyProtections: 1, acceptanceValid: true, onTime: true }
+          broken: { treatment: MITIGATE, aboveLimit: true, keyProtections: 1, acceptanceValid: true, onTime: false }
+
+  - id: governance.exceptions
+    area: Risk
+    owner: security
+    title: Exception management
+    objective: Exceptions have an end date and are reviewed before it.
+    checks:
+      - id: register.exceptions-valid
+        title: No exception is past its end date
+        label: Exceptions within their period
+        action: Resolve the expired exception
+        why: The gap is still open, although the agreed time is over.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the control or asset with the exception
+              Fix the cause and close the exception
+              Otherwise extend it with a new end date and reason. This needs a second person
+        fact: register.exceptions
+        expression: valid
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Fix the cause, or extend the exception.
+        examples:
+          proven: { valid: true }
+          broken: { valid: false }
+
+  - id: governance.applicability
+    area: Governance
+    owner: security
+    title: Statement of applicability
+    objective: The current statement of applicability is approved.
+    checks:
+      - id: register.applicability-approved
+        title: The approved statement of applicability matches the current scope, controls and risks
+        label: Statement approved
+        action: Approve the statement of applicability
+        why: The auditor gets a statement that nobody approved or that is out of date.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the framework and its statement of applicability
+              Complete the scope questions
+              Review each exclusion and its reason
+              Send it for approval. Another person approves it
+        fact: register.applicability
+        expression: current
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Review the statement of applicability and approve it.
+        examples:
+          proven: { framework: iso27001, current: true }
+          broken: { framework: iso27001, current: false }
+
+  - id: governance.computer-returns
+    area: Assets
+    owner: people
+    title: Return of computers
+    objective: People who leave return their company computers.
+    checks:
+      - id: register.computers-returned
+        title: Every issued computer is held by somebody who works for the company
+        label: Computers returned after leaving
+        action: Get the computer back
+        why: Somebody outside the company has a computer that can hold company data.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the computer under Assets to see who has it
+              If this person left, get the computer back and record the return date
+              Then wipe the computer and record the date of wiping
+              If this person works here but has no record in People, select the person again
+        fact: register.computers
+        expression: holderWorksHere
+        maxAge: P2D
+        # People keep this list by hand, so an empty one does not show that there are no computers.
+        whenEmpty: unknown
+        remediation: Get the computer back and record the return, or select the current holder.
+        examples:
+          proven: { holderWorksHere: true, returned: false, wiped: false }
+          broken: { holderWorksHere: false, returned: false, wiped: false }
+
+  - id: governance.returned-computers
+    area: Assets
+    owner: people
+    title: Wiping of returned computers
+    objective: Returned computers are wiped before reuse or disposal.
+    checks:
+      - id: register.computers-wiped
+        title: Every returned computer is wiped
+        label: Returned computers wiped
+        action: Wipe the returned computer
+        why: Whoever gets the computer next can find old company data on it.
+        severity: critical
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Erase the disk, or reset the computer to factory settings
+              Open the computer under Assets and record the date of wiping
+        fact: register.computers
+        expression: "!returned || wiped"
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Wipe the computer and record the date.
+        examples:
+          proven: { holderWorksHere: true, returned: true, wiped: true }
+          broken: { holderWorksHere: true, returned: true, wiped: false }
+
+  - id: governance.vendor-register
+    area: Vendors
+    owner: contracts
+    title: Vendor risk management
+    objective: Vendors are approved, contractually bound and reviewed according to their importance.
+    checks:
+      - id: register.vendor-approved
+        title: Every important or critical vendor is approved
+        label: Vendor approved
+        action: Approve the vendor
+        why: The company relies on a vendor that nobody has checked and accepted.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the vendor
+              Complete the data it receives, what it can change and which systems depend on it
+              Review the open items
+              Approve the vendor
+        fact: register.vendors
+        expression: approved
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the vendor assessment and approve it.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: false, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+      - id: register.vendor-agreement
+        title: Every vendor with personal data has a data processing agreement
+        label: DPA signed
+        action: Sign a data processing agreement
+        why: Personal data is with the vendor without the contract that laws such as GDPR require.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Find the data processing agreement (DPA) in the vendor account or on its website
+              Sign it
+              Open the vendor and record the signing date and where the document is kept
+        fact: register.vendors
+        expression: agreementReady
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Sign a DPA and record it.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: true, agreementReady: false, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+      - id: register.vendor-report
+        title: Every critical vendor has a current, reviewed security report
+        label: Security report reviewed
+        action: Review the security report of the vendor
+        why: Nobody has checked lately how well this vendor protects its systems.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Request a SOC 2 Type II report or an ISO 27001 certificate. AWS provides them in Artifact
+              Open the vendor and add the report. Only its hash is stored
+              Record the scope, the opinion, relevant exceptions and your duties
+              If the vendor offers only weaker evidence, record why it is acceptable
+        fact: register.vendors
+        expression: reportReady
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Obtain and review a current report, or justify weaker evidence.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: true, agreementReady: true, reportReady: false, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+      - id: register.vendor-duties
+        title: Every customer responsibility from a vendor report is assigned
+        label: Customer responsibilities assigned
+        action: Assign the customer responsibilities
+        why: The vendor leaves this part of security to the company, and nobody here does it.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              In the report, find the complementary user entity controls
+              Open the vendor and select each open responsibility
+              Link the control or task that covers it, or record why it does not apply
+        fact: register.vendors
+        expression: dutiesDecided
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Link each responsibility to a control or task.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: false, fallbackReady: true, reviewReady: true }
+      - id: register.vendor-fallback
+        title: Every vendor that a system depends on has a contingency plan
+        label: Contingency plan recorded
+        action: Record a contingency plan
+        why: If the vendor fails, nobody knows how the work goes on.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the vendor
+              Describe what still works without it
+              Describe the first steps of an outage and how to replace the vendor
+        fact: register.vendors
+        expression: fallbackReady
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Record how the company continues without the vendor.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: false, reviewReady: true }
+      - id: register.vendor-reviewed
+        title: Every important or critical vendor was reviewed within a year
+        label: Vendor reviewed
+        action: Review the vendor
+        why: A change at the vendor can go unnoticed, such as a new owner or place of the data.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the vendor
+              Confirm that data, access and dependent systems are still correct
+              Check that the agreement and the report are current
+              Record the conclusion and the next review date
+        fact: register.vendors
+        expression: reviewReady
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Review the vendor and record the conclusion.
+        examples:
+          proven: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: true }
+          broken: { approved: true, agreementReady: true, reportReady: true, dutiesDecided: true, fallbackReady: true, reviewReady: false }
+
+  - id: governance.vendor-exit
+    area: Vendors
+    owner: contracts
+    title: Vendor offboarding
+    objective: Former vendors have no access and no company data.
+    checks:
+      - id: register.vendor-exit-complete
+        title: Every former vendor has lost access and deleted company data
+        label: Vendor offboarded
+        action: Complete the vendor offboarding
+        why: A former vendor can still have access or company data.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Revoke accounts, API keys and integrations of the vendor
+              Request written confirmation that company data is deleted
+              Open the vendor and record both
+        fact: register.former-vendors
+        expression: accessRemoved && dataDeleted
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Revoke the remaining access and obtain confirmation of data deletion.
+        examples:
+          proven: { accessRemoved: true, dataDeleted: true }
+          broken:
+            - { accessRemoved: false, dataDeleted: true }
+            - { accessRemoved: true, dataDeleted: false }
+
+  - id: governance.asset-inventory
+    area: Assets
+    owner: security
+    title: Asset inventory
+    objective: Every asset belongs to a system with a known importance.
+    checks:
+      - id: register.systems-rated
+        title: Every system has an importance
+        label: System importance set
+        action: Classify the system
+        why: When several systems fail, nobody knows whether this one comes first.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system
+              Select the kinds of data it holds
+              Answer the questions about an outage
+        fact: register.systems
+        expression: rated
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Record the data of the system and answer the questions about an outage.
+        examples:
+          proven: { rated: true }
+          broken: { rated: false }
+      - id: register.assets-assigned
+        title: Every discovered asset belongs to a system
+        label: Assets assigned to systems
+        action: Assign the asset to a system
+        why: When something is wrong with it, nobody knows whose job it is.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Assets and show the assets without a system
+              Select the assets that belong together
+              Assign them to a system, or create one
+              Add a rule by tag or name, so that new assets are assigned automatically
+        fact: register.assets
+        expression: assigned
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Assign the asset to a system.
+        examples:
+          proven: { assigned: true }
+          broken: { assigned: false }
+
+  - id: incidents.assessed
+    area: Incidents
+    owner: security
+    title: Assessment of security reports
+    objective: Within 3 days, every report is assessed and it is known whether personal data is affected.
+    checks:
+      - id: register.reports-assessed
+        title: No report has been waiting for an assessment for more than 3 days
+        label: Reports assessed
+        action: Assess the report
+        why: If it is a real incident, it goes on while nobody acts.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Incidents and select the reports without an assessment
+              Decide whether it is an incident, and record the reason
+              If it is one, set the severity, the lead, the affected systems and whether personal data is affected
+              If it is not, dismiss it. A second person confirms this for a critical system or possible personal data
+        fact: register.incident-reports
+        expression: "!assessmentOverdue"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Assess the report and record the reason.
+        examples:
+          proven: { assessmentOverdue: false, personalDataOverdue: false }
+          broken: { assessmentOverdue: true, personalDataOverdue: false }
+      - id: register.reports-personal-data
+        title: For every report older than 3 days, it is known whether personal data is affected
+        label: Personal data clarified
+        action: Clarify whether personal data is affected
+        why: If personal data is affected, a legal deadline can pass unnoticed.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the report and check which kinds of data the affected systems hold
+              Check logs and settings to see whether anybody could read, change or delete this data
+              If it stays unclear, ask the data owner and legal counsel
+              Record yes or no. The deadlines for notifications depend on it
+        fact: register.incident-reports
+        expression: "!personalDataOverdue"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Record whether personal data is affected.
+        examples:
+          proven: { assessmentOverdue: false, personalDataOverdue: false }
+          broken: { assessmentOverdue: false, personalDataOverdue: true }
+
+  - id: incidents.notified
+    area: Incidents
+    owner: security
+    title: Incident notification
+    objective: Every notification duty is fulfilled or decided before its deadline.
+    checks:
+      - id: register.incidents-notified
+        title: No notification duty is past its deadline without a decision
+        label: No overdue notifications
+        action: Decide on the notification
+        why: Those who had to be told do not know about it, and the deadline is over.
+        severity: critical
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the incident. The duties that apply are listed with the time left
+              Ask legal counsel if it is unclear whether a duty applies
+              Notify the recipient, then record the time and attach the message
+              If nobody has to be notified, record the reason. A second person confirms it
+              If the deadline has passed, notify now and give the recipient the reason for the delay
+        fact: register.incidents
+        expression: "!notificationOverdue"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Notify the recipient, or record why not.
+        examples:
+          proven: { closingOverdue: false, notificationOverdue: false, correctionOverdue: false }
+          broken: { closingOverdue: false, notificationOverdue: true, correctionOverdue: false }
+
+  - id: incidents.closed
+    area: Incidents
+    owner: security
+    title: Incident closure
+    objective: Incidents are contained, analyzed and closed within 30 days after recovery.
+    checks:
+      - id: register.incidents-closed
+        title: No incident is still open more than 30 days after recovery
+        label: Incidents closed
+        action: Close the incident
+        why: While the cause is not settled, the same incident can happen again.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the incident to see what is missing
+              Record when it was contained, and when stopped systems were restored
+              Record the cause, or that it cannot be determined, and the lessons learned
+              Create corrective actions, or record why none are needed
+              Decide the remaining notifications, then close the incident
+        fact: register.incidents
+        expression: "!closingOverdue"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Complete the missing fields and close the incident.
+        examples:
+          proven: { closingOverdue: false, notificationOverdue: false, correctionOverdue: false }
+          broken: { closingOverdue: true, notificationOverdue: false, correctionOverdue: false }
+
+  - id: incidents.corrected
+    area: Incidents
+    owner: security
+    title: Corrective actions after incidents
+    objective: Corrective actions from incidents are completed by their due date.
+    checks:
+      - id: register.incidents-corrected
+        title: No corrective action from an incident is overdue
+        label: Corrective actions on time
+        action: Complete the corrective action
+        why: The weakness behind the incident is still there, so it can happen again.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the incident and select the overdue corrective action
+              Complete it and attach evidence
+              Set a date to verify that it worked
+              If it needs more time, set a new due date and record the reason
+        fact: register.incidents
+        expression: "!correctionOverdue"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Complete the corrective action and record the result.
+        examples:
+          proven: { closingOverdue: false, notificationOverdue: false, correctionOverdue: false }
+          broken: { closingOverdue: false, notificationOverdue: false, correctionOverdue: true }
+
+  - id: incidents.confirmed
+    area: Incidents
+    owner: security
+    title: Confirmation of the incident list
+    objective: The list of incidents is confirmed at least once a year, including periods without incidents.
+    checks:
+      - id: register.incidents-confirmed
+        title: The list of incidents was confirmed within the last 12 months
+        label: Incident list confirmed
+        action: Confirm the incident list
+        why: An incident can be missing from the list, because nobody has checked it lately.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Incidents and select the period since the last confirmation
+              Compare the list with alerts, support requests and outages
+              Report incidents that are missing
+              Check the periods in which a source was not read
+              Confirm the list
+        fact: register.incident-review
+        expression: current
+        maxAge: P2D
+        # Before the first confirmation, nobody knows whether the list is complete.
+        whenEmpty: unknown
+        remediation: Confirm the list of incidents for the period since the last confirmation.
+        examples:
+          proven: { current: true }
+          broken: { current: false }
+
+  - id: continuity.targets
+    area: Continuity
+    owner: technology
+    title: Recovery targets
+    objective: Every system in the audit has recovery targets that were confirmed within 12 months.
+    checks:
+      - id: register.recovery-targets-recorded
+        title: Every system in the audit has recovery targets
+        label: Recovery targets recorded
+        action: Record the recovery targets
+        why: Nobody has said how long the system may be down and how much data may be lost.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system and answer the questions about an outage
+              Say who notices it first, and after how long it causes serious harm (MTD)
+              Set how fast the system must be restored (RTO), within that time
+              Set how much data may be lost (RPO), or say that the data can be rebuilt
+              Select the systems that it needs
+        fact: register.recovery
+        expression: answered
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Answer the questions about an outage of the system.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: false, current: false, tested: true, inTime: true, lossFits: true, needsFit: true }
+      - id: register.recovery-targets-current
+        title: The recovery targets of every system were confirmed within 12 months
+        label: Recovery targets confirmed
+        action: Confirm the recovery targets
+        why: The company may need the system back sooner than these old targets say.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system and read the current answers
+              Ask the system owner whether contracts, customers or usage have changed
+              Correct the answers or confirm them
+        fact: register.recovery
+        expression: "!answered || current"
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Confirm or correct the recovery targets of the system.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: true, current: false, tested: true, inTime: true, lossFits: true, needsFit: true }
+
+  - id: continuity.restore
+    area: Continuity
+    owner: technology
+    title: Proven recovery
+    objective: Critical systems have been restored within their recovery targets.
+    checks:
+      - id: register.recovery-tested
+        title: Every critical system was restored from a backup within the last 12 months
+        label: Recovery tested
+        action: Test the recovery
+        why: Nobody knows whether the backup of this system really works.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Restore the system from a backup in an isolated environment
+              Measure the time until the application works again
+              Compare the newest restored data with the start of the test to find the data loss
+              Record both for this system in the restore test task
+        fact: register.recovery
+        expression: tested
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Test the recovery of the system and record the time and the data loss.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: true, current: true, tested: false, inTime: true, lossFits: true, needsFit: true }
+      - id: register.recovery-in-time
+        title: The latest recovery of every system took no longer than its RTO
+        label: Recovery within the RTO
+        action: Shorten the recovery
+        why: The last recovery was too slow for the company, and the next one can be too.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system and compare the latest recovery with the RTO
+              Find the step that took longest, such as finding the backup or changing the configuration
+              Automate or document this step, then repeat the test
+              If the target is stricter than needed, change it. A second person confirms a longer target
+        fact: register.recovery
+        expression: inTime
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Make the recovery faster and test it again, or change the target.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: true, current: true, tested: true, inTime: false, lossFits: true, needsFit: true }
+      - id: register.recovery-loss
+        title: The latest data loss and the restore points of every system are within its RPO
+        label: Data loss within the RPO
+        action: Reduce the possible data loss
+        why: After a failure, more data can be gone than the company can accept.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system and see which database or recovery exceeds the RPO
+              Back up more often, or enable point-in-time recovery
+              For RDS, check that automated backups are enabled and the latest restore time moves
+              If the target is stricter than needed, change it. A second person confirms a higher loss
+        fact: register.recovery
+        expression: lossFits
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Back up more often, or change the target.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: true, current: true, tested: true, inTime: true, lossFits: false, needsFit: true }
+
+  - id: continuity.dependencies
+    area: Continuity
+    owner: technology
+    title: Recovery of dependencies
+    objective: Systems that others need are restored at least as fast as those that need them.
+    checks:
+      - id: register.recovery-dependencies
+        title: Every system that another one needs has an RTO that is not longer
+        label: Dependencies restored first
+        action: Align the recovery targets
+        why: The other system has to wait for this one, so it cannot be back in time.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the system and see which of the systems it needs has no RTO or a longer one
+              Record or shorten the target of that system, and check that its recovery can meet it
+              Otherwise allow the dependent system more time. A second person confirms a longer target
+              If the system also works without the other one, remove the dependency
+        fact: register.recovery
+        expression: needsFit
+        maxAge: P2D
+        # Nobody recorded a system in the audit yet.
+        whenEmpty: unknown
+        remediation: Align the RTO of the system with those of the systems it needs.
+        examples:
+          proven: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: true }
+          broken: { answered: true, current: true, tested: true, inTime: true, lossFits: true, needsFit: false }
