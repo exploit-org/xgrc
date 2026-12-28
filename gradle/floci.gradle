@@ -1,0 +1,24 @@
+// Tests with the tag "floci" need an emulator in Docker, so they have a task of their own.
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'floci' }
+}
+
+tasks.register('flociTest', Test) {
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'floci' }
+    outputs.upToDateWhen { false }
+
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        def colima = "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
+        environment 'DOCKER_HOST', System.getenv('DOCKER_HOST') ?: colima
+        environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE',
+                System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE') ?: '/var/run/docker.sock'
+        environment 'TESTCONTAINERS_HOST_OVERRIDE', System.getenv('TESTCONTAINERS_HOST_OVERRIDE') ?: '127.0.0.1'
+    }
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}

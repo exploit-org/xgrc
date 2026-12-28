@@ -1,0 +1,98 @@
+def dockerSocket = System.getenv('DOCKER_HOST') ?: System.getProperty('os.name').startsWith('Mac')
+        ? "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
+        : null
+
+def images = [
+        server                : 'quarkusBuild',
+        cli                   : 'installDist',
+        'collector-aws'       : 'installDist',
+        'collector-azure'     : 'installDist',
+        'collector-directory' : 'installDist',
+        'collector-gcp'       : 'installDist',
+        'collector-github'    : 'installDist',
+        'collector-gitlab'    : 'installDist',
+        'collector-oci'       : 'installDist',
+        'tickets-github'      : 'installDist',
+        'tickets-gitlab'      : 'installDist'
+]
+
+def imageTasks = images.collect { module, packageTask ->
+    tasks.register("image${module.split('-')*.capitalize().join('')}", Exec) {
+        group = 'build'
+        description = "Builds the container image xgrc/${module}."
+        dependsOn ":${module}:${packageTask}"
+        commandLine 'docker', 'build', '--quiet', '--file', "${module}/src/main/docker/Dockerfile.jvm",
+                '--tag', "xgrc/${module}:${version}", '.'
+
+        if (dockerSocket != null)
+            environment 'DOCKER_HOST', dockerSocket
+    }
+}
+
+tasks.register('images') {
+    group = 'build'
+    description = 'Builds all container images.'
+    dependsOn imageTasks
+}
+
+tasks.register('frontendInstall', Exec) {
+    group = 'build'
+    description = 'Installs frontend dependencies without running their scripts.'
+    workingDir 'frontend'
+    commandLine 'npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'
+    inputs.files('frontend/package.json', 'frontend/package-lock.json')
+    outputs.file('frontend/node_modules/.package-lock.json')
+}
+
+def frontendInputs = fileTree('frontend') {
+    exclude 'node_modules/**', 'dist/**'
+}
+
+def frontendTasks = [frontendCheck: 'check', frontendTest: 'test', frontendBuild: 'build'].collect { name, script ->
+    tasks.register(name, Exec) {
+        group = 'verification'
+        description = "Runs npm run ${script} in frontend."
+        dependsOn 'frontendInstall'
+        workingDir 'frontend'
+        commandLine 'npm', 'run', script
+        inputs.files frontendInputs
+
+        if (script == 'build')
+            outputs.dir('frontend/dist')
+    }
+}
+
+project(':server') {
+    tasks.matching { it.name == 'processResources' }.configureEach {
+        dependsOn rootProject.tasks.named('frontendBuild')
+    }
+}
+
+def projectDocumentation = fileTree(rootDir) {
+    include '**/*.md'
+    exclude '**/.git/**', '**/.gradle/**', '**/node_modules/**', '**/build/**', '**/dist/**'
+    exclude '.venv/**', 'styles/**', 'reports/**', 'LICENSE.md'
+}
+
+tasks.register('docsLint', Exec) {
+    group = 'verification'
+    description = 'Checks project Markdown documentation with Vale. Run "vale sync" once before.'
+    commandLine(['vale', '--no-global', '--config', file('.vale.ini').absolutePath] +
+            projectDocumentation.files.sort()*.absolutePath)
+}
+
+gradle.projectsEvaluated {
+    project(':integration-tests:functional').tasks.named('test') {
+        dependsOn rootProject.tasks.named('images')
+    }
+}
+
+tasks.register('releaseGate') {
+    group = 'verification'
+    description = 'Runs all checks, builds the images and tests them together.'
+    dependsOn subprojects.collect { "${it.path}:check" }
+    dependsOn frontendTasks
+    dependsOn 'docsLint', 'images', ':collector-aws:flociTest', ':collector-azure:flociTest', ':collector-gcp:flociTest', ':collector-oci:flociTest', ':collector-directory:keycloakTest'
+    dependsOn ':collector-linux:linuxTest'
+    dependsOn ':integration-tests:functional:test'
+}

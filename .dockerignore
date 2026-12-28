@@ -1,0 +1,14 @@
+**
+!LICENSE.md
+!server/build/quarkus-app
+!collector-aws/build/install
+!collector-azure/build/install
+!collector-directory/build/install
+!collector-gcp/build/install
+!collector-github/build/install
+!collector-gitlab/build/install
+!collector-oci/build/install
+!collector-linux/build/install
+!tickets-github/build/install
+!tickets-gitlab/build/install
+!cli/build/install
