@@ -1,0 +1,10 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    api project(':rest')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testFixturesApi testFixtures(project(':rest'))
+}
