@@ -4140,7 +4140,7 @@ components:
         title: { type: string }
         revision: { type: integer }
         state: { type: string, enum: [WAITING, IN_EFFECT, FAILED], description: IN_EFFECT is here only next to one that failed }
-        code: { type: [string, 'null'], description: 'Only for FAILED: REVISION_OUTDATED, ACCESS_DENIED, DRAFT_NOT_FOUND, DRAFT_NOT_SUBMITTED, OTHER_APPROVER_EXISTS or REGISTER_RULE_BROKEN' }
+        code: { type: [string, 'null'], description: 'Only for FAILED: REVISION_OUTDATED, ACCESS_DENIED, DRAFT_NOT_FOUND, DRAFT_NOT_SUBMITTED, OTHER_APPROVER_EXISTS, REGISTER_RULE_BROKEN or APPROVAL_INVALID. The last one means that the database has something else than what the approver gave' }
         details: { type: [string, 'null'] }
     PolicyApproval:
       type: object
@@ -6976,7 +6976,7 @@ components:
       additionalProperties: false
       required: [payloadType, payload, signatures]
       properties:
-        payloadType: { type: string, const: application/vnd.xgrc.observation.v1+json }
+        payloadType: { type: string, enum: [application/vnd.xgrc.observation.v1+json, application/vnd.xgrc.account-profiles.v1+json], description: Observations go to /v1/observations and names of accounts to /v1/account-profiles }
         payload: { type: string, contentEncoding: base64 }
         signatures:
           type: array

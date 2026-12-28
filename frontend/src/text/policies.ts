@@ -98,6 +98,7 @@ export const policiesText = {
     codes: {
       REVISION_OUTDATED: 'The draft was changed. Read it again.',
       DRAFT_NOT_FOUND: 'The draft no longer exists.',
+      APPROVAL_INVALID: 'The database has something else than what you approved. Tell whoever runs the server, then read it and approve it again.',
       DRAFT_NOT_SUBMITTED: 'It no longer waits for an approval.',
       ACCESS_DENIED: 'You no longer have the role Approver.',
       OTHER_APPROVER_EXISTS: 'You wrote it, and another approver is available.',

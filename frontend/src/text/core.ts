@@ -115,6 +115,7 @@ export const coreText = {
       CORRECTION_MISSING: 'Add another improvement first.',
       INCIDENT_INCOMPLETE: 'Something is still missing.',
       APPROVAL_OVER: 'Too late. The policies are in effect.',
+      APPROVAL_INVALID: 'The database has something else than what was approved. Tell whoever runs the server.',
       PROPOSAL_NOT_FOUND: 'Somebody has decided it already.',
       PROPOSAL_OUTDATED: 'Outdated. The item was changed in the meantime. Reject it, or ask for a new request.',
       OTHER_APPROVER_EXISTS: 'Another approver is available. Wait for them.',
