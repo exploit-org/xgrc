@@ -1,0 +1,16 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation project(':github')
+
+    testImplementation testFixtures(project(':contract'))
+    testImplementation testFixtures(project(':github'))
+}
+
+application {
+    applicationName = 'collector-github'
+    mainClass = 'org.exploit.xgrc.collector.github.Application'
+}
