@@ -1,0 +1,9 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    api platform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+    api 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+}
