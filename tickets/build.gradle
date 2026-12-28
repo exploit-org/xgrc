@@ -1,0 +1,14 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+// Everything about tickets that does not depend on the product with the issues.
+dependencies {
+    api project(':rest')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testFixturesApi testFixtures(project(':rest'))
+    testFixturesApi platform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+    testFixturesApi 'com.fasterxml.jackson.core:jackson-databind'
+    testFixturesApi 'org.junit.jupiter:junit-jupiter'
+}
