@@ -1,0 +1,11 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+// Asks other systems for JSON within limits. It knows no single system.
+dependencies {
+    api project(':connection')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testFixturesApi testFixtures(project(':connection'))
+}

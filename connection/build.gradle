@@ -1,0 +1,5 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
+// Only the Java runtime. Programs outside the server use this module to connect to other systems.
