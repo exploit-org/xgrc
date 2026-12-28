@@ -1,0 +1,8 @@
+dependencies {
+    testImplementation testFixtures(project(':integration-tests'))
+    testImplementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    testImplementation 'software.amazon.awssdk:iam'
+    testImplementation 'software.amazon.awssdk:url-connection-client'
+}
+
+apply from: rootProject.file('integration-tests/gradle/container-tests.gradle')

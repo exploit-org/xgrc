@@ -1,0 +1,20 @@
+=== 200 GET /v3/projects
+{"projects":[{"name":"projects/691406228548","projectId":"floci-local","parent":"organizations/9","state":"ACTIVE","labels":{"team":"platform"}}]}
+=== 200 GET /v3/folders
+{}
+=== 200 POST /v3/projects/691406228548:getIamPolicy
+{"bindings":[{"role":"roles/editor","members":["user:private.person@gmail.com"]}]}
+=== 200 POST /v3/organizations/9:getIamPolicy
+{"bindings":[]}
+=== 200 GET /v2/projects/691406228548/policies/storage.publicAccessPrevention:getEffectivePolicy
+{"spec":{"rules":[{"enforce":false}]}}
+=== 200 GET /compute/v1/projects/floci-local/global/networks
+{"items":[{"name":"default","selfLink":"https://www.googleapis.com/compute/v1/projects/floci-local/global/networks/default","subnetworks":[]}]}
+=== 200 GET /compute/v1/projects/floci-local/global/networks/default/getEffectiveFirewalls
+{"firewalls":[{"name":"default-allow-ssh","priority":65534,"direction":"INGRESS","sourceRanges":["0.0.0.0/0"],"allowed":[{"IPProtocol":"tcp","ports":["22"]}]}]}
+=== 200 GET /v1/projects/floci-local/instances/orders/backupRuns
+{"items":[{"status":"SUCCESSFUL","startTime":"@TODAY@T00:00:00Z"}]}
+=== 200 GET /v2/projects/691406228548/locations/global/buckets/_Required
+{"locked":true,"retentionDays":400,"lifecycleState":"ACTIVE"}
+=== 200 GET /v1/organizations/9:searchAllResources
+{"results":[{"name":"//run.googleapis.com/projects/floci-local/locations/europe-west1/services/api","assetType":"run.googleapis.com/Service","project":"projects/691406228548","displayName":"api","location":"europe-west1"}]}

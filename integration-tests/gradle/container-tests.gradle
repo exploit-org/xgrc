@@ -1,0 +1,47 @@
+import java.util.concurrent.TimeUnit
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+
+    maxParallelForks = 1
+    systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
+    systemProperty 'it.version', project.version
+    systemProperty 'it.deployment', rootProject.file('deploy/compose').absolutePath
+    systemProperty 'it.docker', rootProject.file('integration-tests/docker').absolutePath
+    systemProperty 'it.workspace', layout.buildDirectory.dir('installation').get().asFile.absolutePath
+
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+    }
+
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        doFirst {
+            def testUserHome = System.getProperty('user.home')
+            def colimaSocketPath = System.getenv('COLIMA_SOCKET_ENV') ?: "${testUserHome}/.colima/default/docker.sock"
+            def status = new ProcessBuilder('colima', 'status', '--json')
+                    .redirectErrorStream(true)
+                    .start()
+
+            if (!status.waitFor(30, TimeUnit.SECONDS)) {
+                status.destroyForcibly()
+                throw new GradleException('Colima status check exceeded its deadline.')
+            }
+
+            if (status.exitValue() != 0)
+                throw new GradleException('Colima must be running before integration tests: ' +
+                        status.inputStream.getText('UTF-8').trim())
+
+            if (!new File(colimaSocketPath).exists())
+                throw new GradleException('Colima Docker socket is unavailable: ' + colimaSocketPath)
+
+            environment 'DOCKER_HOST', "unix://${colimaSocketPath}"
+            environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock'
+            environment 'TESTCONTAINERS_HOST_OVERRIDE',
+                    System.getenv('TESTCONTAINERS_HOST_OVERRIDE') ?: '127.0.0.1'
+        }
+    }
+}

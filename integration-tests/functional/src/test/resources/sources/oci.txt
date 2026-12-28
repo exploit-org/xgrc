@@ -1,0 +1,34 @@
+=== 200 GET /20160918/domains
+[{"id":"d1","url":"https://idcs-1.identity.oraclecloud.com:443","type":"DEFAULT","lifecycleState":"ACTIVE"}]
+=== 200 GET /admin/v1/Users
+{"totalResults":2,"Resources":[{"id":"ann","ocid":"ocid1.user.oc1..ann","userName":"ann@example.com","displayName":"Ann","active":true,"emails":[{"value":"ann@example.com","primary":true}],"urn:ietf:params:scim:schemas:oracle:idcs:extension:mfa:User":{"mfaStatus":"ENROLLED"}},{"id":"bob","ocid":"ocid1.user.oc1..bob","userName":"bob@example.com","displayName":"Bob","active":true,"emails":[{"value":"bob@example.com","primary":true}],"urn:ietf:params:scim:schemas:oracle:idcs:extension:mfa:User":{"mfaStatus":"UN_ENROLLED"}}]}
+=== 200 GET /admin/v1/Groups
+{"totalResults":0,"Resources":[]}
+=== 200 GET /admin/v1/ApiKeys
+{"totalResults":1,"Resources":[{"id":"k1","fingerprint":"aa:bb","meta":{"created":"2026-01-01T00:00:00.000Z"},"user":{"ocid":"ocid1.user.oc1..ann"}}]}
+=== 200 GET /admin/v1/CustomerSecretKeys
+{"totalResults":0,"Resources":[]}
+=== 200 GET /admin/v1/AuthTokens
+{"totalResults":0,"Resources":[]}
+=== 200 GET /admin/v1/SmtpCredentials
+{"totalResults":0,"Resources":[]}
+=== 200 GET /admin/v1/OAuth2ClientCredentials
+{"totalResults":0,"Resources":[]}
+=== 200 GET /20160918/volumeAttachments
+[{"volumeId":"ocid1.volume.oc1..v1","instanceId":"ocid1.instance.oc1..web","lifecycleState":"ATTACHED"}]
+=== 200 GET /20160918/bootVolumeAttachments
+[]
+=== 200 GET /20160918/bootVolumes
+[]
+=== 200 GET /20160918/volumes
+[{"id":"ocid1.volume.oc1..v1","displayName":"data","lifecycleState":"AVAILABLE"}]
+=== 200 GET /20160918/instances
+[{"id":"ocid1.instance.oc1..web","displayName":"shop-web","lifecycleState":"RUNNING","metadata":{"user_data":"c2VjcmV0"}}]
+=== 200 GET /20160918/databases
+[]
+=== 200 GET /20160918/dbSystems
+[]
+=== 200 GET /20171215/fileSystems
+[]
+=== 200 GET /20160918/autonomousDatabaseBackups
+[]
