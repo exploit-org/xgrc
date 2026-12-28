@@ -1,0 +1,53 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+
+    testImplementation 'org.testcontainers:testcontainers'
+}
+
+application {
+    applicationName = 'collector-linux'
+    mainClass = 'org.exploit.xgrc.collector.linux.Application'
+}
+
+distributions {
+    main {
+        contents {
+            from(rootProject.file('deploy/linux')) {
+                include '*.service', '*.timer', '*.example', 'README.md'
+                into 'systemd'
+            }
+            from(rootProject.file('LICENSE.md'))
+        }
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'linux' }
+}
+
+tasks.register('linuxTest', Test) {
+    group = 'verification'
+    description = 'Runs the readers under systemd in a privileged container with OpenSSH and a LUKS volume.'
+    dependsOn 'installDist'
+
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'linux' }
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+
+    systemProperty 'linux.installation', layout.buildDirectory.dir('install/collector-linux').get().asFile.path
+    systemProperty 'linux.testClasses', sourceSets.test.java.classesDirectory.get().asFile.path
+    systemProperty 'linux.docker', file('src/test/docker').path
+
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        def colimaSocket = "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
+        environment 'DOCKER_HOST', System.getenv('DOCKER_HOST') ?: colimaSocket
+        environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE',
+                System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE') ?: '/var/run/docker.sock'
+    }
+}
