@@ -42,7 +42,7 @@ test('the blanks of terraform.tfvars cannot pass by mistake', () => {
 });
 
 test('the commands are the ones of the guides, and none has the code in it', () => {
-  const guides = { github: [/collector-github\.key/, /xgrc-collector-github enroll/], gitlab: [/collector-gitlab\.key/, /xgrc-collector-gitlab enroll/, /--env-file \/etc\/xgrc\/collector-gitlab\.env/], linux: [/org\.exploit\.xgrc\.collector\.linux\.Application enroll/, /xgrc-collector-linux\.timer/, /xgrc-collector-linux\.service/], aws: [/TF_VAR_invitation_code/, /terraform apply/], azure: [/TF_VAR_invitation_code/, /terraform apply/], gcp: [/TF_VAR_invitation_code/, /terraform apply/], oci: [/terraform apply/, /oci os object put --bucket-name xgrc-collector-invitation --name code --force --file invite\.txt/] };
+  const guides = { github: [/collector-github\.key/, /xgrc-collector-github enroll/], gitlab: [/collector-gitlab\.key/, /xgrc-collector-gitlab enroll/, /--env-file \/etc\/xgrc\/collector-gitlab\.env/], linux: [/org\.exploit\.xgrc\.collector\.linux\.Application enroll/, /xgrc-collector-linux\.timer/, /xgrc-collector-linux\.service/], aws: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], azure: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], gcp: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], oci: [/terraform init/, /terraform apply/, /oci os object put --bucket-name xgrc-collector-invitation --name code --force --file invite\.txt/] };
 
   for (const kind of THING_SETUPS) {
     const command = ENROLL_COMMANDS[kind](SERVER).join('\n');

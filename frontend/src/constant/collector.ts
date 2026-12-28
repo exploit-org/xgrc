@@ -34,7 +34,7 @@ export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonl
     'sudo systemctl start xgrc-collector-linux.service',
     'sudo systemctl enable --now xgrc-collector-linux.timer'
   ],
-  oci: () => ['terraform apply', `oci os object put --bucket-name xgrc-collector-invitation --name code --force --file ${INVITATION_FILE}`],
+  oci: () => ['terraform init', 'terraform apply', `oci os object put --bucket-name xgrc-collector-invitation --name code --force --file ${INVITATION_FILE}`],
   google: directoryCommands('google'),
   microsoft: directoryCommands('entra'),
   keycloak: directoryCommands('keycloak'),
@@ -43,7 +43,7 @@ export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonl
 
 /** In the directory with the module of the cloud. */
 function applyModule(): readonly string[] {
-  return [`TF_VAR_invitation_code="$(cat ${INVITATION_FILE})" terraform apply`];
+  return ['terraform init', `TF_VAR_invitation_code="$(cat ${INVITATION_FILE})" terraform apply`];
 }
 
 /** The words of XGRC_DIRECTORY_PROVIDER. */
