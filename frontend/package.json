@@ -1,0 +1,35 @@
+{
+  "name": "xgrc-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:example": "vite --host 127.0.0.1 --mode example",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "\"$npm_node_execpath\" config/build.mjs",
+    "check:dependencies": "node config/check-dependencies.mjs",
+    "review:dependencies": "node config/review-dependencies.mjs",
+    "review:runtime": "\"$npm_node_execpath\" config/build.mjs --review-policy",
+    "generate:api": "node config/generate-api.mjs"
+  },
+  "dependencies": {
+    "preact": "11.0.1"
+  },
+  "devDependencies": {
+    "@lavamoat/webpack": "3.0.1",
+    "preact-render-to-string": "6.8.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "webpack": "5.107.2",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "schema-utils": "4.3.3"
+  }
+}
