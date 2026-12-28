@@ -1,0 +1,20 @@
+# What belongs into the places of the policy templates, in the order that people see.
+# "fill" needs no question. "area" without "fill" only suggests its owner. {domain} is the domain of the company.
+policyBlanks:
+  - { name: company, fill: company_name }
+  - { name: security lead, fill: owner_name, area: security }
+  - { name: engineering lead, fill: owner_name, area: technology }
+  - { name: deputy security lead, area: technology }
+  - { name: privacy contact, area: contracts }
+  - { name: security contact, usual: ["security@{domain}"] }
+  - { name: public security address, usual: ["security@{domain}"] }
+  - { name: ticket system, usual: [GitHub Issues, GitLab Issues, Jira, Linear] }
+  - { name: password manager, usual: [1Password, Bitwarden] }
+  - { name: key management service, usual: [AWS Secrets Manager, Google Secret Manager, Azure Key Vault, OCI Vault] }
+  - { name: status page, usual: ["status.{domain}"] }
+  - { name: first response time, unit: hours, usual: ["4", "8"] }
+  - { name: alert response time, unit: hours, usual: ["4", "8"] }
+  - { name: change notice period, unit: days, usual: ["14", "30"] }
+  - { name: privacy response time, unit: days, usual: ["14", "28"] }
+  - { name: customer data deletion period, unit: days, usual: ["30", "60"] }
+  - { name: backup retention limit, unit: days, usual: ["35", "90"] }

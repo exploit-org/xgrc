@@ -1,0 +1,265 @@
+# Questions that a policy about a topic must answer. They are also used for documents that a company
+# already has, so each one is about something that an ordinary policy says. A hint is the beginning of a word or phrase,
+# in lower case.
+policyTopics:
+  - topic: information-security
+    title: Information security
+    questions:
+      - id: information-security.goals
+        text: Which security goals does the company pursue?
+        hints: [goal, objective, protect, confidentiality]
+      - id: information-security.responsible
+        text: Who is responsible for information security?
+        hints: [responsible, "security officer", ciso, accountable, role]
+      - id: information-security.review
+        text: How often is the policy reviewed?
+        hints: [review, annually, "once a year", "every year"]
+      - id: information-security.exceptions
+        text: Who approves exceptions?
+        hints: [exception, waiver, deviation]
+      - id: information-security.violations
+        text: What are the consequences of a violation?
+        hints: [violation, disciplinary, non-compliance, "breach of this policy"]
+  - topic: access-control
+    title: Access control
+    questions:
+      - id: access-control.approval
+        text: Who approves access?
+        hints: [approve, request, authorize, grant]
+      - id: access-control.amount
+        text: Is access limited to what a role needs?
+        hints: ["least privilege", "need to know", role, "only the access"]
+      - id: access-control.sign-in
+        text: How do users authenticate?
+        hints: [mfa, multi-factor, two-factor, password, "single sign-on"]
+      - id: access-control.leaving
+        text: When is access revoked after somebody leaves?
+        hints: [terminat, leave, offboarding, revoke, "remove access"]
+      - id: access-control.review
+        text: How often is access reviewed?
+        hints: ["access review", quarterly, recertif, periodically]
+  - topic: acceptable-use
+    title: Acceptable use
+    questions:
+      - id: acceptable-use.devices
+        text: Which security settings must work devices have?
+        hints: [laptop, encrypt, "screen lock", antivirus, update]
+      - id: acceptable-use.data
+        text: Where may company data be stored?
+        hints: ["personal email", "cloud storage", "approved service", "company data"]
+      - id: acceptable-use.forbidden
+        text: Which uses are prohibited?
+        hints: ["must not", prohibited, "not allowed", forbidden]
+      - id: acceptable-use.remote
+        text: Which rules apply to remote work?
+        hints: [remote, home, "public network", vpn, wi-fi]
+      - id: acceptable-use.lost
+        text: How is a lost device reported?
+        hints: [lost, stolen, report]
+  - topic: physical-security
+    title: Physical security
+    questions:
+      - id: physical-security.entry
+        text: How is entry to offices controlled?
+        hints: [badge, key, door, entry, "access card"]
+      - id: physical-security.visitors
+        text: Which rules apply to visitors?
+        hints: [visitor, guest, escort, "sign in"]
+      - id: physical-security.equipment
+        text: How are servers and equipment protected?
+        hints: ["server room", rack, locked, "data center", fire, power]
+  - topic: incident-response
+    title: Incident response
+    questions:
+      - id: incident-response.report
+        text: How are incidents reported?
+        hints: [report, contact, notify, channel, immediately]
+      - id: incident-response.lead
+        text: Who leads the response?
+        hints: [lead, commander, "incident manager", "response team", responsible]
+      - id: incident-response.levels
+        text: How is severity determined?
+        hints: [severity, priority, critical, high, classif]
+      - id: incident-response.notice
+        text: Who is notified, and within which time?
+        hints: [customers, authority, regulator, within, hours, notif]
+      - id: incident-response.traces
+        text: How is evidence preserved?
+        hints: [evidence, logs, preserve, forensic]
+      - id: incident-response.lessons
+        text: How are lessons learned handled?
+        hints: ["lessons learned", post-mortem, "root cause", retrospective]
+  - topic: change-management
+    title: Change management
+    questions:
+      - id: change-management.approval
+        text: Who approves a change before release?
+        hints: [approve, review, "pull request", peer]
+      - id: change-management.testing
+        text: How are changes tested?
+        hints: [test, staging, qa, automated]
+      - id: change-management.release
+        text: How are changes deployed to production?
+        hints: [deploy, release, pipeline, production]
+      - id: change-management.undo
+        text: How is a change rolled back?
+        hints: [rollback, "roll back", revert, undo, back-out]
+      - id: change-management.emergency
+        text: How are emergency changes handled?
+        hints: [emergency, urgent, hotfix, expedite]
+  - topic: secure-development
+    title: Secure development
+    questions:
+      - id: secure-development.rules
+        text: Which secure coding standard applies?
+        hints: [owasp, "coding standard", "secure coding", guideline]
+      - id: secure-development.design
+        text: When are security requirements defined?
+        hints: ["threat model", design, requirements, risk]
+      - id: secure-development.mistakes
+        text: How is code tested for vulnerabilities?
+        hints: ["static analysis", sast, scan, "code review", penetration]
+      - id: secure-development.libraries
+        text: Which rules apply to third-party code?
+        hints: [third-party, dependenc, library, "open source", license]
+      - id: secure-development.environments
+        text: How are development, test and production separated?
+        hints: [environment, staging, separate, "test data"]
+  - topic: data-protection
+    title: Data protection
+    questions:
+      - id: data-protection.classes
+        text: How is data classified?
+        hints: [classif, confidential, internal, public, restricted, sensitive]
+      - id: data-protection.owner
+        text: Who is the owner of data?
+        hints: ["data owner", owner, responsible, steward]
+      - id: data-protection.sharing
+        text: With whom may data be shared?
+        hints: [share, "third part", transfer, disclose]
+      - id: data-protection.retention
+        text: How long is data retained?
+        hints: [retention, retain, kept, years, days]
+      - id: data-protection.deletion
+        text: How is data deleted?
+        hints: [delete, destroy, erase, dispos]
+      - id: data-protection.people
+        text: How are data subject requests handled?
+        hints: ["data subject", request, "personal data", correct, "access request"]
+  - topic: cryptography
+    title: Cryptography
+    questions:
+      - id: cryptography.storage
+        text: Which stored data is encrypted?
+        hints: ["at rest", disk, database, backup, encrypt]
+      - id: cryptography.transfer
+        text: How is data encrypted in transit?
+        hints: ["in transit", tls, https, ssh, vpn]
+      - id: cryptography.methods
+        text: Which algorithms are approved?
+        hints: [aes, algorithm, sha-256, rsa, "key length"]
+      - id: cryptography.keys
+        text: Where are keys stored?
+        hints: ["key management", kms, vault, secret, stored]
+      - id: cryptography.replacement
+        text: When are keys rotated?
+        hints: [rotat, compromis, replace, leak]
+  - topic: vendor-management
+    title: Vendor management
+    questions:
+      - id: vendor-management.checks
+        text: How are vendors assessed before use?
+        hints: ["due diligence", assess, "soc 2", "security review", questionnaire]
+      - id: vendor-management.approval
+        text: Who approves a vendor?
+        hints: [approve, "sign off", authorize]
+      - id: vendor-management.contract
+        text: Which security terms must contracts contain?
+        hints: [contract, agreement, dpa, clause]
+      - id: vendor-management.review
+        text: How often are vendors reviewed?
+        hints: [review, annually, monitor, reassess]
+      - id: vendor-management.leaving
+        text: How is a vendor offboarded?
+        hints: [terminat, return, delete, offboard, "end of the contract"]
+  - topic: business-continuity
+    title: Business continuity
+    questions:
+      - id: business-continuity.goal
+        text: What are the recovery targets?
+        hints: [rto, rpo, "recovery time", within, hours]
+      - id: business-continuity.plan
+        text: Who is responsible in a disruption?
+        hints: [plan, role, team, responsible, activate]
+      - id: business-continuity.backups
+        text: What is backed up, and how often?
+        hints: [backup, "back up", daily, snapshot]
+      - id: business-continuity.test
+        text: How is recovery tested?
+        hints: [test, restore, exercise, drill]
+  - topic: risk-management
+    title: Risk management
+    questions:
+      - id: risk-management.find
+        text: When are risks assessed?
+        hints: ["risk assessment", annually, identify, change]
+      - id: risk-management.kinds
+        text: Which sources of risk are considered, including fraud?
+        hints: [fraud, insider, threat, "third part", natural]
+      - id: risk-management.rate
+        text: How are risks rated?
+        hints: [likelihood, impact, probability, matrix, score]
+      - id: risk-management.treat
+        text: Which treatment options exist?
+        hints: [mitigat, reduce, transfer, avoid, treatment]
+      - id: risk-management.accept
+        text: Who may accept a high risk?
+        hints: [accept, approve, management, ceo]
+  - topic: asset-management
+    title: Asset management
+    questions:
+      - id: asset-management.list
+        text: Where are assets recorded?
+        hints: [inventory, register, "list of assets", asset]
+      - id: asset-management.importance
+        text: How is the importance of a system determined?
+        hints: [critical, classif, importance, tier]
+      - id: asset-management.owner
+        text: Who is the owner of a system?
+        hints: [owner, responsible, assigned]
+      - id: asset-management.return
+        text: What is returned when somebody leaves?
+        hints: [return, leave, terminat, laptop]
+      - id: asset-management.disposal
+        text: How is equipment disposed of?
+        hints: [dispos, wipe, destroy, sanitiz, erase]
+  - topic: logging-monitoring
+    title: Logging and monitoring
+    questions:
+      - id: logging-monitoring.records
+        text: Which events are logged?
+        hints: [log, record, "audit trail", event]
+      - id: logging-monitoring.period
+        text: How long are logs retained?
+        hints: [retain, retention, days, months, year]
+      - id: logging-monitoring.changes
+        text: How are logs protected against changes?
+        hints: [tamper, protect, read-only, immutable, "access to logs"]
+      - id: logging-monitoring.alerts
+        text: Who responds to alerts?
+        hints: [alert, monitor, on-call, notify, respond]
+  - topic: vulnerability-management
+    title: Vulnerability management
+    questions:
+      - id: vulnerability-management.finding
+        text: How are vulnerabilities identified?
+        hints: [scan, advisory, "bug bounty", detect]
+      - id: vulnerability-management.deadlines
+        text: Within which time must they be fixed?
+        hints: [within, days, critical, patch, sla]
+      - id: vulnerability-management.late
+        text: What happens when a deadline cannot be met?
+        hints: [exception, compensating, mitigat, extension]
+      - id: vulnerability-management.outsider
+        text: How often is a penetration test done?
+        hints: ["penetration test", pentest, external, independent]

@@ -1,0 +1,1186 @@
+# Our own wording, written from practice. The texts of ISO and the AICPA belong to their publishers.
+# A company must replace every [[...]] before anybody can approve the policy.
+# A statement links to a control only when all checks of that control show the statement being followed.
+policyTemplates:
+  - id: information-security
+    prefix: IS
+    summary: Security objectives, roles and the rules that apply to all policies.
+    first: true
+    text:
+      topics: [information-security]
+      answers:
+        - { questionId: information-security.goals, place: IS-2 }
+        - { questionId: information-security.responsible, place: IS-7 }
+        - { questionId: information-security.review, place: IS-17 }
+        - { questionId: information-security.exceptions, place: IS-18 }
+        - { questionId: information-security.violations, place: IS-20 }
+      audience: EVERYBODY
+      title: Information security policy
+      purpose: >-
+        This policy defines how [[company]] protects the confidentiality, integrity and availability of its own data and
+        the data of its customers.
+      scope: >-
+        All employees and contractors of [[company]], and all systems and data used or operated by the company. The same
+        scope applies to all other security policies unless stated otherwise.
+      body:
+        format: RULES
+        sections:
+          - title: Governance
+            why: Security requires clear objectives, resources and regular oversight by management.
+            statements:
+              - id: IS-1
+                text: >-
+                  Management must review information security at least once a year. The review covers risks, incidents,
+                  failed controls, audit results and changes. Decisions on improvements, budget and people are recorded.
+                controls: [task.management-review]
+              - id: IS-2
+                text: >-
+                  The CEO must set measurable security objectives at least once a year. Each objective has an owner, a
+                  target and a due date.
+                controls: [task.security-goals]
+              - id: IS-3
+                text: >-
+                  An internal audit must be performed at least once a year by a person who does not operate the security
+                  program. Findings are recorded with an owner and a due date.
+                controls: [task.independent-check]
+              - id: IS-4
+                text: >-
+                  The security lead must review open corrective actions every three months. Each action has a cause, an
+                  owner and a due date. Completed actions are checked for effectiveness.
+                controls: [task.problem-fixes]
+              - id: IS-5
+                text: >-
+                  The security lead must maintain a document that describes the scope of the security program,
+                  interested parties and relevant issues. It is reviewed once a year.
+                controls: [task.scope-description]
+              - id: IS-6
+                text: >-
+                  The security lead must maintain a register of legal and contractual security obligations. It is
+                  reviewed once a year with legal counsel.
+                controls: [task.laws-and-contracts]
+          - title: Roles and responsibilities
+            why: Every system, control and risk needs a person who is accountable for it.
+            statements:
+              - id: IS-7
+                text: >-
+                  The security lead is the [[security lead]]. The security lead maintains the policies, the risk
+                  register and the vendor register, and may stop any activity that endangers customer data.
+                controls: []
+              - id: IS-8
+                text: >-
+                  The engineering lead is the [[engineering lead]] and is accountable for the security of source code,
+                  production systems and changes. One person may hold both roles.
+                controls: []
+              - id: IS-9
+                text: "The [[deputy security lead]] must take over the duties of the security lead during absence."
+                controls: []
+              - id: IS-10
+                text: >-
+                  Every system, kind of data, risk and vendor must have an owner. The owner is accountable for its
+                  security, even when another person or team does the work.
+                controls: []
+              - id: IS-11
+                text: >-
+                  Nobody may approve their own request, change, risk or exception. If no other approver is available,
+                  the reason is recorded.
+                controls: []
+          - title: Personnel
+            why: Employees and contractors must know their security duties from their first day.
+            statements:
+              - id: IS-12
+                text: >-
+                  Onboarding and offboarding must follow a checklist that covers references, contract, confidentiality
+                  agreement, accounts and equipment. The security lead reviews the checklists every three months.
+                controls: [task.people-checklist]
+              - id: IS-13
+                text: >-
+                  Employees and contractors must confirm the policies that apply to them within one week of joining, and
+                  again after a relevant change.
+                controls: []
+              - id: IS-14
+                text: >-
+                  All employees and contractors must complete security awareness training and confirm the code of
+                  conduct at least once a year.
+                controls: [task.security-training, task.code-of-conduct]
+              - id: IS-15
+                text: >-
+                  Suspected policy violations must be reported to [[security contact]]. Retaliation against anybody who
+                  reports in good faith is prohibited.
+                controls: []
+          - title: Policy management
+            why: Policies must stay current, and deviations must be visible.
+            statements:
+              - id: IS-16
+                text: Every policy must be approved by a person other than its author before it takes effect.
+                controls: [governance.independent-approval]
+              - id: IS-17
+                text: >-
+                  Every policy must have an owner and be reviewed at least once a year, after a high-severity incident
+                  (incident-response#IR-5) and before significant changes. The CEO, or another executive if the CEO is
+                  the author, approves this policy.
+                controls: [policy.information-security]
+              - id: IS-18
+                text: >-
+                  Exceptions must be approved in writing by a person other than the requester. They include a reason,
+                  compensating measures and an end date within one year.
+                controls: []
+              - id: IS-19
+                text: Exceptions must be closed or renewed before their end date.
+                controls: [governance.exceptions]
+              - id: IS-20
+                text: >-
+                  Violations may lead to disciplinary action, up to termination of the contract, as permitted by law.
+                controls: []
+
+  - id: access-control
+    prefix: AC
+    summary: Authentication, granting, reviewing and revoking access.
+    first: true
+    text:
+      topics: [access-control]
+      answers:
+        - { questionId: access-control.approval, place: AC-7 }
+        - { questionId: access-control.amount, place: AC-8 }
+        - { questionId: access-control.sign-in, place: AC-3 }
+        - { questionId: access-control.leaving, place: AC-9 }
+        - { questionId: access-control.review, place: AC-12 }
+      audience: OWNERS
+      title: Access control policy
+      purpose: >-
+        This policy ensures that only authorized people and services have access to systems and data, limited to what
+        they need.
+      scope: "All accounts, credentials, systems and networks of [[company]]."
+      body:
+        format: RULES
+        sections:
+          - title: Authentication
+            why: Compromised credentials are the most common way into company systems.
+            statements:
+              - id: AC-1
+                text: >-
+                  Users must sign in with a personal account. Shared accounts are allowed only where a service does not
+                  support personal accounts.
+                controls: []
+              - id: AC-2
+                text: >-
+                  Every account must be assigned to a person. Service and shared accounts must have a documented purpose
+                  and a responsible person.
+                controls: [access.account-owners]
+              - id: AC-3
+                text: >-
+                  Employees must use multi-factor authentication (MFA) for the company directory, the cloud console and
+                  the source code platform. All identity providers in use are monitored for MFA.
+                controls: [access.mfa]
+              - id: AC-4
+                text: Guest accounts in the company directory must use MFA.
+                controls: [access.guest-mfa]
+              - id: AC-5
+                text: >-
+                  MFA must be enabled for email, the password manager, remote network access and every other service
+                  that processes customer data.
+                controls: []
+              - id: AC-6
+                text: "Passwords must be unique, have at least 14 characters and be stored in [[password manager]]."
+                controls: []
+          - title: Granting access
+            why: Access beyond the needs of a role increases the impact of a compromised account.
+            statements:
+              - id: AC-7
+                text: >-
+                  Access to production, source code or customer data must be requested in [[ticket system]] and approved
+                  by the system owner before it is granted. Standard access for a role may be approved in a single
+                  request.
+                controls: []
+              - id: AC-8
+                text: >-
+                  Access must follow the principle of least privilege. Administrator rights are limited to people who
+                  operate the system and are used for administration only.
+                controls: []
+          - title: Reviewing and revoking access
+            why: Unused access remains exploitable until it is revoked.
+            statements:
+              - id: AC-9
+                text: >-
+                  The security lead must revoke all access within one working day after a person leaves. In case of
+                  dismissal, access is revoked at the latest when the person is informed.
+                controls: []
+              - id: AC-10
+                text: People who have left must not have open accounts in any connected system.
+                controls: [access.leavers]
+              - id: AC-11
+                text: >-
+                  When a person changes roles, access that is no longer required must be revoked within five working
+                  days.
+                controls: []
+              - id: AC-12
+                text: >-
+                  Access to production, source code and customer data must be reviewed every three months by a person
+                  who knows the work of the users. Nobody reviews their own access. Every account gets a decision, and
+                  access that is no longer required is removed within seven days.
+                controls: [task.access-review, access.review]
+          - title: Privileged and technical access
+            why: Privileged credentials give control over entire environments.
+            statements:
+              - id: AC-13
+                text: The cloud root account must not have access keys. If it has a password, MFA is required.
+                controls: [access.root-account]
+              - id: AC-14
+                text: >-
+                  The root account must be used only for tasks that require it. Each use is documented in
+                  [[ticket system]].
+                controls: []
+              - id: AC-15
+                text: Cloud access keys must be replaced before they are 90 days old.
+                controls: [access.key-rotation]
+              - id: AC-16
+                text: >-
+                  Services must use temporary credentials where the platform supports them, with permissions limited to
+                  their function.
+                controls: []
+              - id: AC-17
+                text: >-
+                  Servers must accept only keys or certificates for SSH. Password authentication and direct root login
+                  are disabled.
+                controls: [access.remote-admin]
+              - id: AC-18
+                text: SSH and remote desktop must not be accessible from the internet.
+                controls: [operations.network-ingress]
+
+  - id: acceptable-use
+    prefix: AU
+    summary: Use of devices, accounts, data and offices.
+    first: true
+    text:
+      topics: [acceptable-use, physical-security]
+      answers:
+        - { questionId: acceptable-use.devices, place: AU-2 }
+        - { questionId: acceptable-use.data, place: AU-8 }
+        - { questionId: acceptable-use.forbidden, place: AU-10 }
+        - { questionId: acceptable-use.remote, place: AU-12 }
+        - { questionId: acceptable-use.lost, place: AU-6 }
+        - { questionId: physical-security.entry, place: AU-15 }
+        - { questionId: physical-security.visitors, place: AU-16 }
+        - { questionId: physical-security.equipment, place: AU-17 }
+      audience: EVERYBODY
+      title: Acceptable use and physical security policy
+      purpose: >-
+        This policy defines the acceptable use of company devices, accounts and data, and the protection of offices and
+        equipment.
+      scope: >-
+        All employees and contractors of [[company]], at any location. Rules on offices and company-operated servers
+        apply where the company has them.
+      body:
+        format: RULES
+        sections:
+          - title: Devices
+            why: A lost or infected device can expose all data that its user can access.
+            statements:
+              - id: AU-1
+                text: >-
+                  Company work must be done on company computers, or on personal computers approved by the security
+                  lead. The same requirements apply to both.
+                controls: []
+              - id: AU-2
+                text: >-
+                  Work computers must have full-disk encryption, automatic updates, active malware protection and a
+                  screen lock after at most 10 minutes. Pending updates are installed within seven days. Phones with
+                  company email or chat must have a screen lock.
+                controls: []
+              - id: AU-3
+                text: >-
+                  The security lead must verify disk encryption, updates, screen lock and malware protection of all work
+                  computers every three months.
+                controls: [task.laptop-check]
+              - id: AU-4
+                text: >-
+                  Software must be installed only from the vendor, an official store or an approved package repository.
+                controls: []
+              - id: AU-5
+                text: Work devices must not be used by other people, including family members.
+                controls: []
+              - id: AU-6
+                text: >-
+                  Lost or stolen devices, keys or badges, and any suspected security incident, must be reported
+                  immediately to [[security contact]].
+                controls: []
+          - title: Accounts and data
+            why: Data outside approved services is beyond the control of the company.
+            statements:
+              - id: AU-7
+                text: >-
+                  Personal passwords and sign-in codes must not be shared with anybody, including managers and support
+                  staff.
+                controls: []
+              - id: AU-8
+                text: >-
+                  Company data must be stored and processed only in approved services. Personal email, cloud storage and
+                  messaging accounts are prohibited. Confidential or restricted data may be entered into AI tools only
+                  if they are approved for it.
+                controls: []
+              - id: AU-9
+                text: >-
+                  Requests for payments, credentials, access or changed bank details must be verified through a second,
+                  known channel.
+                controls: []
+              - id: AU-10
+                text: >-
+                  Limited personal use of work devices is permitted. Illegal content, unlicensed software and
+                  circumventing security controls are prohibited.
+                controls: []
+          - title: Remote work and clear desk
+            why: Screens, conversations and documents can be observed outside protected areas.
+            statements:
+              - id: AU-11
+                text: >-
+                  In public places, confidential information must be protected from view and from being overheard.
+                  Devices must not be left unattended or in vehicles.
+                controls: []
+              - id: AU-12
+                text: >-
+                  Home wireless networks must be encrypted. Internal systems must be accessed only through encrypted
+                  connections.
+                controls: []
+              - id: AU-13
+                text: >-
+                  Screens must be locked when unattended. Confidential documents must not be left on desks or printers
+                  and are shredded when no longer needed.
+                controls: []
+          - title: Offices and equipment
+            why: Physical access can bypass technical controls.
+            statements:
+              - id: AU-14
+                text: >-
+                  Office entrances must be locked or staffed. Outside working hours, equipment and confidential
+                  documents are locked away.
+                controls: []
+              - id: AU-15
+                text: >-
+                  A designated person must maintain the list of keys, badges and codes. They are returned or
+                  deactivated, and shared codes changed, within one working day after a person leaves.
+                controls: []
+              - id: AU-16
+                text: >-
+                  Visitors must be registered and accompanied. External personnel must not be alone in rooms with
+                  servers.
+                controls: []
+              - id: AU-17
+                text: >-
+                  Servers and network equipment operated by the company must be in a locked room or cabinet with access
+                  limited to authorized people. The location has a smoke detector, temperature monitoring and backup
+                  power for a controlled shutdown.
+                controls: []
+
+  - id: incident-response
+    prefix: IR
+    summary: Reporting, classification, response, notification and follow-up of security incidents.
+    first: true
+    text:
+      topics: [incident-response]
+      answers:
+        - { questionId: incident-response.report, place: IR-1 }
+        - { questionId: incident-response.lead, place: IR-6 }
+        - { questionId: incident-response.levels, place: IR-5 }
+        - { questionId: incident-response.notice, place: IR-10 }
+        - { questionId: incident-response.traces, place: IR-9 }
+        - { questionId: incident-response.lessons, place: IR-13 }
+      audience: ENGINEERS
+      title: Incident response policy
+      purpose: This policy ensures that security incidents are detected, contained, resolved and communicated in time.
+      scope: >-
+        All security incidents that affect [[company]], its systems or its data, including incidents at vendors. A
+        security incident is an event that compromises, or is likely to compromise, the confidentiality, integrity or
+        availability of data or systems.
+      body:
+        format: RULES
+        sections:
+          - title: Reporting
+            why: Early reporting limits the damage.
+            statements:
+              - id: IR-1
+                text: "Suspected security incidents must be reported immediately to [[security contact]]."
+                controls: []
+              - id: IR-2
+                text: >-
+                  External parties can report vulnerabilities and incidents to [[public security address]]. Reports are
+                  answered within three working days.
+                controls: []
+              - id: IR-3
+                text: >-
+                  The security lead or the deputy (information-security#IS-9) must respond to internal reports within
+                  [[first response time]] hours, including nights and weekends.
+                controls: []
+          - title: Classification
+            why: Severity determines the urgency of the response and the notification duties.
+            statements:
+              - id: IR-4
+                text: >-
+                  The security lead must assess every report within three days and record whether it is an incident,
+                  with the reason, and whether personal data is affected. Dismissed reports remain on record.
+                controls: [incidents.assessed]
+              - id: IR-5
+                text: >-
+                  Every incident must have a severity. High: personal or customer data was exposed, altered or lost,
+                  production was compromised, or the product is unavailable to all customers. Medium: limited impact,
+                  such as one affected system or a leaked credential without evidence of use. Low: no impact on data or
+                  customers, such as a security rule that was broken without consequences.
+                controls: []
+          - title: Response
+            why: One person must coordinate the response and have the authority to act.
+            statements:
+              - id: IR-6
+                text: >-
+                  Every incident must have an incident lead, appointed by the security lead. For high severity, work
+                  starts immediately and the CEO is informed within two hours.
+                controls: []
+              - id: IR-7
+                text: >-
+                  The incident lead must contain the incident, remove its cause and restore operations, in this order.
+                  The incident lead may shut down systems and block accounts without prior approval.
+                controls: []
+              - id: IR-8
+                text: >-
+                  The timeline, findings, decisions and participants must be documented in the incident record, without
+                  customer data or credentials.
+                controls: []
+              - id: IR-9
+                text: >-
+                  Logs and other evidence must be preserved with restricted access before systems are rebuilt. Evidence
+                  is kept for the retention period set for incidents, and longer while a hold is in place or if required
+                  by law or contract.
+                controls: []
+          - title: Notification
+            why: Laws and contracts set deadlines for notification.
+            statements:
+              - id: IR-10
+                text: >-
+                  The company must maintain a list of notification duties to authorities, customers and affected people.
+                  For every incident, each duty that applies must be fulfilled before its deadline, or the reason for
+                  not notifying recorded. The deadline starts when the company is reasonably certain that a breach
+                  occurred, unless the law or contract sets an earlier start.
+                controls: [incidents.notified]
+              - id: IR-11
+                text: >-
+                  The CEO must decide on notifications in time for the shortest deadline that applies. If the CEO cannot
+                  be reached, the security lead decides. Legal counsel is consulted if personal data is affected or a
+                  duty is unclear.
+                controls: []
+              - id: IR-12
+                text: >-
+                  The security lead must keep the contacts for customers, authorities, the insurer and cloud providers
+                  current. They are verified once a year, together with the public reporting address.
+                controls: [task.outside-contacts]
+          - title: Follow-up
+            why: Unresolved causes lead to repeated incidents.
+            statements:
+              - id: IR-13
+                text: >-
+                  The incident lead must close every incident within 30 days after recovery. Before closing, the cause,
+                  the lessons learned, the corrective actions and all notification decisions are recorded. A cause that
+                  cannot be determined is recorded as unknown.
+                controls: [incidents.closed]
+              - id: IR-14
+                text: Corrective actions from incidents must have an owner and be completed by their due date.
+                controls: [incidents.corrected]
+              - id: IR-15
+                text: >-
+                  The security lead must confirm the list of incidents at least once a year, including periods without
+                  incidents.
+                controls: [incidents.confirmed]
+              - id: IR-16
+                text: >-
+                  The incident response process must be exercised at least once a year. Gaps are recorded as corrective
+                  actions.
+                controls: [task.incident-drill]
+
+  - id: change-and-development
+    prefix: CD
+    summary: Development, review, testing, release and emergency changes.
+    first: true
+    text:
+      topics: [change-management, secure-development]
+      answers:
+        - { questionId: change-management.approval, place: CD-2 }
+        - { questionId: change-management.testing, place: CD-3 }
+        - { questionId: change-management.release, place: CD-15 }
+        - { questionId: change-management.undo, place: CD-4 }
+        - { questionId: change-management.emergency, place: CD-18 }
+        - { questionId: secure-development.rules, place: CD-10 }
+        - { questionId: secure-development.design, place: CD-7 }
+        - { questionId: secure-development.mistakes, place: CD-13 }
+        - { questionId: secure-development.libraries, place: CD-12 }
+        - { questionId: secure-development.environments, place: CD-14 }
+      audience: ENGINEERS
+      title: Change management and secure development policy
+      purpose: This policy ensures that changes to production are secure, reviewed, tested and traceable.
+      scope: >-
+        All software developed by or for [[company]], and all changes to production infrastructure, configuration and
+        databases. The main branch is the branch from which production is built.
+      body:
+        format: RULES
+        sections:
+          - title: Change control
+            why: Unreviewed changes are a frequent cause of outages and vulnerabilities.
+            statements:
+              - id: CD-1
+                text: >-
+                  Every change to production must be documented in a pull request or in [[ticket system]] with its
+                  purpose.
+                controls: []
+              - id: CD-2
+                text: >-
+                  In every repository, changes to the main branch must be made through a pull request approved by at
+                  least one other person. Rewriting the history of the main branch is blocked.
+                controls: [development.peer-review]
+              - id: CD-3
+                text: In every repository, automated checks must pass before a change is merged into the main branch.
+                controls: [development.tested-changes]
+              - id: CD-4
+                text: >-
+                  Changes to authentication, authorization, encryption or database schemas must describe the tests
+                  performed and the rollback procedure.
+                controls: []
+              - id: CD-5
+                text: >-
+                  Infrastructure and configuration must be managed as code where possible. Manual changes are documented
+                  in [[ticket system]] and approved by another engineer beforehand.
+                controls: []
+              - id: CD-6
+                text: >-
+                  Branch protection must not be disabled or bypassed. The engineering lead approves changes to branch
+                  protection.
+                controls: []
+          - title: Secure development
+            why: Defects are cheaper to prevent in design than to fix in production.
+            statements:
+              - id: CD-7
+                text: >-
+                  Security requirements and threats must be documented before the development of features that affect
+                  customer data, authentication or authorization.
+                controls: []
+              - id: CD-8
+                text: >-
+                  Applications must deny access by default and enforce authorization on the server for every request.
+                controls: []
+              - id: CD-9
+                text: Data of different customers must be logically separated. Automated tests verify the separation.
+                controls: []
+              - id: CD-10
+                text: Development and code review must address the OWASP Top 10.
+                controls: []
+              - id: CD-11
+                text: Secret scanning must be enabled in every repository.
+                controls: [development.leaked-secrets]
+              - id: CD-12
+                text: >-
+                  Third-party libraries must come from official sources, be maintained, have an acceptable license and
+                  be pinned to a version.
+                controls: []
+              - id: CD-13
+                text: >-
+                  Product code must be scanned for vulnerabilities by an automated tool at least once a week. Findings
+                  are fixed within the deadlines in operations#OP-20.
+                controls: []
+              - id: CD-14
+                text: >-
+                  Development and test environments must be separated from production, use separate credentials and
+                  contain no customer data. The engineering lead verifies this once a year.
+                controls: [task.test-data-check]
+          - title: Release and emergency changes
+            why: Releases must be repeatable, and urgent changes must remain traceable.
+            statements:
+              - id: CD-15
+                text: >-
+                  Software must be deployed to production only through the automated pipeline and from the main branch.
+                  Deployment records are retained for at least one year.
+                controls: []
+              - id: CD-16
+                text: >-
+                  The person who releases a change must verify production afterwards and roll the change back if it
+                  fails.
+                controls: []
+              - id: CD-17
+                text: >-
+                  Customers must be informed at least [[change notice period]] days before planned downtime, removal of
+                  features or changes that require their action.
+                controls: []
+              - id: CD-18
+                text: >-
+                  In an outage or security incident, an engineer may change production directly after informing the
+                  engineering team. Within one working day, the change is reverted or completed under
+                  change-and-development#CD-2 and change-and-development#CD-3, or change-and-development#CD-5 for
+                  changes outside code.
+                controls: []
+
+  - id: data-protection
+    prefix: DP
+    summary: Classification, handling, encryption, retention and deletion of data.
+    first: false
+    text:
+      topics: [data-protection, cryptography]
+      answers:
+        - { questionId: data-protection.classes, place: DP-1 }
+        - { questionId: data-protection.owner, place: DP-3 }
+        - { questionId: data-protection.sharing, place: DP-6 }
+        - { questionId: data-protection.retention, place: DP-17 }
+        - { questionId: data-protection.deletion, place: DP-19 }
+        - { questionId: data-protection.people, place: DP-16 }
+        - { questionId: cryptography.storage, place: DP-7 }
+        - { questionId: cryptography.transfer, place: DP-9 }
+        - { questionId: cryptography.methods, place: DP-10 }
+        - { questionId: cryptography.keys, place: DP-11 }
+        - { questionId: cryptography.replacement, place: DP-13 }
+      audience: OWNERS
+      title: Data protection and cryptography policy
+      purpose: This policy defines how data is classified, protected, retained and deleted.
+      scope: "All data held by [[company]] in any form, including customer data and personal data."
+      body:
+        format: RULES
+        sections:
+          - title: Classification and ownership
+            why: The classification determines the required protection.
+            statements:
+              - id: DP-1
+                text: >-
+                  Data must be classified as public, internal, confidential or restricted. Restricted applies to
+                  customer data, personal data, payment data and credentials. Confidential applies to source code and
+                  contracts. Data without a class is treated as confidential.
+                controls: []
+              - id: DP-2
+                text: >-
+                  The company must maintain a register of the kinds of data it holds, with the class, the owner and
+                  whether it contains personal data. Systems and vendors reference this register.
+                controls: []
+              - id: DP-3
+                text: The data owner is accountable for the classification, permitted use and retention of the data.
+                controls: []
+              - id: DP-4
+                text: >-
+                  Confidential and restricted documents must be labeled in the document, the file name or the folder.
+                  For systems, the recorded kinds of data serve as the label.
+                controls: []
+          - title: Handling
+            why: Most disclosures result from misconfiguration or wrong recipients.
+            statements:
+              - id: DP-5
+                text: >-
+                  Storage buckets must block all public access, and databases must not be publicly accessible. Public
+                  files are served through a content delivery network.
+                controls: [data.no-public-exposure]
+              - id: DP-6
+                text: >-
+                  Confidential and restricted data may be shared only through approved services with named recipients,
+                  or with vendors approved under vendor-management#VM-4. Public links are prohibited.
+                controls: []
+          - title: Encryption
+            why: Encryption protects data when storage or networks are compromised.
+            statements:
+              - id: DP-7
+                text: >-
+                  Databases and server disks must be encrypted, and encryption must be the default for new cloud
+                  volumes. Boot partitions are exempt.
+                controls: [data.encryption-at-rest]
+              - id: DP-8
+                text: Backups, exports and removable media with confidential or restricted data must be encrypted.
+                controls: []
+              - id: DP-9
+                text: >-
+                  Data must be encrypted in transit over networks outside the control of the company with TLS 1.2 or
+                  later, SSH or a VPN.
+                controls: []
+              - id: DP-10
+                text: >-
+                  Only established libraries and current algorithms may be used, such as AES-GCM, SHA-256 and Ed25519.
+                  User passwords are stored as salted hashes with a password hashing function, such as Argon2id or
+                  bcrypt.
+                controls: []
+              - id: DP-11
+                text: >-
+                  Production credentials and encryption keys must be stored in [[key management service]], and never in
+                  source code, tickets, chat or documents. Development and test environments must not use them.
+                controls: []
+              - id: DP-12
+                text: >-
+                  The engineering lead must maintain an inventory of production encryption keys with purpose and owner.
+                  Keys are rotated automatically and are never older than one year.
+                controls: []
+              - id: DP-13
+                text: >-
+                  Compromised credentials and keys must be replaced within 24 hours and reported under
+                  incident-response#IR-1. Credentials known to a person who leaves are replaced within five working
+                  days.
+                controls: []
+          - title: Personal data
+            why: Individuals have legal rights over their personal data.
+            statements:
+              - id: DP-14
+                text: >-
+                  The security lead must maintain a record of processing activities with purpose, data subjects,
+                  recipients, location and retention period. It is updated before new processing starts.
+                controls: []
+              - id: DP-15
+                text: >-
+                  Personal data must be collected and used only for the purposes communicated to the data subjects. The
+                  [[privacy contact]] approves new purposes.
+                controls: []
+              - id: DP-16
+                text: >-
+                  The [[privacy contact]] must respond to data subject requests within [[privacy response time]] days,
+                  or earlier if required by law or contract.
+                controls: []
+          - title: Retention and deletion
+            why: Data that is no longer needed creates risk without benefit.
+            statements:
+              - id: DP-17
+                text: >-
+                  The data owner must define a retention period for each kind of confidential and restricted data.
+                  System owners delete the data at the end of this period.
+                controls: []
+              - id: DP-18
+                text: >-
+                  The security lead must verify at least once a year that data past its retention period was deleted,
+                  including exports, backups and accounts of former customers.
+                controls: [task.data-deletion]
+              - id: DP-19
+                text: >-
+                  Customer data must be deleted within [[customer data deletion period]] days after the end of the
+                  contract, unless the law requires retention. Backups may contain it for at most
+                  [[backup retention limit]] further days.
+                controls: []
+
+  - id: vendor-management
+    prefix: VM
+    summary: Assessment, approval, monitoring and offboarding of vendors.
+    first: false
+    text:
+      topics: [vendor-management]
+      answers:
+        - { questionId: vendor-management.checks, place: VM-5 }
+        - { questionId: vendor-management.approval, place: VM-4 }
+        - { questionId: vendor-management.contract, place: VM-7 }
+        - { questionId: vendor-management.review, place: VM-5 }
+        - { questionId: vendor-management.leaving, place: VM-13 }
+      audience: OWNERS
+      title: Vendor management policy
+      purpose: "This policy ensures that vendors protect the data and systems of [[company]] at an appropriate level."
+      scope: >-
+        All external companies and individuals that provide software, cloud services or work to [[company]]. Contractors
+        who work like employees are covered by the policies for employees.
+      body:
+        format: RULES
+        sections:
+          - title: Inventory and importance
+            why: The effort for a vendor must match the risk.
+            statements:
+              - id: VM-1
+                text: >-
+                  Vendors must be recorded before use with owner, purpose, kinds of data, ability to change production,
+                  code or authentication, and dependent systems.
+                controls: []
+              - id: VM-2
+                text: >-
+                  The importance of a vendor follows from this information. Vendors that can change production, process
+                  restricted data or support a critical system are critical. A different importance requires a
+                  documented reason.
+                controls: []
+              - id: VM-3
+                text: >-
+                  The security lead must verify the completeness of the vendor inventory at least once a year against
+                  payment records and the identity provider.
+                controls: [task.vendor-list-check]
+          - title: Assessment and approval
+            why: Security requirements are enforceable only before the contract is signed.
+            statements:
+              - id: VM-4
+                text: >-
+                  The security lead must approve important and critical vendors before they receive data or access. The
+                  responsible manager approves all others.
+                controls: []
+              - id: VM-5
+                text: >-
+                  Vendors with personal data must have a data processing agreement. Critical vendors must have a current
+                  and reviewed security report. Vendors that systems depend on must have a contingency plan. Important
+                  and critical vendors are approved and reviewed at least once a year, and customer responsibilities
+                  from their reports are assigned.
+                controls: [governance.vendor-register]
+              - id: VM-6
+                text: >-
+                  The review of a security report must record its scope, the opinion of the auditor, relevant exceptions
+                  and customer responsibilities. Evidence other than a SOC 2 Type II report or an ISO 27001 certificate,
+                  and reports with a qualified opinion, require a documented justification.
+                controls: []
+              - id: VM-7
+                text: >-
+                  Contracts with critical vendors must cover confidentiality, security measures, subcontractors,
+                  incident notification and deletion of data. Notification must allow the company to meet its
+                  own duties under incident-response#IR-10. Missing terms are documented and accepted by the security
+                  lead.
+                controls: []
+          - title: Monitoring
+            why: The risk of a vendor changes during the contract.
+            statements:
+              - id: VM-8
+                text: >-
+                  Vendors must also be reviewed after a security incident or a significant change of the service.
+                  Reviews confirm the data, the access, the contract and the need for the vendor.
+                controls: []
+              - id: VM-9
+                text: Vendors whose controls the company relies on must be identified as subservice organizations.
+                controls: []
+              - id: VM-10
+                text: >-
+                  Vendor personnel must use personal accounts with MFA, limited to the time needed. Access is approved
+                  under access-control#AC-7.
+                controls: []
+              - id: VM-11
+                text: "The vendor owner must report incidents at a vendor under incident-response#IR-1 on the same day."
+                controls: []
+              - id: VM-12
+                text: Customers must be informed of new subprocessors as required by contract.
+                controls: []
+          - title: Offboarding
+            why: Access and data must not remain with former vendors.
+            statements:
+              - id: VM-13
+                text: >-
+                  A vendor may be recorded as offboarded only after its access is revoked and the deletion of company
+                  data is confirmed.
+                controls: [governance.vendor-exit]
+              - id: VM-14
+                text: The vendor owner must complete the offboarding within 30 days after the end of the contract.
+                controls: []
+
+  - id: business-continuity
+    prefix: BC
+    summary: Recovery targets, backups, recovery tests and operation during disruptions.
+    first: false
+    text:
+      topics: [business-continuity]
+      answers:
+        - { questionId: business-continuity.goal, place: BC-1 }
+        - { questionId: business-continuity.plan, place: BC-3 }
+        - { questionId: business-continuity.backups, place: BC-6 }
+        - { questionId: business-continuity.test, place: BC-10 }
+      audience: OWNERS
+      title: Business continuity and backup policy
+      purpose: >-
+        This policy ensures that [[company]] can restore its product and critical operations after a disruption.
+      scope: "The product of [[company]], its supporting systems and critical business operations."
+      body:
+        format: RULES
+        sections:
+          - title: Continuity planning
+            why: Recovery is reliable only when targets, steps and responsibilities are defined in advance.
+            statements:
+              - id: BC-1
+                text: >-
+                  Every system in the scope of the audit must have recovery targets: the maximum tolerable downtime
+                  (MTD), the recovery time (RTO) and the maximum data loss (RPO). The system owner confirms them at
+                  least once a year.
+                controls: [continuity.targets]
+              - id: BC-2
+                text: >-
+                  Systems that others need must have a recovery time that is not longer than that of the systems that
+                  need them.
+                controls: [continuity.dependencies]
+              - id: BC-3
+                text: >-
+                  The engineering lead must maintain a recovery plan with priorities, steps, responsibilities and
+                  contacts. A copy is available when production is down.
+                controls: []
+              - id: BC-4
+                text: >-
+                  The plan must cover the loss of a data center or cloud region, loss or encryption of data, failure of
+                  a critical vendor, loss of the office and absence of key personnel.
+                controls: []
+              - id: BC-5
+                text: >-
+                  Critical operational tasks must be documented and executable by at least two people. The engineering
+                  lead verifies this once a year, including a test of one procedure by a second person.
+                controls: [task.instructions-check]
+          - title: Backups
+            why: Backups are the last line of defense against loss of data.
+            statements:
+              - id: BC-6
+                text: >-
+                  Databases must be backed up automatically with at least seven days of retention. Read replicas are
+                  exempt.
+                controls: [operations.backups]
+              - id: BC-7
+                text: >-
+                  Other data that cannot be recreated must be backed up at least once a day and retained for at least
+                  seven days.
+                controls: []
+              - id: BC-8
+                text: >-
+                  At least one copy of production data must be stored in a separate account or location that production
+                  administrators cannot delete.
+                controls: []
+              - id: BC-9
+                text: Failed backups must trigger an alert and be resolved within one working day.
+                controls: []
+              - id: BC-10
+                text: >-
+                  The recovery of every critical system must be tested at least once a year in an isolated environment,
+                  unless its data can be rebuilt. An incident in which data was restored counts as a test. Recovery
+                  time and data loss must be within the targets under business-continuity#BC-1.
+                controls: [task.restore-test, continuity.restore]
+          - title: Operation and recovery
+            why: Availability depends on capacity, clear decisions and communication.
+            statements:
+              - id: BC-11
+                text: >-
+                  The engineering lead must review the capacity of systems and their tolerance to the loss of an
+                  availability zone at least once a year.
+                controls: [task.capacity-check]
+              - id: BC-12
+                text: >-
+                  The CEO or the engineering lead must decide on the activation of the recovery plan and inform the
+                  other.
+                controls: []
+              - id: BC-13
+                text: >-
+                  Outages that affect customers must be announced on [[status page]] within one hour and updated until
+                  they are resolved.
+                controls: []
+              - id: BC-14
+                text: >-
+                  Security requirements also apply during a disruption. Temporary deviations are approved by the
+                  security lead and reversed within five working days.
+                controls: []
+              - id: BC-15
+                text: >-
+                  The recovery plan must be exercised together with incident-response#IR-16. Gaps are corrected in the
+                  plan.
+                controls: []
+
+  - id: risk-management
+    prefix: RM
+    summary: Identification, assessment, treatment and monitoring of risks.
+    first: false
+    text:
+      topics: [risk-management]
+      answers:
+        - { questionId: risk-management.find, place: RM-4 }
+        - { questionId: risk-management.kinds, place: RM-5 }
+        - { questionId: risk-management.rate, place: RM-2 }
+        - { questionId: risk-management.treat, place: RM-8 }
+        - { questionId: risk-management.accept, place: RM-9 }
+      audience: OWNERS
+      title: Risk management policy
+      purpose: This policy defines a consistent process to identify, assess and treat information security risks.
+      scope: >-
+        All risks to the confidentiality, integrity and availability of data and systems of [[company]], including risks
+        from vendors.
+      body:
+        format: RULES
+        sections:
+          - title: Assessment method
+            why: Results are comparable only when all risks are assessed with the same method.
+            statements:
+              - id: RM-1
+                text: >-
+                  The company must define one risk assessment method with scales for likelihood and impact, the
+                  acceptable level and the risk decider.
+                controls: [governance.risk-method]
+              - id: RM-2
+                text: Every risk must have an owner, the affected systems, an inherent rating and a residual rating.
+                controls: []
+              - id: RM-3
+                text: >-
+                  Risks above the acceptable level may also be quantified. The estimate states the loss per event and
+                  the events per year as ranges, and the source of the figures.
+                controls: []
+          - title: Identification
+            why: Risks must be identified before they materialize.
+            statements:
+              - id: RM-4
+                text: >-
+                  The security lead and the engineering lead must review the risk register before each management review
+                  (information-security#IS-1), based on the security objectives, systems and vendors. Opportunities for
+                  improvement are recorded as well.
+                controls: []
+              - id: RM-5
+                text: >-
+                  The assessment must consider external attacks, human error, fraud and insider misuse, technical
+                  failure, vendor failure, loss of key personnel and legal changes.
+                controls: []
+              - id: RM-6
+                text: >-
+                  Affected risks must be reassessed before significant changes, such as new products, cloud providers or
+                  markets, and after high-severity incidents.
+                controls: []
+              - id: RM-7
+                text: Anybody may report a risk. The security lead must assess it within five working days.
+                controls: []
+          - title: Treatment
+            why: Risks above the acceptable level require a decision by an authorized person.
+            statements:
+              - id: RM-8
+                text: Risks above the acceptable level must be mitigated, avoided, transferred or accepted.
+                controls: []
+              - id: RM-9
+                text: >-
+                  Only the risk decider may accept a risk above the acceptable level. The acceptance is documented with
+                  a reason and expires within one year.
+                controls: []
+              - id: RM-10
+                text: >-
+                  Mitigated risks above the acceptable level must have a key control. Treatments must be completed by
+                  their due date, and acceptances renewed before they expire.
+                controls: [governance.risk-register, governance.risk-plan]
+              - id: RM-11
+                text: >-
+                  The residual rating applies only while the key controls are effective. Policies, training and vendor
+                  reports alone do not reduce a rating.
+                controls: []
+              - id: RM-12
+                text: >-
+                  If a control cannot be verified automatically, its effectiveness may be confirmed by a person for a
+                  limited period.
+                controls: []
+          - title: Monitoring
+            why: Risks change with systems, threats and controls.
+            statements:
+              - id: RM-13
+                text: >-
+                  Risk owners must reassess a risk when a key control has failed for 14 days, after a related incident
+                  and before an acceptance expires.
+                controls: []
+              - id: RM-14
+                text: >-
+                  The security lead must report all risks above the acceptable level at each management review, and new
+                  ones immediately.
+                controls: []
+              - id: RM-15
+                text: A risk may be closed only when it no longer exists. The reason is documented.
+                controls: []
+
+  - id: operations
+    prefix: OP
+    summary: Assets, logging, monitoring and vulnerability management.
+    first: false
+    text:
+      topics: [asset-management, logging-monitoring, vulnerability-management]
+      answers:
+        - { questionId: asset-management.list, place: OP-1 }
+        - { questionId: asset-management.importance, place: OP-2 }
+        - { questionId: asset-management.owner, place: OP-3 }
+        - { questionId: asset-management.return, place: OP-5 }
+        - { questionId: asset-management.disposal, place: OP-7 }
+        - { questionId: logging-monitoring.records, place: OP-9 }
+        - { questionId: logging-monitoring.period, place: OP-11 }
+        - { questionId: logging-monitoring.changes, place: OP-11 }
+        - { questionId: logging-monitoring.alerts, place: OP-13 }
+        - { questionId: vulnerability-management.finding, place: OP-16 }
+        - { questionId: vulnerability-management.deadlines, place: OP-20 }
+        - { questionId: vulnerability-management.late, place: OP-20 }
+        - { questionId: vulnerability-management.outsider, place: OP-19 }
+      audience: OWNERS
+      title: Operations security policy
+      purpose: >-
+        This policy defines how [[company]] manages its assets, monitors its systems and remediates vulnerabilities.
+      scope: "All systems, equipment, cloud accounts, repositories and logs of [[company]]."
+      body:
+        format: RULES
+        sections:
+          - title: Asset management
+            why: Unknown assets are neither monitored nor updated.
+            statements:
+              - id: OP-1
+                text: >-
+                  All assets must be assigned to a system in the asset inventory, and every system must have an
+                  importance.
+                controls: [governance.asset-inventory]
+              - id: OP-2
+                text: >-
+                  The importance of a system must be determined by the classes of its data and its maximum tolerable
+                  downtime. A different importance requires a documented reason.
+                controls: []
+              - id: OP-3
+                text: >-
+                  The system owner is accountable for access, updates and decommissioning. Systems without an owner are
+                  assigned one within five working days or shut down. Unused systems are deleted within 30 days.
+                controls: []
+              - id: OP-4
+                text: >-
+                  Computers must be configured according to acceptable-use#AU-2 and support remote lock or wipe before
+                  they are issued. Serial number, user and date are recorded.
+                controls: []
+              - id: OP-5
+                text: People who leave must return all equipment and data within five working days.
+                controls: []
+              - id: OP-6
+                text: Returned computers must be wiped on the day of their return, and the date is recorded.
+                controls: [governance.returned-computers]
+              - id: OP-7
+                text: >-
+                  Storage media must be securely wiped or destroyed before repair, resale or disposal. Device, date and
+                  method are recorded.
+                controls: []
+          - title: Logging and monitoring
+            why: Incidents can be detected and investigated only with complete and protected logs.
+            statements:
+              - id: OP-8
+                text: >-
+                  Administrative activity in all regions of the cloud account must be logged, with validation that
+                  detects changes to the log files.
+                controls: [operations.audit-trail]
+              - id: OP-9
+                text: >-
+                  The product must log successful and failed sign-ins, permission changes and access of employees to
+                  customer data. Logs must not contain credentials or the content of customer data.
+                controls: []
+              - id: OP-10
+                text: Server clocks must be synchronized with a time server.
+                controls: [operations.time-sync]
+              - id: OP-11
+                text: >-
+                  Security logs must be stored separately, protected against changes by system administrators, and
+                  retained for at least one year.
+                controls: []
+              - id: OP-12
+                text: >-
+                  Alerts must be configured at least for use of the root account, disabled logging, new administrator
+                  rights, public data stores, unavailability of the product, missing logs, low disk space and expiring
+                  certificates.
+                controls: []
+              - id: OP-13
+                text: >-
+                  An on-call engineer must be assigned at all times. Alerts are assessed within [[alert response time]]
+                  hours, and suspected incidents are reported under incident-response#IR-1.
+                controls: []
+              - id: OP-14
+                text: >-
+                  The engineering lead must review the handling of alerts every three months, including one test alert.
+                controls: [task.alert-check]
+          - title: Vulnerability management
+            why: Known vulnerabilities are exploited shortly after publication.
+            statements:
+              - id: OP-15
+                text: Alerts for vulnerable dependencies must be enabled in every repository.
+                controls: [development.vulnerable-dependencies]
+              - id: OP-16
+                text: >-
+                  Production servers, container images and cloud configuration must be scanned for vulnerabilities and
+                  misconfiguration at least once a week.
+                controls: []
+              - id: OP-17
+                text: >-
+                  The engineering lead must review internet-facing services and network separation at least once a year.
+                controls: [task.network-check]
+              - id: OP-18
+                text: >-
+                  The engineering lead must assess security advisories for the main technologies in use every three
+                  months.
+                controls: [task.threat-news]
+              - id: OP-19
+                text: >-
+                  The internal audit under information-security#IS-3 must include a penetration test by a person who did
+                  not develop the product.
+                controls: []
+              - id: OP-20
+                text: >-
+                  Vulnerabilities must be fixed within 7 days (critical), 30 days (high) or 90 days (medium). Actively
+                  exploited vulnerabilities on internet-facing systems are fixed or mitigated within two days. Longer
+                  periods require an exception under information-security#IS-18.
+                controls: []
