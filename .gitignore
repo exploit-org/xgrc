@@ -1,0 +1,21 @@
+# Build
+.gradle/
+build/
+/reports/
+node_modules/
+/frontend/dist/
+
+# Local environment
+.venv/
+.env
+.env.*
+!.env.example
+*.key
+.DS_Store
+/styles/Google/
+/styles/ai-tells/
+
+# Tools of one person
+.idea/
+*.iml
+.claude/

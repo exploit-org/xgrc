@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'io.quarkus' version "${quarkusVersion}"
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'xgrc'
+
+include 'connection', 'rest', 'github', 'gitlab'
+include 'contract', 'timestamp', 'catalog', 'assessment', 'register', 'cli', 'server'
+include 'collector', 'collector-aws', 'collector-azure', 'collector-directory', 'collector-gcp', 'collector-github', 'collector-gitlab', 'collector-linux', 'collector-oci'
+include 'tickets', 'tickets-github', 'tickets-gitlab'
+include 'integration-tests', 'integration-tests:commands', 'integration-tests:functional'
