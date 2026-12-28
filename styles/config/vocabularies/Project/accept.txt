@@ -1,0 +1,63 @@
+XGRC
+AWS
+GitHub
+Linux
+DSSE
+Ed25519
+PostgreSQL
+Keycloak
+OIDC
+UUID
+ZIP
+YAML
+CEL
+MFA
+SSH
+RFC
+TSA
+SHA
+Java
+JDK
+API
+OpenAPI
+JSON
+HTTP
+HTTPS
+TLS
+Gradle
+Testcontainers
+Colima
+Podman
+Terraform
+SubjectPublicKeyInfo
+hex
+subpackages
+releaseGate
+Preact
+Vite
+LavaMoat
+Firefox
+Quarkus
+lockdown
+lockfile
+bwrap
+Google Cloud
+Cloud Asset Inventory
+Cloud Run
+Cloud SQL
+Cloud Identity
+Firestore
+Bigtable
+AlloyDB
+Cosmos DB
+Entra
+Cloud Run
+Virtual Network Manager
+Oracle Cloud
+Exadata
+OCID
+tenancy
+[Dd]ynamic [Gg]roups?
+Bea
+subservice
+[Oo]ffboard
