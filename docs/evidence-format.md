@@ -393,7 +393,7 @@ The facts are incomplete when an answer is incomplete or older than 2 days, or w
 
 A catalog fact with `devices: true` lists the computers in one device management tool. The item ID is the permanent ID in this tool. Model, serial number, and address aren't in the ledger. Each item has a `profileDigest` instead. The query parameter `personalComputersLeftOut` counts the private ones, if the tool marks them.
 
-A computer is the same one in a record and in a tool, or in two tools, when the serial number is equal. Case and spaces around it don't matter, and texts that stand for a missing number, such as `To be filled by O.E.M.`, don't count. Its user in the tool is the person with an account that has the same address as email or login. After a record says that the computer came back, was wiped, or went to somebody else, the name in the tool counts only when `lastContactAt` is after that day.
+A computer is the same one in a record and in a tool, or in two tools, when the serial number is equal. Case and spaces around it don't matter. A number doesn't count when it has fewer than two different letters or digits, or when its letters and digits are one of these: `NONE`, `NA`, `NULL`, `EMPTY`, `UNKNOWN`, `INVALID`, `DEFAULT`, `DEFAULTSTRING`, `NOTSPECIFIED`, `NOTAPPLICABLE`, `NOTAVAILABLE`, `SERIAL`, `SERIALNUMBER`, `SYSTEMSERIALNUMBER`, `CHASSISSERIALNUMBER`, `OEM`, `TOBEFILLEDBYOEM`, `123456789`, `1234567890`, or `0123456789`. Its user in the tool is the person with an account that has the same address as email or login. The name in the tool counts only when the day of `lastContactAt` in UTC is after `issuedOn` in the record. For a computer without a person, `wipedOn` takes this place, or `returnedOn` before the wiping.
 
 Names can be erased, so this part also needs `devices.json` and `profiles.json`. The result is these facts:
 
@@ -401,13 +401,14 @@ Names can be erased, so this part also needs `devices.json` and `profiles.json`.
 | --- | --- |
 | `register.computers` | Each computer. `holderWorksHere` is false when the person in the record or the person in the tool left |
 | `register.computer-returns` | The same computers, with `returned` and `wiped` from the record |
-| `register.computer-holders` | Each computer in a tool. `assigned` is true when its user is known, or when a record says who has it |
+| `register.computer-holders` | Each computer in a tool. `assigned` is true when its user is known, when a record says who has it, or when a record says that nobody has it and the tool has no address that counts |
 
 The first and the last one are incomplete in these cases:
 
 - An answer of a tool is incomplete or older than 2 days, or a counting source never listed its computers.
 - A computer has no entry in `devices.json`.
 - A list of accounts is missing, and a person depends on it.
+- Only for `register.computers`: `assigned` of a computer is false. The unknown user can be somebody whose account was deleted.
 
 `register.computer-holders` is also incomplete without any tool.
 

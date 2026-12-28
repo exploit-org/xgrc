@@ -75,12 +75,16 @@ the status is unknown and never counts as good.
 
 - **The address in the tool decides.** XGRC looks for a person with an account that has this address. If nobody has it, the
   laptop is on the list of open work until somebody says who has it.
-- **The serial number joins a record with the tool.** So you never record a laptop twice.
+- **The serial number joins a record with the tool.** So you never record a laptop twice. If a laptop has no serial number, change
+  its user in the tool.
 - **If your record and the tool name different people,** both have to work here. Otherwise, the laptop counts as not returned.
 
 When somebody leaves, their laptops appear under **Work**. Select **It is back** when you have the laptop, and record later that
 it was wiped. Another person can get it only after that. Give the laptop to the new person in your tool too. The old name counts
-again when the laptop has contact with the tool after its return.
+again when the laptop has contact with the tool on a later day than its return or wiping.
+
+If your directory has deleted the account of somebody who left, XGRC no longer knows whose address the tool shows. The return is
+then unknown until somebody says who has the laptop.
 
 XGRC changes nothing in the tool and can't lock or wipe a laptop.
 
