@@ -1,0 +1,510 @@
+controls:
+  - id: policy.information-security
+    area: Policies
+    owner: decisions
+    title: Information security policy
+    objective: Security goals, roles and responsibilities are defined.
+    checks:
+      - id: register.policy-information-security
+        title: The information security policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says who is responsible for security.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "information-security"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: information-security, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: information-security, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: information-security, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: information-security, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.access-control
+    area: Policies
+    owner: security
+    title: Access control policy
+    objective: Rules for granting, reviewing and revoking access are defined.
+    checks:
+      - id: register.policy-access-control
+        title: The access control policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says who may get access and who has to agree.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "access-control"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: access-control, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: access-control, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: access-control, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: access-control, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.acceptable-use
+    area: Policies
+    owner: people
+    title: Acceptable use policy
+    objective: Rules for the use of devices, accounts and data are defined.
+    checks:
+      - id: register.policy-acceptable-use
+        title: The acceptable use policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says what people may do with company devices and data.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "acceptable-use"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: acceptable-use, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: acceptable-use, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: acceptable-use, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: acceptable-use, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.data-protection
+    area: Policies
+    owner: contracts
+    title: Data protection policy
+    objective: Rules for classification, handling, retention and deletion of data are defined.
+    checks:
+      - id: register.policy-data-protection
+        title: The data protection policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says how data is handled and when it is deleted.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "data-protection"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: data-protection, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: data-protection, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: data-protection, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: data-protection, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.cryptography
+    area: Policies
+    owner: security
+    title: Cryptography policy
+    objective: Rules for encryption and key management are defined.
+    checks:
+      - id: register.policy-cryptography
+        title: The cryptography policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says what is encrypted and who looks after the keys.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "cryptography"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: cryptography, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: cryptography, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: cryptography, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: cryptography, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.incident-response
+    area: Policies
+    owner: security
+    title: Incident response policy
+    objective: Roles and steps for handling incidents are defined.
+    checks:
+      - id: register.policy-incident-response
+        title: The incident response policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: In an incident, no current, approved rule says who decides and who does what.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "incident-response"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: incident-response, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: incident-response, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: incident-response, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: incident-response, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.business-continuity
+    area: Policies
+    owner: technology
+    title: Business continuity policy
+    objective: Recovery targets and responsibilities are defined.
+    checks:
+      - id: register.policy-business-continuity
+        title: The business continuity policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: After a failure, no current, approved rule says who brings what back first.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "business-continuity"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: business-continuity, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: business-continuity, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: business-continuity, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: business-continuity, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.change-management
+    area: Policies
+    owner: technology
+    title: Change management policy
+    objective: Rules for changes to production are defined.
+    checks:
+      - id: register.policy-change-management
+        title: The change management policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says how a change gets into production.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "change-management"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: change-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: change-management, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: change-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: change-management, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.secure-development
+    area: Policies
+    owner: technology
+    title: Secure development policy
+    objective: Security requirements for software development are defined.
+    checks:
+      - id: register.policy-secure-development
+        title: The secure development policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says what new software needs to be safe.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "secure-development"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: secure-development, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: secure-development, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: secure-development, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: secure-development, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.vendor-management
+    area: Policies
+    owner: contracts
+    title: Vendor management policy
+    objective: Rules for selecting, monitoring and leaving vendors are defined.
+    checks:
+      - id: register.policy-vendor-management
+        title: The vendor management policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says how a vendor is checked before it gets data.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "vendor-management"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: vendor-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: vendor-management, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: vendor-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: vendor-management, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.risk-management
+    area: Policies
+    owner: security
+    title: Risk management policy
+    objective: Rules for assessing and treating risks are defined.
+    checks:
+      - id: register.policy-risk-management
+        title: The risk management policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says which risks are acceptable and who decides it.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "risk-management"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: risk-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: risk-management, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: risk-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: risk-management, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.logging-monitoring
+    area: Policies
+    owner: technology
+    title: Logging and monitoring policy
+    objective: Rules for logging, retention and alerting are defined.
+    checks:
+      - id: register.policy-logging-monitoring
+        title: The logging and monitoring policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says what is logged and who looks at it.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "logging-monitoring"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: logging-monitoring, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: logging-monitoring, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: logging-monitoring, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: logging-monitoring, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.vulnerability-management
+    area: Policies
+    owner: technology
+    title: Vulnerability management policy
+    objective: Rules for finding and fixing vulnerabilities are defined.
+    checks:
+      - id: register.policy-vulnerability-management
+        title: The vulnerability management policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says how fast a known security hole must be closed.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "vulnerability-management"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: vulnerability-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: vulnerability-management, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: vulnerability-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: vulnerability-management, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.asset-management
+    area: Policies
+    owner: security
+    title: Asset management policy
+    objective: Rules for the inventory, ownership and disposal of assets are defined.
+    checks:
+      - id: register.policy-asset-management
+        title: The asset management policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says who looks after a device and what happens at its end.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "asset-management"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: asset-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: asset-management, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: asset-management, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: asset-management, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }
+
+  - id: policy.physical-security
+    area: Policies
+    owner: people
+    title: Physical security policy
+    objective: Rules for physical access and equipment are defined.
+    checks:
+      - id: register.policy-physical-security
+        title: The physical security policy is approved, complete and reviewed on time
+        label: Policy in effect
+        action: Put the policy into effect
+        why: No current, approved rule says who may enter and how devices are protected.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Policies and select the policy, or start from its template
+              Fill in the open fields
+              Confirm where the text answers each question of the topic
+              Send it for approval. Another person approves it
+              If only the review is due and nothing changed, confirm the review. An approver confirms it
+        fact: register.policies
+        appliesTo: topic == "physical-security"
+        expression: effective && answered && reviewBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Approve the policy, and review it at least once a year.
+        examples:
+          proven: { answered: true, topic: physical-security, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+          broken:
+            - { answered: true, topic: physical-security, effective: false, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: false, topic: physical-security, effective: true, reviewBy: "2027-06-01T00:00:00Z", independentApproval: true }
+            - { answered: true, topic: physical-security, effective: true, reviewBy: "2026-06-01T00:00:00Z", independentApproval: true }

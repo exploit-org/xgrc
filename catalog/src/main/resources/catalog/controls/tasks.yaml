@@ -1,0 +1,712 @@
+controls:
+  - id: task.access-review
+    area: Access
+    owner: security
+    title: Access review
+    objective: Access that is no longer needed is found and removed.
+    checks:
+      - id: register.task-access-review
+        title: The access review is completed on time
+        label: Access reviewed
+        action: Complete the access review
+        why: Access that people no longer need can stay open unnoticed.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open People and start an access review. The list of accounts is fixed at that moment
+              Choose a reviewer for each place. Nobody decides about their own account
+              Decide for each account whether it stays. Marked accounts, such as administrators or idle ones, need a reason
+              For systems without a source, attach the exported user list and the result
+              Remove access that is no longer needed within 7 days
+              Finish the review
+        fact: register.tasks
+        appliesTo: topic == "access-review" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: access-review, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: access-review, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: access-review, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.people-checklist
+    area: People
+    owner: people
+    title: Onboarding and offboarding review
+    objective: Every joiner and leaver was processed completely.
+    checks:
+      - id: register.task-people-checklist
+        title: The onboarding and offboarding review is completed on time
+        label: Onboarding and offboarding checked
+        action: Complete the onboarding and offboarding review
+        why: If a step was forgotten when somebody left, nobody has noticed it yet.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              List everybody who joined or left since the last review
+              Mark leavers under People. Accounts that are still open are listed there
+              For joiners, check references, contract, confidentiality agreement and policy confirmation
+              For leavers, check accounts, equipment and keys
+              Complete what is missing
+        fact: register.tasks
+        appliesTo: topic == "people-checklist" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: people-checklist, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: people-checklist, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: people-checklist, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.laptop-check
+    area: Assets
+    owner: technology
+    title: Laptop compliance check
+    objective: Work computers meet the security baseline.
+    checks:
+      - id: register.task-laptop-check
+        title: The laptop compliance check is completed on time
+        label: Laptops checked
+        action: Complete the laptop compliance check
+        why: A laptop without encryption or updates can go unnoticed.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the list of computers under Assets
+              For each one, check disk encryption, updates, screen lock and malware protection in your device management
+              Without device management, ask each user for a dated screenshot of the four settings
+              Fix deviations and record the result
+        fact: register.tasks
+        appliesTo: topic == "laptop-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: laptop-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: laptop-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: laptop-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.alert-check
+    area: Operations
+    owner: technology
+    title: Alert handling review
+    objective: Security and availability alerts are handled in time.
+    checks:
+      - id: register.task-alert-check
+        title: The alert handling review is completed on time
+        label: Alert handling reviewed
+        action: Complete the alert handling review
+        why: An alert that nobody handled can go unnoticed.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Export all alerts since the last review
+              Check who handled each one, how fast, and the outcome
+              Trigger one test alert and measure the response time
+              Tune or remove alerts that only create noise
+              Record late or missed alerts as problems
+        fact: register.tasks
+        appliesTo: topic == "alert-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: alert-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: alert-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: alert-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.problem-fixes
+    area: Governance
+    owner: security
+    title: Corrective action review
+    objective: Nonconformities are corrected, and their causes are removed.
+    checks:
+      - id: register.task-problem-fixes
+        title: The corrective action review is completed on time
+        label: Corrective actions tracked
+        action: Complete the corrective action review
+        why: A known problem can stay open without anybody asking about it.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Incidents and follow up on overdue corrective actions
+              Add problems from audits, failed controls and exercises, each with its cause, action, owner and due date
+              For completed actions, record whether they worked
+              If a problem came back, record a new action
+        fact: register.tasks
+        appliesTo: topic == "problem-fixes" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: problem-fixes, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: problem-fixes, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: problem-fixes, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.threat-news
+    area: Operations
+    owner: security
+    title: Threat intelligence review
+    objective: New threats to the technology in use are assessed.
+    checks:
+      - id: register.task-threat-news
+        title: The threat intelligence review is completed on time
+        label: Threat intelligence reviewed
+        action: Complete the threat intelligence review
+        why: A new attack on software in use can be missed.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Read the security advisories of your main vendors, such as AWS and GitHub, since the last review
+              Check one independent source, such as the national CERT
+              Decide which advisories affect you
+              Create a ticket for each
+        fact: register.tasks
+        appliesTo: topic == "threat-news" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: threat-news, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: threat-news, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: threat-news, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.management-review
+    area: Governance
+    owner: decisions
+    title: Management review
+    objective: Leadership reviews security and decides on improvements and resources.
+    checks:
+      - id: register.task-management-review
+        title: The management review is completed on time
+        label: Management review held
+        action: Complete the management review
+        why: Leadership decides about money and people for security without a current picture.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Prepare the status of actions from the last review, risks, failed controls and audit results
+              Open Incidents and summarize the incidents, their causes and overdue corrective actions
+              Add feedback from customers and changes that affect security
+              Review the risk ratings
+              Decide on improvements, budget and people
+              Record the minutes
+        fact: register.tasks
+        appliesTo: topic == "management-review" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: management-review, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: management-review, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: management-review, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.security-goals
+    area: Governance
+    owner: security
+    title: Security objectives
+    objective: Security objectives are measurable, owned and tracked.
+    checks:
+      - id: register.task-security-goals
+        title: Security objectives are set on time
+        label: Security objectives set
+        action: Set the security objectives
+        why: Nobody can tell whether security is getting better or worse.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Evaluate the objectives of the last period
+              Set two to five measurable objectives, such as "restore the main database in under 4 hours"
+              Assign an owner, the resources and a due date to each
+              Define how and when each is measured
+        fact: register.tasks
+        appliesTo: topic == "security-goals" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: security-goals, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: security-goals, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: security-goals, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.scope-description
+    area: Governance
+    owner: security
+    title: Scope and context review
+    objective: The scope of the security program is documented and current.
+    checks:
+      - id: register.task-scope-description
+        title: The scope and context review is completed on time
+        label: Scope documented
+        action: Complete the scope and context review
+        why: A new product or office can be missing from the security program.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Describe the product, teams, locations and main systems
+              List interested parties and their requirements, such as customers and regulators
+              List internal and external issues that affect security, including whether climate change is relevant
+              Have the document approved
+        fact: register.tasks
+        appliesTo: topic == "scope-description" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: scope-description, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: scope-description, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: scope-description, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.laws-and-contracts
+    area: Governance
+    owner: contracts
+    title: Legal and contractual requirements review
+    objective: Security obligations from laws and contracts are known and assigned.
+    checks:
+      - id: register.task-laws-and-contracts
+        title: The legal and contractual requirements review is completed on time
+        label: Legal requirements reviewed
+        action: Complete the legal and contractual requirements review
+        why: A new duty from a law or a contract can be missed.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Collect the security commitments from customer contracts
+              Ask legal counsel which laws apply, such as privacy law
+              Update the notification duties for incidents and the retention periods
+              Check the license terms of the software in use
+              Assign an owner to each obligation
+        fact: register.tasks
+        appliesTo: topic == "laws-and-contracts" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: laws-and-contracts, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: laws-and-contracts, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: laws-and-contracts, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.vendor-list-check
+    area: Vendors
+    owner: contracts
+    title: Vendor inventory review
+    objective: The vendor list is complete.
+    checks:
+      - id: register.task-vendor-list-check
+        title: The vendor inventory review is completed on time
+        label: Vendor list verified
+        action: Complete the vendor inventory review
+        why: A vendor with company data can be missing from the list.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Compare the vendor list with card statements, invoices and applications in the identity provider
+              Add missing vendors
+              Offboard vendors that are no longer used
+        fact: register.tasks
+        appliesTo: topic == "vendor-list-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: vendor-list-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: vendor-list-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: vendor-list-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.incident-drill
+    area: Continuity
+    owner: security
+    title: Incident response exercise
+    objective: The team can execute the incident response and recovery plans.
+    checks:
+      - id: register.task-incident-drill
+        title: The incident response exercise is completed on time
+        label: Incident response exercised
+        action: Complete the incident response exercise
+        why: If the plan has a mistake, the team finds it only in a real incident.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Choose a scenario, such as leaked credentials or a deleted database
+              Walk through the incident response policy and the recovery plan with the people involved
+              Decide who would be notified, and by which deadline
+              Record the timeline, decisions and gaps in this task, not as an incident
+              Create a corrective action with an owner and a due date for each gap
+        fact: register.tasks
+        appliesTo: topic == "incident-drill" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: incident-drill, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: incident-drill, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: incident-drill, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.restore-test
+    area: Continuity
+    owner: technology
+    title: Backup restore test
+    objective: Backups can be restored within the recovery targets.
+    checks:
+      - id: register.task-restore-test
+        title: The backup restore test is completed on time
+        label: Restore tested
+        action: Complete the backup restore test
+        why: If a backup does not work, nobody finds out until it is needed.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Select every critical system whose data cannot be rebuilt
+              Restore a backup of each one to an isolated environment
+              Verify completeness and integrity of the data, and that the application works
+              Record for each system how long it took and how much data was lost
+              Compare both with the recovery targets, and create a corrective action for each gap
+              Delete the restored copies
+        fact: register.tasks
+        appliesTo: topic == "restore-test" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: restore-test, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: restore-test, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: restore-test, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.outside-contacts
+    area: Continuity
+    owner: technology
+    title: Emergency contact review
+    objective: Authorities, customers and providers can be reached in an incident.
+    checks:
+      - id: register.task-outside-contacts
+        title: The emergency contact review is completed on time
+        label: Emergency contacts verified
+        action: Complete the emergency contact review
+        why: In an incident, the number or address that is needed can be out of date.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Verify the contacts for authorities, customers, the insurer and cloud support
+              Send a test message to the public security address
+              Confirm that somebody follows a security community or mailing list
+              Update the list
+        fact: register.tasks
+        appliesTo: topic == "outside-contacts" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: outside-contacts, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: outside-contacts, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: outside-contacts, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.instructions-check
+    area: Continuity
+    owner: technology
+    title: Operating procedure review
+    objective: Critical tasks are documented and can be done by more than one person.
+    checks:
+      - id: register.task-instructions-check
+        title: The operating procedure review is completed on time
+        label: Operating procedures reviewed
+        action: Complete the operating procedure review
+        why: If one person is away, a critical task can stand still.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              List critical tasks, such as releases, restores and access management
+              Identify tasks that only one person can do
+              Document them in short procedures
+              Have a second person follow one procedure and correct it
+        fact: register.tasks
+        appliesTo: topic == "instructions-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: instructions-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: instructions-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: instructions-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.capacity-check
+    area: Operations
+    owner: technology
+    title: Capacity and redundancy review
+    objective: Systems have enough capacity and tolerate the loss of a zone.
+    checks:
+      - id: register.task-capacity-check
+        title: The capacity and redundancy review is completed on time
+        label: Capacity reviewed
+        action: Complete the capacity and redundancy review
+        why: The system can run out of space or stop when one data center fails.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Review the load of databases and servers over the last year
+              Compare it with service limits and expected growth
+              Check which systems stop when one availability zone fails
+              Plan and assign the improvements
+        fact: register.tasks
+        appliesTo: topic == "capacity-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: capacity-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: capacity-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: capacity-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.network-check
+    area: Operations
+    owner: technology
+    title: Network security review
+    objective: Only required services are exposed, and networks are separated.
+    checks:
+      - id: register.task-network-check
+        title: The network security review is completed on time
+        label: Network reviewed
+        action: Complete the network security review
+        why: A service that was opened by mistake can stay open.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              List public addresses, open ports and DNS entries
+              Confirm the need for each one
+              Check that production is separated from test and office networks
+              Close what is not needed
+        fact: register.tasks
+        appliesTo: topic == "network-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: network-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: network-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: network-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.test-data-check
+    area: Data
+    owner: technology
+    title: Test data review
+    objective: Non-production systems contain no customer data.
+    checks:
+      - id: register.task-test-data-check
+        title: The test data review is completed on time
+        label: Test data reviewed
+        action: Complete the test data review
+        why: Customer data can be in a test system with weaker protection.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Inspect test and development databases for customer data
+              Replace it with synthetic or anonymized data
+              Check that these environments use separate credentials and cannot reach production
+        fact: register.tasks
+        appliesTo: topic == "test-data-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: test-data-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: test-data-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: test-data-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.data-deletion
+    area: Data
+    owner: technology
+    title: Data retention review
+    objective: Data past its retention period is deleted.
+    checks:
+      - id: register.task-data-deletion
+        title: The data retention review is completed on time
+        label: Data deletion reviewed
+        action: Complete the data retention review
+        why: Old data that should be gone can still be there and leak with the rest.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Compare stored data with the retention periods, including exports, backups and accounts of former customers
+              Delete what is past its period
+              Wipe or destroy unused disks and computers
+              Record what was deleted
+        fact: register.tasks
+        appliesTo: topic == "data-deletion" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: data-deletion, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: data-deletion, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: data-deletion, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.security-training
+    area: People
+    owner: people
+    title: Security awareness training
+    objective: Everybody completes security training.
+    checks:
+      - id: register.task-security-training
+        title: The security awareness training is completed on time
+        label: Security training completed
+        action: Complete the security awareness training
+        why: Somebody may not recognize a fake message that asks for a password.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Choose a course or hold a session. Cover phishing, passwords, devices and incident reporting
+              Assign it to everybody, including contractors
+              Follow up until everybody has completed it
+              Export the completion list
+        fact: register.tasks
+        appliesTo: topic == "security-training" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: security-training, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: security-training, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: security-training, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.code-of-conduct
+    area: People
+    owner: people
+    title: Code of conduct confirmation
+    objective: Everybody has confirmed the code of conduct.
+    checks:
+      - id: register.task-code-of-conduct
+        title: The code of conduct confirmation is completed on time
+        label: Code of conduct confirmed
+        action: Complete the code of conduct confirmation
+        why: Somebody who breaks a rule can say that they never saw it.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Review the code of conduct, including consequences of violations and how to report them
+              Ask everybody to confirm it
+              Follow up on missing confirmations
+        fact: register.tasks
+        appliesTo: topic == "code-of-conduct" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: code-of-conduct, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: code-of-conduct, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: code-of-conduct, done: true, dueBy: "2026-06-01T00:00:00Z" }
+
+  - id: task.independent-check
+    area: Governance
+    owner: decisions
+    title: Internal audit
+    objective: An independent person verifies that controls and policies are followed.
+    checks:
+      - id: register.task-independent-check
+        title: The internal audit is completed on time
+        label: Internal audit completed
+        action: Complete the internal audit
+        why: A mistake can stay hidden, because people check only their own work.
+        severity: low
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Appoint an auditor who does not run the security program, internal or external
+              Define the scope and criteria. For ISO 27001, include clauses 4 to 10
+              The auditor samples evidence and interviews owners
+              Have a penetration test done
+              Record the findings as corrective actions
+        fact: register.tasks
+        appliesTo: topic == "independent-check" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Complete the task and record the result with evidence.
+        examples:
+          proven: { topic: independent-check, done: true, dueBy: "2027-06-01T00:00:00Z" }
+          broken:
+            - { topic: independent-check, done: false, dueBy: "2026-06-01T00:00:00Z" }
+            - { topic: independent-check, done: true, dueBy: "2026-06-01T00:00:00Z" }
