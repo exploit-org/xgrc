@@ -1,0 +1,330 @@
+.page > .policy-editor {
+  max-width: 1130px;
+}
+
+.editor-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  align-items: start;
+  gap: 44px;
+}
+
+.writable {
+  display: grid;
+  margin: 0 -8px;
+  border-radius: 8px;
+}
+
+.writable:hover {
+  background: var(--soft);
+}
+
+.writable:focus-within {
+  background: var(--soft);
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+/* Both have the same words in the same place, so the field is exactly as high as its text. */
+.writable > .writable-ground,
+.writable > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 8px;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.writable > .writable-ground {
+  color: transparent;
+  pointer-events: none;
+}
+
+.writable > .writable-ground > mark {
+  border-radius: 4px;
+  background: #fdeecb;
+  box-shadow: 0 0 0 2px #fdeecb;
+  color: transparent;
+}
+
+.writable > textarea {
+  overflow: hidden;
+  outline: none;
+  background: transparent;
+  resize: none;
+}
+
+.writable > textarea::placeholder {
+  color: #9a9aa3;
+  opacity: 1;
+}
+
+h1 > .writable,
+.section-editor h2 > .writable {
+  flex: 1;
+}
+
+.policy-editor .top-line > h1 {
+  flex: 1;
+}
+
+.scope-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  max-width: 680px;
+  margin-top: 4px;
+}
+
+.scope-line > :first-child {
+  padding-top: 3px;
+}
+
+.section-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.section-editor > h2 {
+  margin: 0;
+}
+
+.section-editor > h2 > .writable,
+.section-editor > h2 > .writable > .writable-ground {
+  font-weight: 600;
+}
+
+.section-editor > h2 > .writable > textarea {
+  color: var(--ink);
+}
+
+.section-editor > .lead {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.rule-editor {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+}
+
+.rule-editor > .rule-id {
+  padding-top: 6px;
+}
+
+.rule-editor .rule-text {
+  max-width: none;
+}
+
+.rule-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 26px;
+  font-size: 13px;
+}
+
+.linked-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+
+.linked-control > button .icon {
+  width: 8px;
+  height: 8px;
+}
+
+.step-buttons {
+  display: flex;
+  align-self: start;
+}
+
+.rule-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) auto;
+  align-items: end;
+  justify-content: start;
+  gap: 12px;
+  margin: 6px 0 10px;
+}
+
+.rule-picker > button {
+  height: 40px;
+}
+
+.how-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 6px 0 10px;
+}
+
+.how-fields > button {
+  height: 40px;
+}
+
+.editor-add {
+  display: flex;
+  gap: 18px;
+  padding: 8px 0 0 60px;
+}
+
+.editor-keys {
+  margin-top: 28px;
+}
+
+.editor-side {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.save-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.save-line > :first-child {
+  flex: 1;
+}
+
+.empty-places {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: #fff7e3;
+}
+
+.empty-places > button {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.empty-places label > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.empty-places input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.empty-places .button {
+  margin-top: 6px;
+}
+
+.review-step {
+  display: grid;
+  gap: 26px;
+}
+
+.document-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 26px;
+  margin-top: 20px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+}
+
+.markdown-field {
+  width: 100%;
+  min-height: 60vh;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  field-sizing: content;
+  font: 13px/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  resize: none;
+}
+
+.document-preview {
+  padding-top: 34px;
+}
+
+.document-preview > :first-child {
+  margin-top: 0;
+}
+
+/* What only helps with the rule in hand appears with it. A finger has nothing to point with, so it sees everything. */
+@media (hover: hover) {
+  .when-active,
+  .rule-editor > .step-buttons,
+  .section-editor > .step-buttons {
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .rule-editor:is(:hover, :focus-within) :is(.when-active, .step-buttons),
+  .section-editor:is(:hover, :focus-within) > .step-buttons {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1000px) {
+  .editor-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .editor-side {
+    position: static;
+    grid-row: 1;
+  }
+
+  .document-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .document-preview {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .policy-editor .top-line > h1 {
+    flex-basis: 100%;
+  }
+
+  .rule-editor {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rule-editor > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .how-fields,
+  .rule-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-add {
+    padding-left: 0;
+  }
+}

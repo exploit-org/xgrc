@@ -1,0 +1,225 @@
+.span-field {
+  display: grid;
+  gap: 8px;
+}
+
+.span-input {
+  display: flex;
+  gap: 6px;
+}
+
+.span-input > :is(input, select) {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #fff;
+}
+
+.span-input > input {
+  width: 84px;
+}
+
+.span-input > [aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.impact-fields .check {
+  margin-top: 10px;
+}
+
+.form h2 {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* What the company wants on the left, and what happened on the right. */
+.targets {
+  margin: 0;
+}
+
+.targets > div {
+  display: grid;
+  grid-template-columns: 198px minmax(0, 1fr);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.targets > div:last-child {
+  border-bottom: 0;
+}
+
+.targets dt {
+  color: var(--dim);
+}
+
+.targets dd {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  margin: 0;
+}
+
+.targets b {
+  font-weight: 600;
+}
+
+.measured {
+  display: grid;
+  grid-template-columns: 9px 172px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 3px;
+}
+
+.system-name > p.problem,
+.system-name > p.open-question {
+  font-size: 13px;
+}
+
+.restores > ul,
+.review-parts,
+.review-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restores > ul > li {
+  padding: 7px 0;
+}
+
+.restore-times {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 8px 29px;
+}
+
+.restore-times > div {
+  display: grid;
+  grid-template-columns: 150px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.review-parts > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-parts .field > label:has(.visually-hidden) {
+  margin: 0;
+}
+
+.review-parts .account-mark {
+  vertical-align: middle;
+}
+
+.review-places .line {
+  grid-template-columns: 18px minmax(0, 1.1fr) minmax(0, 1fr) 190px;
+}
+
+.review-removals .line {
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 0.8fr) 310px;
+}
+
+.review-places .share {
+  width: 120px;
+}
+
+.review-lines > li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-lines > li:last-child {
+  border-bottom: 0;
+}
+
+.review-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.review-line > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-line p {
+  font-size: 13px;
+}
+
+.review-line b {
+  font-weight: 550;
+}
+
+.review-line > .buttons {
+  flex: none;
+}
+
+.review-lines .inline-form {
+  margin-top: 10px;
+}
+
+.review-rest {
+  margin-top: 18px;
+}
+
+.group-title {
+  margin: 18px 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .targets > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .targets dd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .targets b:empty {
+    display: none;
+  }
+
+  .measured {
+    grid-template-columns: 9px 138px minmax(0, 1fr);
+  }
+
+  .restore-times {
+    margin-left: 0;
+  }
+
+  .restore-times > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .review-parts > li {
+    grid-template-columns: minmax(0, 1fr) 28px;
+  }
+
+  .review-parts > li > .field:last-of-type {
+    grid-row: 2;
+  }
+
+  .review-removals .line,
+  .review-places .line {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+
+  .review-places .share {
+    width: 60px;
+  }
+}

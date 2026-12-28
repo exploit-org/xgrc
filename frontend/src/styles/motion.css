@@ -1,0 +1,171 @@
+/* Movement shows where something came from. Nothing here makes a person wait. */
+
+.button,
+.nav-link,
+.choice,
+.close,
+.tabs button,
+.line,
+.options span {
+  transition:
+    transform 90ms ease-out,
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.button:active:enabled,
+a.button:active,
+.close:active,
+.tabs button:active,
+.options input:active + span {
+  transform: scale(0.97);
+}
+
+.choice:active {
+  transform: scale(0.99);
+}
+
+.line:has(a.line-title):active {
+  background: var(--selected);
+}
+
+.peek {
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease-out;
+}
+
+.peek[data-leaving] {
+  opacity: 0;
+  transform: translateX(36px);
+}
+
+/* Only the place changes: when frames are late, the content is readable all the time. */
+@starting-style {
+  .peek {
+    transform: translateX(36px);
+  }
+}
+
+.peek-body,
+.peek > header h2,
+.box,
+.conflict,
+details[open] > :not(summary),
+.handbook article {
+  animation: settle 140ms ease-out;
+}
+
+.square {
+  transition: background-color 180ms steps(3);
+}
+
+.square[data-step='a'] {
+  animation: redraw-a 240ms steps(3);
+}
+
+.square[data-step='b'] {
+  animation: redraw-b 240ms steps(3);
+}
+
+.line[data-leaving] {
+  pointer-events: none;
+}
+
+.line[data-leaving] > * {
+  color: var(--dim);
+  animation: vanish 120ms ease-out 220ms both;
+}
+
+.line[data-leaving] .line-title {
+  position: relative;
+}
+
+.line[data-leaving] .line-title::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1.5px;
+  background: var(--ink);
+  animation: strike 180ms ease-out both;
+  content: '';
+  transform-origin: left;
+}
+
+.toast {
+  animation: rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate(-50%, 10px);
+  }
+}
+
+@keyframes redraw-a {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes redraw-b {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .peek[data-leaving] {
+    transform: translateY(48px);
+  }
+
+  @starting-style {
+    .peek {
+      transform: translateY(48px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,162 @@
+@media (max-width: 720px) {
+  .shell {
+    display: block;
+    height: auto;
+  }
+
+  .nav {
+    position: fixed;
+    z-index: 3;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    flex-direction: row;
+    margin: 0;
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .nav .logo,
+  .nav-end,
+  .nav-count {
+    display: none;
+  }
+
+  .nav-link {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    height: 46px;
+    padding: 0;
+    font-size: 10px;
+  }
+
+  .nav-link > span {
+    max-width: 100%;
+    overflow: hidden;
+    letter-spacing: -0.03em;
+    text-overflow: ellipsis;
+  }
+
+  .page {
+    height: 100vh;
+    height: 100dvh;
+    padding: 18px 14px 96px;
+    scroll-padding-bottom: 88px;
+  }
+
+  .page-end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 32px;
+    color: var(--dim);
+    font-size: 13px;
+  }
+
+  .page-end a {
+    text-decoration: none;
+  }
+
+  .line,
+  .people .line,
+  .choose label {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    min-height: 54px;
+  }
+
+  .line-detail {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .line-end {
+    grid-row: 1;
+    grid-column: 3;
+    max-width: 150px;
+  }
+
+  .line-end .squares {
+    max-width: 100px;
+  }
+
+  .account-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-row > .buttons {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+
+  .fact {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  .history li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history li > :not(:first-child) {
+    grid-column: 1;
+  }
+
+  .top-line {
+    flex-wrap: wrap;
+  }
+
+  .top-line > .buttons {
+    flex: 1 1 auto;
+  }
+
+  .search {
+    flex: 1 1 140px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .sentence {
+    font-size: 19px;
+  }
+
+  .choices,
+  .choices[data-kind],
+  .handbook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .command {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .command .button {
+    align-self: flex-start;
+  }
+
+  .choice,
+  .choices[data-kind] .choice {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .first {
+    margin-top: 2vh;
+  }
+
+  .sign {
+    bottom: 8px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .search {
+    font-size: 16px;
+  }
+}

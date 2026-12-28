@@ -1,0 +1,74 @@
+.paper {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+  }
+
+  .nav,
+  .skip,
+  .toast,
+  .stop-bar,
+  .page:has(.paper) > :not(.paper),
+  .page-end,
+  .handbook > nav,
+  .sign {
+    display: none;
+  }
+
+  .shell,
+  .handbook {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  .page {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .peek {
+    display: none;
+  }
+
+  .paper {
+    display: block;
+    font-size: 11pt;
+  }
+
+  .paper .link {
+    text-decoration: none;
+  }
+
+  .paper h1 {
+    margin-bottom: 4pt;
+    font-size: 20pt;
+  }
+
+  .paper h2,
+  .paper h3 {
+    margin: 16pt 0 4pt;
+    font-size: 13pt;
+    break-after: avoid;
+  }
+
+  .paper p {
+    margin: 0 0 6pt;
+  }
+
+  .paper p,
+  .paper section {
+    break-inside: avoid;
+  }
+
+  .paper footer {
+    margin-top: 20pt;
+    padding-top: 8pt;
+    border-top: 1px solid var(--line);
+    font-size: 9pt;
+  }
+}

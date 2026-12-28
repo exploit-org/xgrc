@@ -1,0 +1,59 @@
+.scene {
+  display: block;
+  width: 100%;
+}
+
+.scene-ground {
+  fill: var(--ink);
+}
+
+.scene-arrival {
+  margin-bottom: 28px;
+}
+
+.scene-cloud {
+  animation: drift 24s steps(24) infinite alternate;
+}
+
+.scene-letter {
+  animation: arrive 5s steps(30) 400ms both;
+}
+
+.scene-flag {
+  animation: raise 300ms steps(3) 5.4s both;
+}
+
+.empty-scene {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  max-width: 1080px;
+  padding: 48px 12px;
+  color: var(--dim);
+}
+
+.empty-scene .scene {
+  width: 192px;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(42px);
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-34px);
+  }
+
+  to {
+    transform: translateX(40px);
+  }
+}
+
+@keyframes raise {
+  from {
+    transform: translateY(6px);
+  }
+}

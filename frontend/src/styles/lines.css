@@ -1,0 +1,207 @@
+.lines,
+.choose {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line,
+.choose label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.55fr);
+  align-items: center;
+  gap: 2px 13px;
+  min-height: 46px;
+  margin: 0 -10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.line::before,
+.choose label::before {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  height: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.lines > :last-child.line::before,
+.lines > :last-child > .line::before {
+  display: none;
+}
+
+.line:has(a.line-title, button.line-title):hover,
+.choose label:hover {
+  background: var(--hover);
+}
+
+.line[data-selected] {
+  background: var(--selected);
+}
+
+.line[data-faded] {
+  color: var(--dim);
+}
+
+.line-start {
+  display: grid;
+  place-items: center;
+}
+
+.line-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+}
+
+.line-title[data-row]:is(a, button)::after {
+  position: absolute;
+  border-radius: 10px;
+  content: '';
+  inset: 0;
+}
+
+.line-title:focus-visible {
+  outline: none;
+}
+
+.line-title:focus-visible::after {
+  outline: 2px solid #1f6fd6;
+  outline-offset: -2px;
+}
+
+/* The server can send long texts. A line never becomes a paragraph. */
+.line-detail {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--dim);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.line-end {
+  grid-column: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  color: var(--dim);
+  font-size: 13px;
+  text-align: right;
+}
+
+.line-end .squares {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* The link covers the line, and this button lies above it. */
+.above {
+  position: relative;
+  z-index: 1;
+}
+
+.more {
+  margin: 8px 0 0 31px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.after-lines {
+  margin-top: 16px;
+}
+
+.choose label {
+  grid-template-columns: 18px minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 1fr);
+  cursor: pointer;
+}
+
+.choose input,
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.choose-end {
+  position: sticky;
+  bottom: -60px;
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 16px 0 24px;
+  background: #fff;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.places {
+  display: block;
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--dim);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 10px -2px;
+}
+
+.tabs button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.tabs button:hover {
+  background: var(--soft);
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.tabs i {
+  margin-left: 5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.line-end b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.suggestions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  min-height: 46px;
+}
+
+.suggestions li > span {
+  flex: 1 1 220px;
+}

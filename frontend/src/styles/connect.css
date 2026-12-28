@@ -1,0 +1,167 @@
+.first {
+  max-width: 760px;
+  margin-top: 4vh;
+}
+
+.first h1 {
+  margin-bottom: 6px;
+  font-size: 30px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #b9dcff;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.choice:nth-child(2) {
+  background: #ddd6fa;
+}
+
+.choice:nth-child(3) {
+  background: #d9efb8;
+}
+
+.choice .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.choice small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step-number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 650;
+  place-items: center;
+}
+
+.step[data-state='now'] .step-number {
+  background: var(--ink);
+  color: #fff;
+}
+
+.step[data-state='done'] .step-number {
+  background: #167a42;
+  color: #fff;
+}
+
+.step[data-state='later'] {
+  color: var(--dim);
+}
+
+.step > div > h2 {
+  margin: 1px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.step .field {
+  max-width: 320px;
+  margin-bottom: 14px;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 13px 14px 13px 16px;
+  border-radius: 14px;
+  background: var(--dark);
+  color: #e9e9ec;
+}
+
+.command code {
+  flex: 1;
+  color: inherit;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.command .button {
+  min-height: 30px;
+  padding: 0 12px;
+  background: #ffffff1f;
+  color: #fff;
+}
+
+.command .button:hover:enabled {
+  background: #ffffff33;
+}
+
+.step-part {
+  margin-bottom: 14px;
+}
+
+.step .buttons {
+  margin-top: 18px;
+}
+
+.step .buttons:first-of-type {
+  margin-top: 0;
+}
+
+.choices[data-kind] {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.choices[data-kind] .choice {
+  gap: 14px;
+  min-height: 132px;
+  font-size: 16px;
+}
+
+.choices[data-kind='people'] .choice {
+  background: #f1efe9;
+}
+
+.first .lead + .choices {
+  margin-top: 16px;
+}
+
+.choices-title {
+  margin-top: 34px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}

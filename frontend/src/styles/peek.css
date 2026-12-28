@@ -1,0 +1,86 @@
+.peek {
+  position: fixed;
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  width: var(--peek-width);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 40px #1414141a;
+}
+
+.peek > header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 18px 20px 14px;
+}
+
+.peek h2 {
+  flex: 1;
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.close {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--dim);
+  place-items: center;
+}
+
+.close:hover {
+  background: var(--soft);
+}
+
+.peek-body {
+  flex: 1;
+  padding: 0 20px 24px;
+  overflow: auto;
+}
+
+.peek-open {
+  margin-bottom: 14px;
+}
+
+.peek .section {
+  margin-top: 20px;
+}
+
+.peek .section h2 {
+  flex: none;
+  font-size: 14px;
+}
+
+.peek .fact {
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.peek .line {
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+}
+
+.peek .line-detail {
+  grid-column: 2;
+}
+
+.peek .line-end {
+  grid-row: 1;
+  grid-column: 3;
+}

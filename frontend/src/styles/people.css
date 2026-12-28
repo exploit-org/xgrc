@@ -1,0 +1,164 @@
+.people .line {
+  grid-template-columns: 18px minmax(0, 0.75fr) minmax(0, 1.25fr) 124px;
+}
+
+.marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: flex-end;
+}
+
+.account-mark {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+  place-items: center;
+}
+
+.account-mark .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.account-mark[data-bad] {
+  color: var(--bad);
+}
+
+.account-mark[data-closed] {
+  color: var(--none);
+}
+
+.account-mark[data-closed]::after {
+  position: absolute;
+  width: 21px;
+  height: 1.5px;
+  background: var(--dim);
+  content: '';
+  transform: rotate(-45deg);
+}
+
+.namesake {
+  font-size: 13px;
+}
+
+.accounts {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accounts > li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.accounts > li:last-child {
+  border-bottom: 0;
+}
+
+.accounts .account-mark {
+  margin-top: 1px;
+}
+
+.account-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.account-name b {
+  font-weight: 600;
+}
+
+.account-state {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.account-state[data-bad] {
+  color: var(--bad-text);
+  font-weight: 600;
+}
+
+.account-facts,
+.account-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.account-end {
+  justify-content: space-between;
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
+}
+
+.account-row > :not(.account-head, .buttons) {
+  grid-column: 1 / -1;
+}
+
+.account-row > .buttons {
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+.picker {
+  position: relative;
+}
+
+.picker-list {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  margin: 4px 0 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px #1414141f;
+  list-style: none;
+}
+
+.picker-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 38px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.picker-list [role='option'] {
+  cursor: pointer;
+}
+
+.picker-list [role='option']:hover,
+.picker-list [aria-selected='true'] {
+  background: var(--soft);
+}
+
+.calm {
+  padding: 18px 0;
+  font-weight: 550;
+}
