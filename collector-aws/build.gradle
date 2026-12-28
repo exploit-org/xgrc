@@ -1,0 +1,49 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation 'software.amazon.awssdk:arns'
+    implementation 'software.amazon.awssdk:cloudtrail'
+    implementation 'software.amazon.awssdk:ec2'
+    implementation 'software.amazon.awssdk:iam'
+    implementation 'software.amazon.awssdk:rds'
+    implementation 'software.amazon.awssdk:resourceexplorer2'
+    implementation 'software.amazon.awssdk:s3'
+    implementation 'software.amazon.awssdk:s3control'
+    implementation 'software.amazon.awssdk:sts'
+    implementation 'software.amazon.awssdk:url-connection-client'
+
+    testImplementation project(':assessment')
+    testImplementation 'org.testcontainers:testcontainers'
+    testImplementation 'software.amazon.awssdk:dynamodb'
+}
+
+configurations.configureEach {
+    exclude group: 'software.amazon.awssdk', module: 'apache-client'
+    exclude group: 'software.amazon.awssdk', module: 'apache5-client'
+    exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+}
+
+application {
+    mainClass = 'org.exploit.xgrc.collector.aws.Application'
+    // The AWS SDK logs through SLF4J. Without a provider its log goes nowhere, and only the startup notice is hidden.
+    applicationDefaultJvmArgs = ['-Dslf4j.internal.verbosity=ERROR']
+}
+
+def deployment = rootProject.layout.projectDirectory.dir('deploy/aws')
+
+tasks.withType(Test).configureEach {
+    inputs.dir(deployment).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'xgrc.aws.deployment', deployment.asFile.path
+}
+
+apply from: rootProject.file('gradle/floci.gradle')
+
+flociTest {
+    description = 'Reads a real HTTP API of the Floci AWS emulator. Needs Docker.'
+    systemProperty 'aws.accessKeyId', 'test'
+    systemProperty 'aws.secretAccessKey', 'test'
+}
