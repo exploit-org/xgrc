@@ -1,0 +1,10 @@
+dependencies {
+    api project(':catalog')
+    api project(':connection')
+
+    testImplementation testFixtures(project(':contract'))
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}
