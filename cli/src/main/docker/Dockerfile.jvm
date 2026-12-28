@@ -1,0 +1,11 @@
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
+
+LABEL org.opencontainers.image.title="xgrc-cli" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+COPY cli/build/install/cli /opt/xgrc
+
+USER 185
+
+ENTRYPOINT ["/opt/xgrc/bin/xgrc"]
