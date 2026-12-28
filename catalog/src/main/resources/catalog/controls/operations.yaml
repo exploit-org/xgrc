@@ -1,0 +1,719 @@
+controls:
+  - id: operations.audit-trail
+    area: Operations
+    owner: technology
+    title: Cloud audit trail
+    objective: Administrative activity in all regions is logged with tamper detection.
+    checks:
+      - id: aws.cloudtrail-complete
+        title: A multi-region CloudTrail trail is logging with log file validation
+        label: CloudTrail active
+        action: Create a CloudTrail trail
+        why: After 90 days, some changes cannot be traced, or somebody can alter the log unseen.
+        severity: high
+        fixes:
+          - name: Existing trail
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}
+              aws cloudtrail update-trail --name ${item} --region ${homeRegion} --is-multi-region-trail --enable-log-file-validation
+              aws cloudtrail start-logging --name ${item} --region ${homeRegion}
+          - name: New trail
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}. The bucket needs the policy for CloudTrail first. The console makes both by itself
+              aws cloudtrail create-trail --name <name for the trail> --s3-bucket-name <name of the bucket> --region <main region> --is-multi-region-trail --enable-log-file-validation
+              aws cloudtrail start-logging --name <name for the trail> --region <main region>
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "aws_cloudtrail" "main" {
+                name                       = "<name for the trail>"
+                s3_bucket_name             = "<name of a bucket with the policy for CloudTrail>"
+                is_multi_region_trail      = true
+                enable_log_file_validation = true
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In AWS, open CloudTrail > Create trail. Trails created in the console cover all regions
+              Under Additional settings, enable Log file validation
+              Keep read and write management events selected and create the trail
+        placeholders:
+          account: number of the account
+          homeRegion: region where the trail was created
+          item: ARN of the trail
+        fact: aws.cloudtrail.trails
+        expression: logging && multiRegion && logFileValidation
+        quantifier: any
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Create a multi-region trail with log file validation and start logging.
+        examples:
+          proven: { homeRegion: eu-west-1, logging: true, multiRegion: true, logFileValidation: true }
+          broken:
+            - { homeRegion: eu-west-1, logging: false, multiRegion: true, logFileValidation: true }
+            - { homeRegion: eu-west-1, logging: true, multiRegion: false, logFileValidation: true }
+            - { homeRegion: eu-west-1, logging: true, multiRegion: true, logFileValidation: false }
+      - id: azure.activity-log-exported
+        title: Every Azure subscription exports its log of administrative changes. Azure itself keeps it for only 90 days
+        label: Activity log exported
+        action: Export the activity log
+        why: After 90 days, nobody can see anymore who changed what in the subscription.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Choose a name that is not in this list
+              az monitor diagnostic-settings subscription list --subscription ${item}
+              # The workspace needs its full ID, which begins with /subscriptions/
+              az monitor diagnostic-settings subscription create --subscription ${item} --name <new name> --workspace <ID of the Log Analytics workspace> --logs "[{category:Administrative,enabled:true},{category:Security,enabled:true},{category:Policy,enabled:true}]"
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "azurerm_monitor_diagnostic_setting" "activity_log" {
+                name                       = "activity-log"
+                target_resource_id         = "/subscriptions/${item}"
+                log_analytics_workspace_id = "<ID of the Log Analytics workspace>"
+
+                enabled_log {
+                  category = "Administrative"
+                }
+
+                enabled_log {
+                  category = "Security"
+                }
+
+                enabled_log {
+                  category = "Policy"
+                }
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In Azure, open Monitor > Activity log > Export Activity Logs
+              Choose the subscription and add a diagnostic setting
+              Select at least Administrative, Security, and Policy
+              Send them to a Log Analytics workspace or a storage account that keeps them for a year
+        placeholders:
+          item: ID of the subscription
+        fact: azure.activity-log
+        expression: exported
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Add a diagnostic setting for the subscription, so that the log lasts longer than an audit period.
+        examples:
+          proven: { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, exported: true }
+          broken: { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, exported: false }
+      - id: gcp.audit-log-kept
+        title: Every Google Cloud project keeps its log of administrative changes for at least a year, and nobody can change it
+        label: Audit log active
+        action: Check the audit log of the project
+        why: Without it, nobody could see later who changed what in the project.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Google Cloud, open Logging > Log storage and look at the bucket _Required
+              Google creates it in every project and keeps the log for 400 days. Nobody can change that
+              If it is missing or being deleted, somebody is deleting the project
+        fact: gcp.logging.audit
+        expression: active && locked && retentionDays >= 365
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Find out why the project has no log bucket _Required.
+        examples:
+          proven: { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, active: true, locked: true, retentionDays: 400 }
+          broken:
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, active: false, locked: true, retentionDays: 400 }
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, active: true, locked: false, retentionDays: 400 }
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, active: true, locked: true, retentionDays: 30 }
+      - id: oci.audit-log-kept
+        title: Oracle records administrative activity in every region of the tenancy for 365 days, and nobody can turn it off
+        label: Audit log active
+        action: Check the audit log
+        why: Without it, nobody could see later who changed what in Oracle Cloud.
+        severity: low
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Oracle Cloud, open Observability & Management > Audit and choose the region
+              If nothing is there, ask Oracle support. This should never happen
+        fact: oci.audit-log
+        expression: auditLog == "always-on"
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Ask Oracle support, because the audit log is part of every tenancy.
+        examples:
+          proven: { region: eu-frankfurt-1, auditLog: always-on }
+          broken: { region: eu-frankfurt-1, auditLog: "off" }
+
+  - id: operations.network-ingress
+    area: Operations
+    owner: technology
+    title: Restricted administrative ports
+    objective: SSH and RDP are not open to the internet.
+    checks:
+      - id: aws.admin-ports-closed
+        title: No security group opens SSH or RDP to the internet
+        label: SSH and RDP not public
+        action: Close administrative ports
+        why: Anybody on the internet can try to sign in to machines with a public address.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}. Shows the rule with all of its ports
+              aws ec2 describe-security-group-rules --security-group-rule-ids ${item/1} --region ${region}
+              # Removes the whole rule
+              aws ec2 revoke-security-group-ingress --group-id ${groupId} --security-group-rule-ids ${item/1} --region ${region}
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # In place of the rule that is open to everybody
+              resource "aws_vpc_security_group_ingress_rule" "ssh" {
+                security_group_id = "${groupId}"
+                cidr_ipv4         = "<range of your VPN>"
+                ip_protocol       = "tcp"
+                from_port         = 22
+                to_port           = 22
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Set up Session Manager or a VPN first to keep access
+              In AWS, open EC2 > Security Groups and select the group
+              Choose Edit inbound rules
+              Delete rules that open port 22, port 3389 or all ports to 0.0.0.0/0 or ::/0, and save
+        placeholders:
+          account: number of the account
+          groupId: ID of the security group
+          item/1: ID of the rule
+          region: region
+        care: "You lose SSH and RDP through this rule, and every other port in it closes too. Set up Session Manager or a VPN first."
+        fact: aws.ec2.ingress-rules
+        expression: "!openToInternet || (protocol != \"-1\" && protocol != \"tcp\" && protocol != \"6\") || (protocol != \"-1\" && (fromPort > 22 || toPort < 22) && (fromPort > 3389 || toPort < 3389))"
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Remove the inbound rule and use Session Manager, a VPN or a bastion host.
+        examples:
+          proven: { groupId: sg-1, protocol: tcp, fromPort: 443, toPort: 443, cidr: "0.0.0.0/0", openToInternet: true }
+          broken:
+            - { groupId: sg-1, protocol: tcp, fromPort: 0, toPort: 1024, cidr: "0.0.0.0/0", openToInternet: true }
+            - { groupId: sg-1, protocol: tcp, fromPort: 22, toPort: 22, cidr: "0.0.0.0/0", openToInternet: true }
+            - { groupId: sg-1, protocol: tcp, fromPort: 3389, toPort: 3389, cidr: "::/0", openToInternet: true }
+            - { groupId: sg-1, protocol: "6", fromPort: 22, toPort: 22, cidr: "0.0.0.0/0", openToInternet: true }
+            - { groupId: sg-1, protocol: "-1", fromPort: -1, toPort: -1, cidr: "0.0.0.0/0", openToInternet: true }
+      - id: azure.admin-ports-closed
+        title: No network security group in Azure opens SSH or RDP to the internet
+        label: SSH and RDP not public
+        action: Close administrative ports
+        why: Anybody on the internet can try to sign in to machines with a public address.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Shows the rule with all of its ports
+              az network nsg rule show --name ${rule} --nsg-name ${group} --resource-group ${resourceGroup} --subscription ${subscription/2} --output table
+              # Removes the whole rule
+              az network nsg rule delete --name ${rule} --nsg-name ${group} --resource-group ${resourceGroup} --subscription ${subscription/2}
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "azurerm_network_security_rule" "main" {
+                # Keep your other arguments
+                name                        = "${rule}"
+                resource_group_name         = "${resourceGroup}"
+                network_security_group_name = "${group}"
+                source_address_prefix       = "<range of your VPN>"
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Set up Azure Bastion, just-in-time access, or a VPN first to keep access
+              In Azure, open Network security groups > the group > Inbound security rules
+              Delete rules that allow port 22, port 3389, or all ports from Any or Internet
+              If the item names no group, the machine has an old public address without any protection. Give it a network security group
+        placeholders:
+          group: name of the security group
+          resourceGroup: resource group
+          rule: name of the rule
+          subscription/2: ID of the subscription
+        care: "You lose SSH and RDP through this rule, and every other port in it closes too. Set up Azure Bastion or a VPN first."
+        fact: azure.inbound-rules
+        expression: "!openToInternet || (protocol != \"all\" && protocol != \"tcp\") || ((fromPort > 22 || toPort < 22) && (fromPort > 3389 || toPort < 3389))"
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Delete the rule and use Azure Bastion, a VPN, or just-in-time access.
+        examples:
+          proven: { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, resourceGroup: shop, group: web, rule: ssh, protocol: tcp, fromPort: 443, toPort: 443, source: "*", openToInternet: true }
+          broken:
+            - { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, resourceGroup: shop, group: web, rule: ssh, protocol: tcp, fromPort: 22, toPort: 22, source: "*", openToInternet: true }
+            - { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, resourceGroup: shop, group: web, rule: ssh, protocol: tcp, fromPort: 3389, toPort: 3389, source: "Internet", openToInternet: true }
+            - { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", subscriptionName: shop, resourceGroup: shop, group: web, rule: ssh, protocol: all, fromPort: 0, toPort: 65535, source: "0.0.0.0/0", openToInternet: true }
+      - id: gcp.admin-ports-closed
+        title: No firewall rule in Google Cloud opens SSH or RDP to the internet
+        label: SSH and RDP not public
+        action: Close administrative ports
+        why: Anybody on the internet can try to sign in to machines with a public address.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Turns the whole rule off and keeps it. With --no-disabled it works again
+              gcloud compute firewall-rules update ${item/3} --project=${projectName} --disabled
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "google_compute_firewall" "main" {
+                # Keep your other arguments. This range is Identity-Aware Proxy
+                source_ranges = ["35.235.240.0/20"]
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Set up Identity-Aware Proxy for TCP forwarding or a VPN first to keep access
+              In Google Cloud, open VPC network > Firewall
+              Delete default-allow-ssh and default-allow-rdp. Every default network comes with them
+              In other rules, replace 0.0.0.0/0 for port 22, port 3389, or all ports. Identity-Aware Proxy uses 35.235.240.0/20
+              If the rule belongs to a firewall policy, change it there
+        placeholders:
+          item/3: name of the firewall rule
+          projectName: ID of the project
+        care: "You lose SSH and RDP through this rule, and every other port in it closes too. Set up Identity-Aware Proxy or a VPN first."
+        fact: gcp.compute.ingress-rules
+        expression: "!openToInternet || (protocol != \"all\" && protocol != \"tcp\") || ((fromPort > 22 || toPort < 22) && (fromPort > 3389 || toPort < 3389))"
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Delete the rule and use Identity-Aware Proxy, a VPN, or a bastion host.
+        examples:
+          proven: { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, network: default, protocol: tcp, fromPort: 443, toPort: 443, source: "0.0.0.0/0", openToInternet: true }
+          broken:
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, network: default, protocol: tcp, fromPort: 22, toPort: 22, source: "0.0.0.0/0", openToInternet: true }
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, network: default, protocol: tcp, fromPort: 3389, toPort: 3389, source: "::/0", openToInternet: true }
+            - { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, network: default, protocol: all, fromPort: 0, toPort: 65535, source: "0.0.0.0/0", openToInternet: true }
+      - id: oci.admin-ports-closed
+        title: No security list or group in Oracle Cloud opens SSH or RDP to the internet
+        label: SSH and RDP not public
+        action: Close administrative ports
+        why: Anybody on the internet can try to sign in to machines with a public address.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Shows all rules of the group. This one has the ID ${rule}
+              oci network nsg rules list --nsg-id ${groupId} --region ${region} --direction INGRESS --all
+              # Removes the whole rule
+              oci network nsg rules remove --nsg-id ${groupId} --region ${region} --security-rule-ids '["'${rule}'"]'
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "oci_core_network_security_group_security_rule" "ssh" {
+                # In place of the rule ${rule}. Keep your other arguments
+                network_security_group_id = "${groupId}"
+                source                    = "<range of your VPN>"
+                source_type               = "CIDR_BLOCK"
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Set up the Bastion service of Oracle Cloud or a VPN first to keep access
+              In Oracle Cloud, open Networking > Virtual cloud networks > the network > Security
+              Open the security list or network security group with the OCID ${groupId}. The default list of a network can open SSH
+              Delete rules that open port 22, port 3389, or all ports to 0.0.0.0/0 or ::/0
+        placeholders:
+          groupId: OCID of the list or group
+          region: region
+          rule: ID of the rule
+        care: "You lose SSH and RDP through this rule, and every other port in it closes too. Set up the Bastion service or a VPN first."
+        fact: oci.ingress-rules
+        expression: "!openToInternet || (protocol != \"all\" && protocol != \"tcp\") || ((fromPort > 22 || toPort < 22) && (fromPort > 3389 || toPort < 3389))"
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Delete the rule and use the Bastion service or a VPN.
+        examples:
+          proven: { compartment: "ocid1.compartment.oc1..shop", compartmentName: shop, region: eu-frankfurt-1, group: web, groupId: "ocid1.networksecuritygroup.oc1.eu-frankfurt-1.web", rule: 04ABEC, protocol: tcp, fromPort: 443, toPort: 443, source: "0.0.0.0/0", openToInternet: true }
+          broken:
+            - { compartment: "ocid1.compartment.oc1..shop", compartmentName: shop, region: eu-frankfurt-1, group: web, groupId: "ocid1.networksecuritygroup.oc1.eu-frankfurt-1.web", rule: 04ABEC, protocol: tcp, fromPort: 22, toPort: 22, source: "0.0.0.0/0", openToInternet: true }
+            - { compartment: "ocid1.compartment.oc1..shop", compartmentName: shop, region: eu-frankfurt-1, group: web, groupId: "ocid1.networksecuritygroup.oc1.eu-frankfurt-1.web", rule: 04ABEC, protocol: tcp, fromPort: 3389, toPort: 3389, source: "::/0", openToInternet: true }
+            - { compartment: "ocid1.compartment.oc1..shop", compartmentName: shop, region: eu-frankfurt-1, group: web, groupId: "ocid1.networksecuritygroup.oc1.eu-frankfurt-1.web", rule: 04ABEC, protocol: all, fromPort: 0, toPort: 65535, source: "0.0.0.0/0", openToInternet: true }
+
+  - id: operations.backups
+    area: Operations
+    owner: technology
+    title: Database backups
+    objective: Databases have automated backups with at least 7 days of retention, and the newest restore point is about a day old at most.
+    checks:
+      - id: aws.rds-backups
+        title: Every RDS database keeps automated backups for at least 7 days
+        label: Backups kept 7 days
+        action: Enable automated backups
+        why: If lost data is noticed only after some days, no backup may have it anymore.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            when: { cluster: [""] }
+            text: |
+              # In the account ${account}. To turn backups on at once, add --apply-immediately. It also applies other waiting changes
+              aws rds modify-db-instance --db-instance-identifier ${item} --region ${region} --backup-retention-period 7
+          - name: Cluster
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}. The cluster has this setting for all of its databases. It applies in the maintenance window
+              aws rds modify-db-cluster --db-cluster-identifier ${cluster} --region ${region} --backup-retention-period 7
+          - name: Terraform
+            kind: code
+            language: terraform
+            when: { cluster: [""] }
+            text: |
+              resource "aws_db_instance" "main" {
+                # Keep your other arguments
+                backup_retention_period = 7
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In RDS, select the database and choose Modify. If it belongs to a cluster, select the cluster
+              Set Backup retention period to 7 days or more
+              Continue and choose Apply immediately. Enabling backups for the first time causes a short outage
+        placeholders:
+          account: number of the account
+          cluster: name of the cluster
+          item: name of the database
+          region: region
+        care: "If backups were off, the database is down for a short time when they start. By default this waits for the maintenance window."
+        fact: aws.rds.instances
+        expression: readReplica || backupRetentionDays >= 7
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Set the backup retention period to at least 7 days.
+        examples:
+          proven: { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 7, publiclyAccessible: false, readReplica: false }
+          broken:
+            - { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 6, publiclyAccessible: false, readReplica: false }
+      - id: aws.rds-restore-point
+        title: Every RDS database can be restored to a moment within the last day
+        label: Restore point under 1 day
+        action: Repair the automated backups
+        why: If the database breaks now, more than a day of data is lost, or all of it.
+        severity: high
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In RDS, open Automated backups and look at Latest restore time of the database
+              If the database isn't there, choose Modify and set Backup retention period to 7 days or more
+              If the time is old, open Logs & events of the database and fix what stops the backups, such as a full disk or a blocked encryption key
+              With SQL Server, set the recovery model of every database to FULL and bring all databases online
+        fact: aws.rds.restore-points
+        # A stopped database gets no new restore points, and its data can't change
+        expression: restorable && (stopped || observedAt - latestRestorableAt <= duration("24h"))
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Enable automated backups, or fix what stops them, until the latest restore time moves again.
+        examples:
+          proven: { arn: "arn:aws:rds:eu-west-1:1:db:orders", restorable: true, latestRestorableAt: "2026-12-24T23:55:00Z", stopped: false }
+          broken:
+            - { arn: "arn:aws:rds:eu-west-1:1:db:orders", restorable: true, latestRestorableAt: "2026-12-23T23:59:59Z", stopped: false }
+            - { arn: "arn:aws:rds:eu-west-1:1:db:orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: false }
+            - { arn: "arn:aws:rds:eu-west-1:1:db:orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: true }
+      - id: azure.database-backups
+        title: Every database in Azure keeps backups for at least 7 days
+        label: Backups kept 7 days
+        action: Keep backups longer
+        why: If lost data is noticed only after some days, no backup may have it anymore.
+        severity: high
+        fixes:
+          - name: Azure SQL
+            kind: code
+            language: shell
+            when: { engine: [sql] }
+            text: |
+              az sql db str-policy set --name ${database/-1} --server ${database/8} --resource-group ${database/4} --subscription ${database/2} --retention-days 7
+          - name: MySQL
+            kind: code
+            language: shell
+            when: { engine: [mysql] }
+            text: |
+              az mysql flexible-server update --name ${database/8} --resource-group ${database/4} --subscription ${database/2} --backup-retention 7
+          - name: Cosmos DB
+            kind: code
+            language: shell
+            when: { engine: [cosmos-db] }
+            text: |
+              # In hours, for periodic backups
+              az cosmosdb update --name ${database/8} --resource-group ${database/4} --subscription ${database/2} --backup-retention 168
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # Use the resource of your database
+              resource "azurerm_mssql_database" "main" {
+                # Keep your other arguments
+                short_term_retention_policy {
+                  retention_days = 7
+                }
+              }
+
+              resource "azurerm_mysql_flexible_server" "main" {
+                # Keep your other arguments
+                backup_retention_days = 7
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Azure SQL: open the server > Backups > Retention policies > Configure policies and set point-in-time restore to 7 days or more
+              MySQL: open the server > Compute + storage and set Backup retention period to 7 days or more. PostgreSQL never keeps less
+              Cosmos DB: open Backup & Restore and choose a retention of at least 7 days. Continuous backup works too, but there is no way back from it
+        placeholders:
+          database/-1: name of the database
+          database/2: ID of the subscription
+          database/4: resource group
+          database/8: name of the server
+        fact: azure.databases
+        expression: replica || backupRetentionDays >= 7
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Set the retention of backups to at least 7 days.
+        examples:
+          proven: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: false, openToAzure: false, backupRetentionDays: 7, replica: false }
+          broken: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: false, openToAzure: false, backupRetentionDays: 6, replica: false }
+      - id: azure.restore-point
+        title: Every PostgreSQL and MySQL database in Azure has a successful backup from about the last day
+        label: Backup about 1 day old
+        action: Repair the automated backups
+        why: If the database breaks now, more than a day of data can be lost, or all of it.
+        severity: high
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Azure, open the server > Backup and restore and look at the newest backup
+              If it is old, open Activity log and Resource health and fix the cause
+              If nothing helps, open a request with Azure support, because Azure makes these backups by itself
+        fact: azure.restore-points
+        # Azure makes one backup each day at about the same time, and it takes a while
+        expression: restorable && (stopped || observedAt - latestRestorableAt <= duration("36h"))
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Find out why Azure made no backup in the last day.
+        examples:
+          proven: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.dbforpostgresql/flexibleservers/orders", restorable: true, latestRestorableAt: "2026-12-24T23:55:00Z", stopped: false }
+          broken:
+            - { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.dbforpostgresql/flexibleservers/orders", restorable: true, latestRestorableAt: "2026-12-22T00:00:00Z", stopped: false }
+            - { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.dbforpostgresql/flexibleservers/orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: false }
+            - { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.dbforpostgresql/flexibleservers/orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: true }
+      - id: gcp.sql-backups
+        title: Every Cloud SQL database keeps at least 7 daily backups
+        label: Backups kept 7 days
+        action: Enable automated backups
+        why: If lost data is noticed only after some days, no backup may have it anymore.
+        severity: high
+        fixes:
+          - name: Turn on
+            kind: code
+            language: shell
+            text: |
+              # If backups are off. The time is in UTC
+              gcloud sql instances patch ${item/2} --project=${item/1} --backup-start-time=<hour and minute such as 03:00>
+          - name: Keep longer
+            kind: code
+            language: shell
+            text: |
+              # If backups are on, and fewer than 7 are kept
+              gcloud sql instances patch ${item/2} --project=${item/1} --retained-backups-count=7
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "google_sql_database_instance" "main" {
+                # Keep your other arguments
+                settings {
+                  backup_configuration {
+                    enabled = true
+
+                    backup_retention_settings {
+                      retained_backups = 7
+                    }
+                  }
+                }
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In Cloud SQL, open the database > Backups and choose Edit next to Settings
+              Turn on automated backups and keep 7 or more under Advanced options
+              Turn on Point-in-time recovery too. Enabling it can restart the database
+        placeholders:
+          item/1: ID of the project
+          item/2: name of the database
+        fact: gcp.sql.instances
+        expression: readReplica || (backupsEnabled && retainedBackups >= 7)
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on automated backups and keep at least 7 of them.
+        examples:
+          proven: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: false, backupsEnabled: true, retainedBackups: 7, readReplica: false }
+          broken:
+            - { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: false, backupsEnabled: false, retainedBackups: 7, readReplica: false }
+            - { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: false, backupsEnabled: true, retainedBackups: 6, readReplica: false }
+      - id: gcp.sql-restore-point
+        title: Every Cloud SQL database can be restored to a moment within about the last day
+        label: Restore point about 1 day old
+        action: Repair the automated backups
+        why: If the database breaks now, more than a day of data is lost, or all of it.
+        severity: high
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Cloud SQL, open the database > Backups and look at the newest successful backup
+              If there is none, turn on Automated daily backups
+              If the last ones failed, open Operations and logs and fix the cause
+              Turn on Point-in-time recovery, so that less data is lost
+        fact: gcp.sql.restore-points
+        # A daily backup can begin up to 4 hours later than the day before, and it takes a while
+        expression: restorable && (stopped || observedAt - latestRestorableAt <= duration("30h"))
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Enable automated backups, or fix what stops them, until there is a new successful one.
+        examples:
+          proven: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", restorable: true, latestRestorableAt: "2026-12-24T23:55:00Z", stopped: false }
+          broken:
+            - { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", restorable: true, latestRestorableAt: "2026-12-22T00:00:00Z", stopped: false }
+            - { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: false }
+            - { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: true }
+      - id: oci.database-backups
+        title: Every database in Oracle Cloud keeps backups for at least 7 days
+        label: Backups kept 7 days
+        action: Keep backups longer
+        why: If lost data is noticed only after some days, no backup may have it anymore.
+        severity: high
+        fixes:
+          - name: Autonomous
+            kind: code
+            language: shell
+            when: { engine: [autonomous] }
+            text: |
+              oci db autonomous-database update --autonomous-database-id ${database} --region ${region} --backup-retention-period-in-days 7
+          - name: Base database
+            kind: code
+            language: shell
+            when: { engine: [oracle] }
+            text: |
+              # Shows the present settings. If they have a window, a day or a destination, add these to the next command too, or they are lost
+              oci db database get --database-id ${database} --region ${region} --query 'data."db-backup-config"'
+              oci db database update --database-id ${database} --region ${region} --auto-backup-enabled true --recovery-window-in-days 7
+          - name: Terraform
+            kind: code
+            language: terraform
+            when: { engine: [mysql] }
+            text: |
+              resource "oci_mysql_mysql_db_system" "main" {
+                # Keep your other arguments
+                backup_policy {
+                  is_enabled        = true
+                  retention_in_days = 7
+                }
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Autonomous database: open Backups > Edit automatic backup retention and choose 7 days or more. An Always Free database can't be restored, so move important data to a paid one
+              Base database: open the database > Configure automatic backups, turn them on, and choose at least 7 days
+              MySQL and PostgreSQL: edit the backup plan of the database system
+        placeholders:
+          database: OCID of the database
+          region: region
+        fact: oci.database-backups
+        expression: backupRetentionDays >= 7
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on automatic backups and keep them for at least 7 days.
+        examples:
+          proven: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, engine: oracle, backupRetentionDays: 7 }
+          broken: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, engine: oracle, backupRetentionDays: 6 }
+      - id: oci.restore-point
+        title: Every database in Oracle Cloud can be restored to a moment within about the last day
+        label: Restore point about 1 day old
+        action: Repair the automatic backups
+        why: If the database breaks now, more than a day of data is lost, or all of it.
+        severity: high
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Oracle Cloud, open the database > Backups and look at the newest one
+              If there is none, turn on automatic backups
+              If the last ones failed, open the work requests of the database and fix the cause
+        fact: oci.restore-points
+        # Without a moment from Oracle the newest daily backup counts, and Oracle makes it at slightly different times
+        expression: restorable && (stopped || observedAt - latestRestorableAt <= duration("36h"))
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on automatic backups, or fix what stops them, until there is a new successful one.
+        examples:
+          proven: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", restorable: true, latestRestorableAt: "2026-12-24T23:55:00Z", stopped: false }
+          broken:
+            - { database: "ocid1.database.oc1.eu-frankfurt-1.orders", restorable: true, latestRestorableAt: "2026-12-22T00:00:00Z", stopped: false }
+            - { database: "ocid1.database.oc1.eu-frankfurt-1.orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: false }
+            - { database: "ocid1.database.oc1.eu-frankfurt-1.orders", restorable: false, latestRestorableAt: "1970-01-01T00:00:00Z", stopped: true }
+
+  - id: operations.time-sync
+    area: Operations
+    owner: technology
+    title: Clock synchronization
+    objective: Server clocks are synchronized, so that logs can be correlated.
+    checks:
+      - id: linux.clock-synchronized
+        title: The server clock is synchronized
+        label: Clock synchronized
+        action: Enable time synchronization
+        why: If the clock is wrong, the logs do not show what happened when.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Turns on the time service that is installed
+              sudo timedatectl set-ntp true
+              # Has to say yes after a minute
+              timedatectl show -p NTPSynchronized --value
+          - name: Steps
+            kind: steps
+            text: |
+              Install chrony, or enable systemd-timesyncd
+              Run timedatectl and confirm "System clock synchronized: yes"
+              If it says no, check that the server reaches its NTP servers
+        fact: linux.time-sync
+        expression: synchronized
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Enable chrony or systemd-timesyncd and confirm that it reaches its NTP servers.
+        examples:
+          proven: { synchronized: true }
+          broken: { synchronized: false }
