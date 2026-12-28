@@ -54,15 +54,35 @@ If a directory couldn't be read to its end, the status is unknown.
 
 ## Laptops
 
-Record each computer that the company gives to somebody under **Assets > Laptops**, with the person, the serial number, and the
-date. No collector watches these computers.
+Connect Fleet, Microsoft Intune, or Jamf Pro as a [source of laptops](../deploy/devices/README.md). XGRC then lists the
+laptops under **Assets > Laptops** by itself. Without such a tool, record each laptop there, with the person, the serial
+number, and the date.
 
 | Control | Broken while |
 | --- | --- |
-| `governance.computer-returns` | Somebody who left still has a computer |
-| `governance.returned-computers` | A computer came back and nobody has wiped it |
+| `governance.computer-returns` | Somebody who left still has a laptop |
+| `governance.returned-computers` | A laptop came back and nobody has wiped it |
+| `governance.computer-holders` | A laptop in the tool belongs to nobody |
+| `devices.disk-encryption` | The disk of a laptop isn't encrypted |
+| `devices.screen-lock` | The screen of a laptop doesn't lock by itself |
+| `devices.os-version` | A laptop has a version of the system that you don't allow |
+| `devices.contact` | A laptop had no contact with the tool for 30 days |
 
-Another person can get the computer only after it came back and was wiped.
+The last four and `governance.computer-holders` need a tool. If yours can't tell something, such as whether the screen locks,
+the status is unknown and never counts as good.
+
+### Whose laptop is it?
+
+- **The address in the tool decides.** XGRC looks for a person with an account that has this address. If nobody has it, the
+  laptop is on the list of open work until somebody says who has it.
+- **The serial number joins a record with the tool.** So you never record a laptop twice.
+- **If your record and the tool name different people,** both have to work here. Otherwise, the laptop counts as not returned.
+
+When somebody leaves, their laptops appear under **Work**. Select **It is back** when you have the laptop, and record later that
+it was wiped. Another person can get it only after that. Give the laptop to the new person in your tool too. The old name counts
+again when the laptop has contact with the tool after its return.
+
+XGRC changes nothing in the tool and can't lock or wipe a laptop.
 
 ## Access reviews
 

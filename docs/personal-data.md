@@ -8,11 +8,13 @@ content, and the ledger is still valid.
 | Outside the ledger, can be deleted | In the ledger, stays |
 | --- | --- |
 | Names, addresses, and logins from the sources | The number of the account and a digest of its name |
+| Models, serial numbers, and users of laptops from a device management tool | The number of the laptop in the tool, its state, and a digest of the rest |
 | Files and their names | The SHA-256 of the file, its type, and its size |
 | Private texts, such as the notes of an incident or the result of a task | A digest of the text |
 | Who confirmed a policy | A digest for each confirmation |
 | | The names of people in decisions that they made or approved |
 | | User names of AWS IAM in the facts about passwords and access keys |
+| | Model and serial number of a laptop that somebody recorded, also when it only came back |
 
 Each digest has a secret salt. Without the salt, nobody can find out whether a guessed name is the right one.
 
@@ -45,7 +47,9 @@ after its end.
 - **A file or text,** such as one with a password: open it and select **Delete**. The ledger keeps the digest, the author, and the time. The same file can't be
   uploaded again.
 - **The name of somebody who left:** open the person and select **Delete name**. XGRC deletes the name, the addresses, and the logins. A later answer of the
-  directory doesn't bring them back. The auditor then sees a number.
+  directory doesn't bring them back. The auditor then sees a number. If your device management tool
+  still has a laptop under the address of this person, XGRC deletes its model, serial number, and address too. The laptop has no person until you
+  change its user in the tool.
 
 An approver confirms both.
 

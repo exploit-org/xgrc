@@ -213,6 +213,8 @@ Say `unknown` when the provider doesn't tell something. Don't guess.
 
 Then the account counts in `access.leavers` and `access.account-owners` without another check. Only a source of the kind `directory` says who works for the company. An account from another source belongs to nobody until an exact link or a person's word connects it.
 
+A fact with `devices: true` lists the computers in a device management tool in the same way. The built-in fact `devices.computers` has the exact attributes. Model, serial number, and address of the user travel apart from it.
+
 ## Add templates
 
 Templates are starting points for tasks, risks, and policies. They don't change any status. The built-in ones are in the directory `templates`:
