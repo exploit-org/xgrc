@@ -1,0 +1,31 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation project(':rest')
+
+    testImplementation project(':assessment')
+    testImplementation testFixtures(project(':rest'))
+    testImplementation testFixtures(project(':contract'))
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation 'org.testcontainers:testcontainers'
+}
+
+application {
+    applicationName = 'collector-azure'
+    mainClass = 'org.exploit.xgrc.collector.azure.Application'
+}
+
+apply from: rootProject.file('gradle/floci.gradle')
+
+flociTest {
+    description = 'Reads the HTTP API of the Floci emulator for Azure. Needs Docker.'
+}
+
+tasks.withType(Test).configureEach {
+    def deployment = rootProject.layout.projectDirectory.dir('deploy/azure')
+    inputs.dir(deployment).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'xgrc.azure.deployment', deployment.asFile.path
+}
