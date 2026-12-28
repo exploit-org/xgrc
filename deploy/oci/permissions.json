@@ -1,0 +1,163 @@
+[
+  {
+    "right": "inspect tenancies",
+    "group": "tenancy",
+    "reason": "Shows the regions that the tenancy uses"
+  },
+  {
+    "right": "inspect compartments",
+    "group": "tenancy",
+    "reason": "Finds every compartment and the data centers of a region"
+  },
+  {
+    "right": "inspect domains",
+    "group": "people",
+    "reason": "Finds the identity domains with the people"
+  },
+  {
+    "right": "read users",
+    "group": "people",
+    "reason": "Shows people and programs, their second factor, and the age of their keys, without the keys"
+  },
+  {
+    "right": "inspect groups",
+    "group": "people",
+    "reason": "Shows who is in the group Administrators"
+  },
+  {
+    "right": "inspect credentials",
+    "group": "people",
+    "reason": "Shows the age of SMTP credentials, without the passwords"
+  },
+  {
+    "right": "read buckets",
+    "group": "data",
+    "reason": "Shows whether a bucket is public and which links to it exist, without the files in it"
+  },
+  {
+    "right": "inspect volumes",
+    "group": "data",
+    "reason": "Shows the disks and who has the key of their encryption"
+  },
+  {
+    "right": "inspect volume-attachments",
+    "group": "data",
+    "reason": "Shows which machine uses a disk"
+  },
+  {
+    "right": "inspect autonomous-databases",
+    "group": "data",
+    "reason": "Shows encryption, allowed addresses, and backup settings of Autonomous Database"
+  },
+  {
+    "right": "inspect autonomous-backups",
+    "group": "data",
+    "reason": "Shows when the newest backup was made"
+  },
+  {
+    "right": "inspect databases",
+    "group": "data",
+    "reason": "Shows the same for databases of Base Database Service"
+  },
+  {
+    "right": "inspect db-systems",
+    "group": "data",
+    "reason": "Shows the network of these databases"
+  },
+  {
+    "right": "read mysql-instances",
+    "group": "data",
+    "reason": "Shows encryption, backup settings, and the latest restore point of MySQL"
+  },
+  {
+    "right": "inspect mysql-backups",
+    "group": "data",
+    "reason": "Shows when the newest backup was made"
+  },
+  {
+    "right": "read postgres-db-systems",
+    "group": "data",
+    "reason": "Shows backup settings and the latest restore point of PostgreSQL"
+  },
+  {
+    "right": "inspect postgres-backups",
+    "group": "data",
+    "reason": "Shows when the newest backup was made"
+  },
+  {
+    "right": "inspect security-lists",
+    "group": "network",
+    "reason": "Shows the inbound rules of security lists"
+  },
+  {
+    "right": "inspect subnets",
+    "group": "network",
+    "reason": "Shows which security lists are used and whether the internet can reach them"
+  },
+  {
+    "right": "use network-security-groups",
+    "condition": "any {request.permission = 'NETWORK_SECURITY_GROUP_READ', request.permission = 'NETWORK_SECURITY_GROUP_LIST_SECURITY_RULES'}",
+    "group": "network",
+    "reason": "Shows the inbound rules of network security groups. Oracle gives this only with the verb use, so the condition takes away everything that changes something"
+  },
+  {
+    "right": "read instances",
+    "group": "inventory-with-more",
+    "reason": "Lists the machines. The answer also has their startup scripts, which the collector skips"
+  },
+  {
+    "right": "inspect nosql-tables",
+    "group": "inventory",
+    "reason": "Lists NoSQL tables"
+  },
+  {
+    "right": "inspect redis-clusters",
+    "group": "inventory",
+    "reason": "Lists clusters of OCI Cache"
+  },
+  {
+    "right": "inspect file-systems",
+    "group": "inventory",
+    "reason": "Lists file systems"
+  },
+  {
+    "right": "inspect fn-app",
+    "group": "inventory",
+    "reason": "Lists applications of OCI Functions"
+  },
+  {
+    "right": "inspect fn-function",
+    "group": "inventory",
+    "reason": "Lists their functions, without environment variables"
+  },
+  {
+    "right": "inspect clusters",
+    "group": "inventory",
+    "reason": "Lists Kubernetes clusters"
+  },
+  {
+    "right": "inspect compute-container-instances",
+    "group": "inventory",
+    "reason": "Lists container instances, without environment variables"
+  },
+  {
+    "right": "inspect load-balancers",
+    "group": "inventory",
+    "reason": "Lists load balancers"
+  },
+  {
+    "right": "inspect api-gateways",
+    "group": "inventory",
+    "reason": "Lists API gateways"
+  },
+  {
+    "right": "inspect dns-zones",
+    "group": "inventory",
+    "reason": "Lists DNS zones"
+  },
+  {
+    "right": "inspect repos",
+    "group": "inventory",
+    "reason": "Lists container repositories"
+  }
+]

@@ -1,0 +1,70 @@
+#cloud-config
+
+write_files:
+  - path: /usr/local/lib/xgrc/start.sh
+    permissions: "0644"
+    content: |
+      set -euo pipefail
+
+      keys=/var/lib/xgrc-keys
+      disk=/dev/oracleoci/oraclevdb
+      image='${image}'
+
+      command -v podman > /dev/null || dnf -q -y install podman
+      command -v oci > /dev/null || {
+        dnf -q -y install oraclelinux-developer-release-el9
+        dnf -q -y install python39-oci-cli
+      }
+
+      # Oracle attaches the disk some time after the start. Only an empty one gets a file system.
+      test -b "$disk"
+      blkid "$disk" > /dev/null || mkfs.ext4 -q "$disk"
+      mkdir -p "$keys"
+      mountpoint -q "$keys" || mount -o nodev,nosuid,noexec "$disk" "$keys"
+      chown 185:0 "$keys"
+      chmod 700 "$keys"
+
+      podman pull --quiet "$image"
+
+      limits='--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges'
+
+      if [ ! -s "$keys/collector.key.enrollment.json" ]; then
+        # The code goes through a pipe, so no other process sees it. Without a code, the next attempt looks again.
+        oci os object get --auth instance_principal --region '${home_region}' --bucket-name '${bucket}' --name code \
+            --file - 2> /dev/null \
+          | podman run --rm -i $limits -v "$keys:/keys:Z" -e XGRC_KEY_FILE=/keys/collector.key "$image" \
+              enroll '${server_url}'
+      fi
+
+      podman rm -f xgrc-collector > /dev/null 2>&1 || true
+      exec podman run --rm --name xgrc-collector $limits -v "$keys:/keys:ro,Z" \
+        -e XGRC_KEY_FILE=/keys/collector.key \
+        -e XGRC_OCI_TENANCY='${tenancy}' \
+        -e XGRC_OCI_HOME_REGION='${home_region}' \
+        -e XGRC_INTERVAL='${interval}' \
+        "$image" run
+
+  - path: /etc/systemd/system/xgrc-collector.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=XGRC collector
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      ExecStart=/bin/bash /usr/local/lib/xgrc/start.sh
+      ExecStop=/usr/bin/podman stop xgrc-collector
+      # New policies need some minutes in Oracle Cloud, so the first attempts can fail.
+      Restart=always
+      RestartSec=60
+      # Nobody can sign in to the machine, and the console history of Oracle shows this output.
+      StandardOutput=journal+console
+      StandardError=journal+console
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now --no-block xgrc-collector.service
