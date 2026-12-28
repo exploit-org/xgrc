@@ -1,0 +1,44 @@
+# The same as access.txt, in a company where people are missing:
+#
+#   contr  the owner of Contracts has left. The sign-in still works, and nothing opens
+#   peop   the owner of People has never opened XGRC. The first request of all is the one in the line
+#   decis  the owner of Decisions gave the area back, and nobody has it now
+                                              |nobody guest  empl admin  lead  appr audit  wait le+ap ap+au  tick  tech  peop contr secur decis owner  runs  left
+
+# What they have
+getCurrentUser: has an area                   |     !     -     .     .     .     .     .     .     .     .     -     +     +     .     +     .     .     .     .
+getCurrentUser: decides about risks           |     !     -     .     .     .     +     .     .     +     +     -     .     .     .     .     .     .     .     .
+listAreas: why Decisions was refused          |     !     -     .     .     +     .     .     -     +     .     -     .     .     -     .     +     .     .     -
+listAreas: state of People                    |     !     -     .     .     +     +     +     -     +     +     -     .     +     -     .     .     .     .     -
+listAreas: state of Contracts                 |     !     -     .     .     +     +     +     -     +     +     -     .     .     -     .     .     .     .     -
+changeArea: Contracts                         |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeArea: People                            |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+changeArea: Decisions                         |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+refuseArea: People                            |     !     -     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -
+refuseArea: Contracts                         |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+refuseArea: Decisions                         |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+
+# The owner of Contracts has left
+listVendors                                   |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+getVendor: free                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+changeVendor: documents of free               |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getData: free                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+
+# The owner of People comes for the first time
+listComputers                                 |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+changeComputer: it came back                  |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+listAccounts                                  |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+assignAccount: of nobody                      |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+getPerson: somebody                           |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+getControl: free, of People                   |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+listPeople                                    |     !     -     -     -     +     +     +     -     +     +     -     +     +     -     +     -     +     +     -
+
+# Nobody has the last word
+getRisk: free                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     -     -     -     -
+getMyWork: has to decide about a risk         |     !     -     .     .     .     +     .     -     +     +     -     .     .     -     .     .     .     .     -
+changeRisk: accept a high one                 |     !     -     -     -     r     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+decideProposals: a risk                       |     !     -     .     .     .     +     .     -     +     +     -     .     .     -     .     .     .     .     -
+decideProposals: an exception                 |     !     -     .     .     .     +     .     -     +     +     -     .     .     -     .     .     .     .     -
+
+# Without an open access review
+startAccessReview                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -

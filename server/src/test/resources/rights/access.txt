@@ -1,0 +1,285 @@
+# Who may do what. Every line is one request that is complete and right, sent as every kind of person.
+# Compare it with docs/roles.md. A change of a right is a change of this table, and somebody has to want it.
+#
+#   +  it takes effect, or the page opens
+#   2  it waits for a second person
+#   .  the page opens, and what the line asks for is not there for this person, or the decision does not count
+#   -  refused
+#   ?  the program says that there is no such thing
+#   r  a rule of the ledger refuses it, whoever has the role
+#   !  not signed in
+#
+# "own" has an owner who accepted it. "free" has none, so it belongs to its area. "gone" had one who left.
+#
+#   guest  signed in, in no group of XGRC            tech … decis  owner of one area, without any role
+#   empl   employee                                  owner         accepted one of everything, without a role
+#   admin  administrator                             runs          runs the system of the owner
+#   lead   lead                                      left          left, so the access has ended
+#   appr   approver                                  le+ap, ap+au  two roles. Next to another one, auditor does not count
+#   audit  auditor with open access                  tick          the program that writes tickets
+#   wait   auditor before somebody opens the access
+                                              |nobody guest  empl admin  lead  appr audit  wait le+ap ap+au  tick  tech  peop contr secur decis owner  runs  left
+
+# Pages for everybody
+getCurrentUser                                |     !     -     +     +     +     +     +     +     +     +     -     +     +     +     +     +     +     +     +
+getMyWork                                     |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+signOut                                       |     +     +     +     +     +     +     +     +     +     +     +     +     +     +     +     +     +     +     +
+listHandbook                                  |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+getHandbookPolicy                             |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+downloadHandbookFile                          |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+confirmHandbookPolicy                         |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+
+# Pages for people with a role
+getHome                                       |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listResponsibilities                          |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+downloadAuditPackage                          |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+
+# Areas
+getStart                                      |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+startCompany                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+listAreas                                     |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+listAreas: state of Technology                |     !     -     .     .     +     +     +     -     +     +     -     +     .     .     .     .     .     .     -
+listAreas: state of People                    |     !     -     .     .     +     +     +     -     +     +     -     .     +     .     .     .     .     .     -
+changeArea: Technology                        |     !     -     -     -     +     -     -     -     +     -     -     +     -     -     -     -     -     -     -
+changeArea: Decisions                         |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     2     -     -     -
+refuseArea: Technology                        |     !     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -
+refuseArea: Decisions                         |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -     -
+
+# What waits for a second person
+listProposals                                 |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+listProposals: sees an exception              |     !     -     .     .     +     +     +     -     +     +     -     .     .     .     .     .     .     .     -
+listProposals: sees one about a risk          |     !     -     .     .     +     +     +     -     +     +     -     .     .     .     .     +     .     .     -
+decideProposals: an exception                 |     !     -     .     .     .     +     .     -     +     +     -     .     .     .     .     .     .     .     -
+decideProposals: a risk                       |     !     -     .     .     .     .     .     -     .     .     -     .     .     .     .     +     .     .     -
+decideProposals: another decider              |     !     -     .     .     .     +     .     -     +     +     -     .     .     .     .     .     .     .     -
+decideProposals: the own one of le+ap         |     !     -     .     .     .     +     .     -     .     +     -     .     .     .     .     .     .     .     -
+decideProposals: refuse an exception          |     !     -     .     .     .     +     .     -     +     +     -     .     .     .     .     .     .     .     -
+takeBackProposal: of le+ap                    |     !     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Sources
+listSources                                   |     !     -     -     +     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listInvitations                               |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+createInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+cancelInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+registerSource                                |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+proposeAdmission                              |     !     -     -     2     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+proposeRemoval                                |     !     -     -     2     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+revokeSource                                  |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+getObservation                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+
+# Systems and assets
+listSystems                                   |     !     -     -     -     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+createSystem                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+listSystems: sees own                         |     !     -     -     -     +     +     +     -     +     +     -     .     .     .     .     .     +     +     -
+getSystem: own                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     +     -
+addAssets: own                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+getAsset: own                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     +     -
+listSystems: sees free                        |     !     -     -     -     +     +     +     -     +     +     -     +     .     .     .     .     .     .     -
+getSystem: free                               |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+addAssets: free                               |     !     -     -     -     +     -     -     -     +     -     -     +     -     -     -     -     -     -     -
+getAsset: free                                |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+listSystems: sees gone                        |     !     -     -     -     +     +     +     -     +     +     -     +     .     .     .     .     .     .     -
+getSystem: gone                               |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+addAssets: gone                               |     !     -     -     -     +     -     -     -     +     -     -     +     -     -     -     -     -     -     -
+getAsset: gone                                |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+changeSystem: other words                     |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeSystem: close it                        |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listAssets                                    |     !     -     -     -     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+recordAsset: a note                           |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+recordAsset: retire it                        |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+
+# Data and computers
+listData                                      |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+createData                                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getData: own                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     -     -
+getData: free                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     -     -     -
+getData: gone                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     -     -     -
+changeData: another name                      |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeData: not personal                      |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listComputers                                 |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+createComputer                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeComputer: it came back                  |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+changeComputer: another model                 |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Vendors
+listVendors                                   |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     -     -     -
+createVendor                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getVendor: own                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     +     -     -
+changeVendor: documents of own                |     !     -     -     -     +     -     -     -     +     -     -     -     -     +     -     -     +     -     -
+getVendor: free                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     -     -     -
+changeVendor: documents of free               |     !     -     -     -     +     -     -     -     +     -     -     -     -     +     -     -     -     -     -
+getVendor: gone                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     +     -     -     -     -     -
+changeVendor: documents of gone               |     !     -     -     -     +     -     -     -     +     -     -     -     -     +     -     -     -     -     -
+changeVendor: another purpose                 |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeVendor: no personal data                |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listVendorSuggestions                         |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+ignoreVendorSuggestion                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Findings and controls
+listFindings                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+getFinding: own                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     +     -
+getFinding: requirements of own               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     .     .     -
+markFindingDone: own                          |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     +     -
+allowFinding: own                             |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     2     -     -
+reportFinding: own                            |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     +     -
+getFinding: free                              |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+getFinding: requirements of free              |     !     -     -     -     +     +     +     -     +     +     -     .     -     -     -     -     -     -     -
+markFindingDone: free                         |     !     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -
+allowFinding: free                            |     !     -     -     -     2     -     -     -     2     -     -     2     -     -     -     -     -     -     -
+reportFinding: free                           |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+getFinding: gone                              |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+getFinding: requirements of gone              |     !     -     -     -     +     +     +     -     +     +     -     .     -     -     -     -     -     -     -
+markFindingDone: gone                         |     !     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -
+allowFinding: gone                            |     !     -     -     -     2     -     -     -     2     -     -     2     -     -     -     -     -     -     -
+reportFinding: gone                           |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+listControls                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+getControl: own                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     -     -
+getControl: free                              |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+getControl: gone                              |     !     -     -     -     +     +     +     -     +     +     -     +     -     -     -     -     -     -     -
+getControl: free, of People                   |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+changeControlOwner                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+listDecisions                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+createDecision                                |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+changeDecision: end it                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Risks
+listRiskTemplates                             |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listRisks                                     |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+createRisk                                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+addUsualRisks                                 |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     +     -     -     -     -
+getRisk: own                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     +     +     -     -
+getRisk: free                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     +     -     -     -
+getRisk: gone                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     +     -     -     -
+changeRisk: accept a high one                 |     !     -     -     -     r     -     -     -     r     -     -     -     -     -     -     +     -     -     -
+changeRisk: rate it higher                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeRisk: rate it lower                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+
+# Policies
+listPolicyTopics                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listPolicyTemplates                           |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listPolicies                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listPolicies: sees drafts                     |     !     -     -     -     +     +     .     -     +     +     -     -     -     -     -     -     -     -     -
+getPolicy: own                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     -     -
+getPolicy: free                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     -     -     -     -
+getPolicy: gone                               |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     -     -     -     -
+getPolicyVersion                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+downloadPolicyFile                            |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+uploadPolicyFile                              |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+createPolicy                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+writeUsualPolicies                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     +     -     -     -     -
+listPolicyBlanks                              |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     +     -     -     -     -
+fillPolicyBlanks                              |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     +     -     -     -     -
+savePolicyDraft                               |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+discardPolicyDraft                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+submitPolicyDraft                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+returnPolicyDraft                             |     !     -     -     -     -     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+listPolicyApprovals                           |     !     -     -     -     +     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+approvePolicies                               |     !     -     -     -     -     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+stopPolicyApproval: of somebody else          |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+reviewPolicy                                  |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+retirePolicy                                  |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+
+# Tasks
+listTaskTemplates                             |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listTasks                                     |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+createTask                                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+scheduleUsualTasks                            |     !     -     -     -     +     -     -     -     +     -     -     +     +     +     +     +     -     -     -
+getTask: own                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     +     -     -
+completeTask: own                             |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -
+getTask: free                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     -     -     -     -
+completeTask: free                            |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -
+getTask: gone                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     +     -     -     -     -
+completeTask: gone                            |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -
+completeTask: internal audit                  |     !     -     -     -     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -
+changeTask: sooner                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeTask: stop it                           |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+checkTask: a correction                       |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+
+# Incidents
+listIncidents                                 |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+listIncidents: led by the owner               |     !     -     .     .     +     +     +     -     +     +     -     .     .     .     .     .     +     .     -
+listIncidents: reported by empl               |     !     -     +     .     +     +     +     -     +     +     -     .     .     .     .     .     .     .     -
+getIncident: led by the owner                 |     !     -     ?     ?     +     +     +     -     +     +     -     ?     ?     ?     ?     ?     +     ?     -
+getIncident: reported by empl                 |     !     -     +     ?     +     +     +     -     +     +     -     ?     ?     ?     ?     ?     ?     ?     -
+listIncidentSystems                           |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+reportIncident                                |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+assessIncident                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeIncident: the cause                     |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+changeIncident: less severe                   |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     2     -     -
+addIncidentNote                               |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+decideNotification: tell nobody               |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     2     -     -
+addCorrections                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+closeIncident                                 |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+reopenIncident                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+listIncidentStatements                        |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+previewIncidentStatement                      |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+confirmIncidents                              |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Files and how long they stay
+uploadEvidenceFile                            |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+downloadEvidenceFile: of a task of Technology |     !     -     ?     ?     +     +     +     -     +     +     -     +     ?     ?     ?     ?     ?     ?     -
+listUsesOfFile                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+eraseFile                                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listUsesOfText                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+eraseText                                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listHolds                                     |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+createHold                                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+endHold                                       |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+getRetention                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+changeRetention: longer                       |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeRetention: shorter                      |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+
+# Rules of the company
+getMethod                                     |     !     -     -     -     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+changeMethod: less time to repair             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changeMethod: more time to repair             |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+getIncidentRules                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+changeIncidentRules: more time to tell        |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+listFrameworks                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listRequirements                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+getRequirement                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+changeLinks                                   |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+getScope                                      |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+changeScope: stop with it                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+getApplicability                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+approveApplicability                          |     !     -     -     -     -     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+
+# People and accounts
+listPeople                                    |     !     -     -     -     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+listPeople: sees addresses                    |     !     -     -     -     +     +     +     -     +     +     -     .     .     .     .     .     .     .     -
+invitePerson                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getPerson: somebody                           |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+getPerson: left with an open account          |     !     -     -     -     +     +     +     -     +     +     -     +     +     -     -     -     -     -     -
+getPerson: the owner                          |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     +     -     -
+changePerson: has left                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+changePerson: is back                         |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+joinPeople                                    |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+keepPerson                                    |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+separatePeople                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+erasePerson                                   |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+handOver: everything of the owner             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+handOverItem: vendor own                      |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+handOverItem: vendor gone                     |     !     -     -     -     +     -     -     -     +     -     -     -     -     +     -     -     -     -     -
+answerOwnership: the owner gives back         |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -
+answerOwnership: runs was asked               |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -
+listAccounts                                  |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+assignAccount: of nobody                      |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+assignAccount: a program                      |     !     -     -     -     2     -     -     -     2     -     -     -     2     -     -     -     -     -     -
+assignAccounts                                |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+getAccess                                     |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+admitAuditor                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Access reviews
+listAccessReviews                             |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+draftAccessReview                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getAccessReview                               |     !     -     ?     ?     +     +     +     -     +     +     -     ?     ?     ?     ?     ?     +     ?     -
+listReviewedAccounts                          |     !     -     ?     ?     +     +     +     -     +     +     -     ?     ?     ?     ?     ?     +     ?     -
+listAccountRemovals                           |     !     -     ?     ?     +     +     +     -     +     +     -     ?     ?     ?     ?     ?     +     ?     -
+decideAccounts: Rita                          |     !     -     -     -     +     r     -     -     +     r     -     -     -     -     -     -     +     -     -
+decideAccounts: the reviewer                  |     !     -     -     -     +     +     -     -     +     +     -     -     -     -     -     -     r     -     -
+finishOtherAccess                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
+closeAccessReview                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Tickets
+listTickets                                   |     !     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -     -
+reportTicket                                  |     !     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -     -
