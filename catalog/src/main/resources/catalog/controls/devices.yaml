@@ -1,0 +1,151 @@
+controls:
+  - id: devices.disk-encryption
+    area: Assets
+    owner: technology
+    title: Disk encryption of computers
+    objective: A lost company computer gives nobody its data.
+    checks:
+      - id: devices.disks-encrypted
+        title: The disk of every company computer is encrypted
+        label: Laptops encrypted
+        action: Encrypt the disk of the computer
+        why: Whoever finds or steals the computer can read everything on its disk.
+        severity: high
+        fixes:
+          - name: Fleet
+            kind: steps
+            text: |
+              Open Controls > OS settings > Disk encryption and select the fleet of the laptop
+              Turn on FileVault or BitLocker and save. This needs Fleet Premium
+              Without Premium, turn it on at the laptop itself
+          - name: Intune
+            kind: steps
+            text: |
+              In the Intune admin center, open Endpoint security > Disk encryption > Create policy
+              Select Windows with BitLocker, or macOS with FileVault
+              Require encryption, let Intune keep the recovery key, and assign the policy to the group of the laptop
+          - name: Jamf Pro
+            kind: steps
+            text: |
+              Open Computers > Configuration profiles > New > Security & Privacy > FileVault
+              Turn on FileVault and Escrow Personal Recovery Key, and set the scope to the laptop
+              It takes effect when the person signs in the next time
+          - name: This Mac
+            kind: code
+            language: shell
+            when: { platform: [macos] }
+            text: |
+              # On the computer itself. It shows a recovery key: keep it in your password manager
+              sudo fdesetup enable
+          - name: This PC
+            kind: code
+            language: shell
+            when: { platform: [windows] }
+            text: |
+              # On the computer itself, as administrator. It shows a recovery password: keep it in your password manager
+              manage-bde -on C: -RecoveryPassword
+        care: "Keep the recovery key somewhere else than on this laptop. Without it and without the password, the data is lost."
+        fact: devices.disk-encryption
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on FileVault, BitLocker or LUKS, best by a policy in the device management tool.
+        examples:
+          proven: { platform: macos, enabled: true }
+          broken: { platform: windows, enabled: false }
+
+  - id: devices.screen-lock
+    area: Assets
+    owner: technology
+    title: Screen lock of computers
+    objective: An unattended company computer locks itself.
+    checks:
+      - id: devices.screens-lock
+        title: The screen of every company computer locks by itself
+        label: Screen lock
+        action: Turn on the automatic screen lock
+        why: Anybody who passes by can use the open session of the person.
+        severity: medium
+        fixes:
+          - name: Fleet
+            kind: steps
+            text: |
+              Open Policies and the policy for the screen lock to see which laptops fail
+              Add a configuration profile with the screen lock under Controls > OS settings > Custom settings
+              Fleet runs the policy again within an hour
+          - name: On it
+            kind: steps
+            text: |
+              macOS: open System Settings > Lock Screen, and require the password right after the screen saver starts
+              Windows: open Settings > Accounts > Sign-in options, and require a sign-in when you have been away
+              A policy that reads only managed settings still fails then. Use a profile
+        fact: devices.screen-lock
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Enforce a screen lock after at most 10 minutes with a policy in the device management tool.
+        examples:
+          proven: { platform: macos, enabled: true }
+          broken: { platform: windows, enabled: false }
+
+  - id: devices.os-version
+    area: Assets
+    owner: technology
+    title: Operating systems of computers
+    objective: Company computers run the versions that the company allows.
+    checks:
+      - id: devices.os-versions-accepted
+        title: Every company computer meets the rule for its operating system in the device management tool
+        label: Operating system accepted
+        action: Update the operating system
+        why: Attackers use known holes that an update has already closed.
+        severity: medium
+        fixes:
+          - name: On it
+            kind: steps
+            text: |
+              macOS: open System Settings > General > Software Update and install the update
+              Windows: open Settings > Windows Update and select Check for updates
+              Linux: install all updates with the package manager and restart
+          - name: Fleet
+            kind: steps
+            text: |
+              Open the policy for the system in Fleet to see which laptops fail
+              Set a minimum version and a deadline under Controls > OS updates. This needs Fleet Premium
+        fact: devices.os-version
+        expression: accepted
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Install the update, and enforce it with a deadline in the device management tool.
+        examples:
+          proven: { platform: macos, version: "15.2", accepted: true }
+          broken: { platform: windows, version: "10.0.19045", accepted: false }
+
+  - id: devices.contact
+    area: Assets
+    owner: technology
+    title: Contact with computers
+    objective: The state of every company computer is known.
+    checks:
+      - id: devices.computers-in-contact
+        title: Every company computer was in contact with the device management tool within 30 days
+        label: In contact
+        action: Find out where the computer is
+        why: The computer can be lost, and no setting or update reaches it.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Ask the person who has it to turn it on and connect it to the internet
+              If it still does not report, enroll it again in the device management tool
+              If it is lost or stolen, lock or wipe it in the tool and report an incident
+              If it no longer exists, delete it in the tool
+        fact: devices.contact
+        expression: observedAt - lastContactAt <= duration("720h")
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Bring the computer back into contact, or delete it in the device management tool if it no longer exists.
+        examples:
+          proven: { platform: macos, lastContactAt: "2026-12-20T00:00:00Z" }
+          broken: { platform: macos, lastContactAt: "2026-10-25T00:00:00Z" }

@@ -89,6 +89,9 @@ frameworks:
               - governance.asset-inventory
               - access.account-owners
               - access.guest-mfa
+              - devices.disk-encryption
+              - devices.screen-lock
+              - governance.computer-holders
           - id: "CC6.2"
             summary: "Accounts are created only for approved people and removed when no longer needed."
             needs: [access.leavers, task.access-review, task.people-checklist, access.review]
@@ -112,10 +115,11 @@ frameworks:
           - id: "CC6.7"
             summary: "Data is protected while it is moved or transmitted."
             needs: [policy.cryptography, task.laptop-check]
+            helps: [devices.disk-encryption, devices.contact]
           - id: "CC6.8"
             summary: "Unauthorized and malicious software is prevented or found."
             needs: [task.laptop-check]
-            helps: [development.peer-review, development.tested-changes, development.vulnerable-dependencies]
+            helps: [development.peer-review, development.tested-changes, development.vulnerable-dependencies, devices.os-version]
           - id: "CC7.1"
             summary: "Configuration changes and new vulnerabilities are detected."
             needs: [development.vulnerable-dependencies]

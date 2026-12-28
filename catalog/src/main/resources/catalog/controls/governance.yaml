@@ -210,18 +210,18 @@ controls:
             kind: steps
             text: |
               Open the computer under Assets to see who has it
-              If this person left, get the computer back and record the return date
+              If this person left, lock it in your device management, get it back and record the return date
               Then wipe the computer and record the date of wiping
               If this person works here but has no record in People, select the person again
         fact: register.computers
         expression: holderWorksHere
         maxAge: P2D
-        # People keep this list by hand, so an empty one does not show that there are no computers.
+        # Without a device management tool, people keep this list by hand. So an empty one does not show that there are no computers.
         whenEmpty: unknown
         remediation: Get the computer back and record the return, or select the current holder.
         examples:
-          proven: { holderWorksHere: true, returned: false, wiped: false }
-          broken: { holderWorksHere: false, returned: false, wiped: false }
+          proven: { holderWorksHere: true }
+          broken: { holderWorksHere: false }
 
   - id: governance.returned-computers
     area: Assets
@@ -241,14 +241,42 @@ controls:
             text: |
               Erase the disk, or reset the computer to factory settings
               Open the computer under Assets and record the date of wiping
-        fact: register.computers
+        fact: register.computer-returns
         expression: "!returned || wiped"
         maxAge: P2D
         whenEmpty: unknown
         remediation: Wipe the computer and record the date.
         examples:
-          proven: { holderWorksHere: true, returned: true, wiped: true }
-          broken: { holderWorksHere: true, returned: true, wiped: false }
+          proven: { returned: true, wiped: true }
+          broken: { returned: true, wiped: false }
+
+  - id: governance.computer-holders
+    area: Assets
+    owner: people
+    title: Holders of computers
+    objective: Every company computer has a person who answers for it.
+    checks:
+      - id: register.computers-assigned
+        title: Every computer in the device management tool has a person whom the company knows
+        label: Computers with a person
+        action: Say who has the computer
+        why: When the person leaves, nobody notices that the computer is still out there.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open Assets > Laptops, find the computer without a person and select Assign
+              Or name the user in the tool with the work address. The next reading takes it over
+              Delete the computer in the tool if it no longer exists
+        fact: register.computer-holders
+        expression: assigned
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Select the person under Assets > Laptops, or name the user in the device management tool.
+        examples:
+          proven: { assigned: true }
+          broken: { assigned: false }
 
   - id: governance.vendor-register
     area: Vendors

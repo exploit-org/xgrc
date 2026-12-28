@@ -137,14 +137,14 @@ frameworks:
           - id: "A.5.9"
             summary: "Information and related assets are listed with their owners."
             needs: [governance.asset-inventory]
-            helps: [policy.asset-management, governance.returned-computers]
+            helps: [policy.asset-management, governance.returned-computers, governance.computer-holders]
           - id: "A.5.10"
             summary: "Rules for using information and assets are defined."
             needs: [policy.acceptable-use]
           - id: "A.5.11"
             summary: "People return company assets when they leave."
             needs: [task.people-checklist, governance.computer-returns]
-            helps: [policy.asset-management, governance.returned-computers]
+            helps: [policy.asset-management, governance.returned-computers, governance.computer-holders]
           - id: "A.5.12"
             summary: "Information is classified by its protection needs."
             needs: [policy.data-protection]
@@ -270,7 +270,7 @@ frameworks:
           - id: "A.6.7"
             summary: "Remote work is protected."
             needs: [policy.acceptable-use]
-            helps: [task.laptop-check, access.mfa]
+            helps: [task.laptop-check, access.mfa, devices.disk-encryption, devices.screen-lock]
           - id: "A.6.8"
             summary: "People can report security events quickly."
             needs: [policy.incident-response]
@@ -305,6 +305,7 @@ frameworks:
           - id: "A.7.7"
             summary: "Desks and screens are kept clear."
             needs: [policy.acceptable-use]
+            helps: [devices.screen-lock]
           - id: "A.7.8"
             summary: "Equipment is placed safely."
             needs: [policy.physical-security]
@@ -312,7 +313,7 @@ frameworks:
           - id: "A.7.9"
             summary: "Assets outside the premises are protected."
             needs: [policy.acceptable-use]
-            helps: [task.laptop-check]
+            helps: [task.laptop-check, devices.disk-encryption, devices.contact]
           - id: "A.7.10"
             summary: "Storage media are managed through their whole life."
             needs: [policy.asset-management]
@@ -338,7 +339,7 @@ frameworks:
           - id: "A.8.1"
             summary: "Information on user devices is protected."
             needs: [task.laptop-check]
-            helps: [policy.acceptable-use]
+            helps: [policy.acceptable-use, devices.disk-encryption, devices.screen-lock, devices.os-version, devices.contact]
           - id: "A.8.2"
             summary: "Privileged access is restricted and managed."
             needs: [access.root-account, task.access-review, access.review]
@@ -365,7 +366,7 @@ frameworks:
           - id: "A.8.8"
             summary: "Technical vulnerabilities are found and handled."
             needs: [development.vulnerable-dependencies]
-            helps: [policy.vulnerability-management, task.threat-news, task.independent-check]
+            helps: [policy.vulnerability-management, task.threat-news, task.independent-check, devices.os-version]
           - id: "A.8.9"
             summary: "Secure configurations are defined, applied and monitored."
             needs: [operations.network-ingress]
@@ -422,6 +423,7 @@ frameworks:
           - id: "A.8.24"
             summary: "Rules for cryptography and key management are followed."
             needs: [data.encryption-at-rest, policy.cryptography]
+            helps: [devices.disk-encryption]
           - id: "A.8.25"
             summary: "Software is developed by secure rules."
             needs: [policy.secure-development]

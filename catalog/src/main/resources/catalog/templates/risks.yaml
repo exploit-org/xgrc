@@ -103,10 +103,12 @@ riskTemplates:
     assets: [account]
     protections:
       - { controlId: task.laptop-check, key: true }
+      - { controlId: devices.disk-encryption, key: false }
+      - { controlId: devices.screen-lock, key: false }
       - { controlId: access.mfa, key: false }
       - { controlId: governance.returned-computers, key: false }
     question: Do any devices store customer data or long-lived credentials?
-    blind: Disk encryption and screen lock between checks; Remote wipe
+    blind: Computers that no device management tool knows; Remote wipe
 
   - id: insider-misuse
     title: Insider misuse or fraud

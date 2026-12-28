@@ -285,7 +285,7 @@ policyTemplates:
                   Work computers must have full-disk encryption, automatic updates, active malware protection and a
                   screen lock after at most 10 minutes. Pending updates are installed within seven days. Phones with
                   company email or chat must have a screen lock.
-                controls: []
+                controls: [devices.disk-encryption, devices.screen-lock, devices.os-version]
               - id: AU-3
                 text: >-
                   The security lead must verify disk encryption, updates, screen lock and malware protection of all work
