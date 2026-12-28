@@ -8,7 +8,7 @@ tasks.withType(Test).configureEach {
 
     maxParallelForks = 1
     systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
-    systemProperty 'it.version', project.version
+    systemProperty 'it.image-tag', rootProject.ext.imageTag
     systemProperty 'it.deployment', rootProject.file('deploy/compose').absolutePath
     systemProperty 'it.docker', rootProject.file('integration-tests/docker').absolutePath
     systemProperty 'it.workspace', layout.buildDirectory.dir('installation').get().asFile.absolutePath
