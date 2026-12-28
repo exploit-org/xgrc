@@ -1,0 +1,12 @@
+dependencies {
+    api project(':catalog')
+    implementation "dev.cel:cel:${celVersion}"
+
+    testImplementation testFixtures(project(':contract'))
+}
+
+tasks.named('test') {
+    var guide = rootProject.file('docs/catalog.md')
+    inputs.file(guide)
+    systemProperty 'xgrc.catalog-guide', guide.absolutePath
+}
