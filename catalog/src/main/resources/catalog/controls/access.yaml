@@ -1,0 +1,791 @@
+controls:
+  - id: access.mfa
+    area: Access
+    owner: technology
+    title: Multi-factor authentication
+    objective: Sign-in to the directory, the cloud and source code requires a second factor.
+    checks:
+      - id: aws.console-mfa
+        title: Every IAM user with console access has MFA
+        label: MFA for console users
+        action: Enable MFA for the IAM user
+        why: A stolen password alone is enough to sign in to AWS as this user.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In AWS, open IAM > Users and select the user
+              Open the Security credentials tab
+              Under Multi-factor authentication, choose Assign MFA device. The person needs the phone or security key at hand
+              If the user signs in through SSO, choose Manage console access > Disable access instead
+          - name: No password
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}
+              # Only for a user who signs in through SSO, or for a program
+              aws iam delete-login-profile --user-name ${item}
+        placeholders:
+          account: number of the account
+          item: name of the user
+        care: "Without a password, the person can no longer sign in to the console as this user. Access keys keep working."
+        fact: aws.iam.users
+        expression: "!consoleAccess || mfaEnabled"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Assign an MFA device, or disable console access for users who sign in through SSO.
+        examples:
+          proven: { consoleAccess: true, mfaEnabled: true }
+          broken: { consoleAccess: true, mfaEnabled: false }
+      - id: github.two-factor
+        title: The GitHub organization requires two-factor authentication
+        label: "2FA required in GitHub"
+        action: Require 2FA in the GitHub organization
+        why: For members without a second factor, a stolen password can be enough to get in.
+        severity: medium
+        fixes:
+          - name: GitHub
+            kind: steps
+            text: |
+              Notify everybody first. Members without 2FA lose access until they enable it
+              Outside collaborators without 2FA are removed from the organization, also accounts of programs
+              In GitHub, open the organization settings > Authentication security
+              Select "Require two-factor authentication for everyone in your organization" and save
+              Read the list of people who are affected and confirm
+        care: "Members without 2FA lose access until they enable it. Outside collaborators without it are removed."
+        fact: github.organization
+        expression: twoFactorRequired
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Require two-factor authentication in the organization settings.
+        examples:
+          proven: { twoFactorRequired: true }
+          broken: { twoFactorRequired: false }
+      - id: gitlab.two-factor
+        title: The GitLab group requires two-factor authentication
+        label: "2FA required in GitLab"
+        action: Require 2FA in the GitLab group
+        why: For members without a second factor, a stolen password can be enough to get in.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              glab api --hostname ${server} --method PUT groups/${account} --field require_two_factor_authentication=true
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "gitlab_group" "main" {
+                # Keep your other arguments
+                require_two_factor_authentication = true
+                two_factor_grace_period           = 48
+              }
+          - name: GitLab
+            kind: steps
+            text: |
+              Notify members first. Those without 2FA have to enable it at the end of the grace period
+              In GitLab, open the top-level group > Settings > General > Permissions and group features
+              Select "All users in this group must set up two-factor authentication" and save
+              People who are only in a single project are not covered. Add them to the group or check their account
+        placeholders:
+          account: path of the group
+          server: address of the server
+        care: "After the grace period, members without 2FA have to set it up before they can go on."
+        fact: gitlab.group
+        expression: twoFactorRequired
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Require two-factor authentication in the settings of the top-level group.
+        examples:
+          proven: { server: gitlab.example.com, twoFactorRequired: true }
+          broken: { server: gitlab.example.com, twoFactorRequired: false }
+      - id: gcp.company-accounts-only
+        title: Nobody enters Google Cloud with a private Google account
+        label: Company accounts only
+        action: Remove private Google accounts
+        why: The company can neither require a second factor for this account nor close it.
+        severity: medium
+        fixes:
+          - name: Project
+            kind: code
+            language: shell
+            when: { item/1: [projects] }
+            text: |
+              # Shows the private accounts and their roles
+              gcloud projects get-iam-policy ${name} --flatten="bindings[].members" --filter="bindings.members:(gmail.com googlemail.com)" --format="table(bindings.members, bindings.role)"
+              # Once for each role, and only after the company account of the person has the same one
+              gcloud projects remove-iam-policy-binding ${name} --member=user:<address of the private account> --role=<role from the list> --all
+          - name: Folder
+            kind: code
+            language: shell
+            when: { item/1: [folders] }
+            text: |
+              # Shows the private accounts and their roles
+              gcloud resource-manager folders get-iam-policy ${item/2} --flatten="bindings[].members" --filter="bindings.members:(gmail.com googlemail.com)" --format="table(bindings.members, bindings.role)"
+              # Once for each role, and only after the company account of the person has the same one
+              gcloud resource-manager folders remove-iam-policy-binding ${item/2} --member=user:<address of the private account> --role=<role from the list> --all
+          - name: Organization
+            kind: code
+            language: shell
+            when: { item/1: [organizations] }
+            text: |
+              # Shows the private accounts and their roles
+              gcloud organizations get-iam-policy ${item/2} --flatten="bindings[].members" --filter="bindings.members:(gmail.com googlemail.com)" --format="table(bindings.members, bindings.role)"
+              # Once for each role, and only after the company account of the person has the same one
+              gcloud organizations remove-iam-policy-binding ${item/2} --member=user:<address of the private account> --role=<role from the list> --all
+          - name: Console
+            kind: steps
+            text: |
+              In Google Cloud, open IAM and look for addresses outside your company, such as gmail.com
+              Give these people an account of your company and grant it the same role
+              Remove the private accounts
+              To prevent new ones, set the organization policy "Restrict allowed policy members in IAM allow policies". Its older form is Domain restricted sharing
+        placeholders:
+          item/2: number of the folder or organization
+          name: ID of the project
+        care: "The person loses this access at once. Give the company account the same role first."
+        fact: gcp.iam.access
+        expression: privateAccounts == 0
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Replace private accounts with company accounts. Nobody can require a second factor for a private one.
+        examples:
+          proven: { resource: "//cloudresourcemanager.googleapis.com/projects/1", name: shop, openToEverybody: false, privateAccounts: 0 }
+          broken: { resource: "//cloudresourcemanager.googleapis.com/projects/1", name: shop, openToEverybody: false, privateAccounts: 1 }
+      - id: directory.person-second-factor
+        title: Every employee who signs in through the directory has a second factor
+        label: MFA for employees
+        action: Enable MFA in the directory
+        why: The password alone is enough to sign in as this person.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Ask the person to register a second factor, such as a passkey or an authenticator app
+              Google Workspace: enforce it under Security > Authentication > 2-step verification
+              Entra: open Entra ID > Overview > Properties > Manage security defaults, or use a Conditional Access policy
+              Keycloak: open the user and add Configure OTP to Required user actions
+        fact: directory.second-factor
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Register a second factor for the person and enforce MFA in the directory.
+        examples:
+          proven: { enabled: true }
+          broken: { enabled: false }
+      - id: register.sign-in-places-connected
+        title: Every identity provider in use is connected as a source
+        label: Identity providers connected
+        action: Connect the identity provider
+        why: XGRC cannot see who signs in there without a second factor.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the failing item to see which identity provider is missing
+              Add it under Sources and install its collector
+              If no collector exists for it, record an exception with a reason and an end date
+        fact: register.sign-in-places
+        expression: connected
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Connect the identity provider as a source, so that MFA can be verified.
+        examples:
+          proven: { connected: true }
+          broken: { connected: false }
+      - id: oci.console-mfa
+        title: Every user in Oracle Cloud with a console password has a second factor
+        label: MFA for console users
+        action: Set up a second factor for the user
+        why: A stolen password alone is enough to sign in to Oracle Cloud as this user.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              In Oracle Cloud, open Identity & Security > Domains > the domain > Users and search for the OCID of the user
+              Ask the user to sign in, open My profile > Security, and set up two-step verification
+              To require it from everybody, open the sign-on policies of the domain and activate Security Policy for OCI Console
+              If a program uses the account, turn off its console password under Edit user capabilities
+        fact: oci.iam.users
+        expression: "!consoleAccess || mfaEnabled"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Set up a second factor, or turn off the console password for accounts of programs.
+        examples:
+          proven: { consoleAccess: true, mfaEnabled: true }
+          broken: { consoleAccess: true, mfaEnabled: false }
+
+  - id: access.guest-mfa
+    area: Access
+    owner: technology
+    title: Multi-factor authentication for guests
+    objective: External users sign in with a second factor.
+    checks:
+      - id: directory.guests-have-second-factor
+        title: Every guest who signs in through the directory has a second factor
+        label: MFA for guests
+        action: Require MFA for guests
+        why: If the guest has no second factor at home either, a password is enough to get in.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Remove guests who no longer need access
+              Entra: open Conditional Access > Policies > New policy and select Guest or external users. Requires a P1 license
+              Other directories: register a second factor for the guest account
+              If you rely on MFA in the home organization of the guest, vouch for it with an end date
+        fact: directory.guest-second-factor
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Require MFA for guest accounts, or remove guests who no longer need access.
+        examples:
+          proven: { enabled: true }
+          broken: { enabled: false }
+
+  - id: access.root-account
+    area: Access
+    owner: technology
+    title: Root account protection
+    objective: The cloud root account has no access keys and requires MFA.
+    checks:
+      - id: aws.root-protected
+        title: The AWS root user has no access keys and requires MFA
+        label: Root user protected
+        action: Secure the AWS root user
+        why: Whoever gets the root password or a root key can do everything in the account.
+        severity: critical
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Sign in to AWS as the root user
+              Open the account menu at the top right > Security credentials
+              Choose Assign MFA device
+              Move workloads that use root access keys to an IAM role, then delete the keys
+        fact: aws.iam.root
+        expression: "!accessKeysPresent && (mfaEnabled || !passwordPresent)"
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: >-
+          Enable MFA for the root user and delete its access keys. In member accounts, remove root credentials
+          centrally.
+        examples:
+          proven: { passwordPresent: true, mfaEnabled: true, accessKeysPresent: false }
+          broken:
+            - { passwordPresent: true, mfaEnabled: false, accessKeysPresent: false }
+            - { passwordPresent: true, mfaEnabled: true, accessKeysPresent: true }
+            - { passwordPresent: false, mfaEnabled: false, accessKeysPresent: true }
+      - id: azure.no-elevated-access
+        title: Nobody keeps elevated access to every Azure subscription
+        label: No elevated access
+        action: Remove elevated access
+        why: Whoever takes over this account can give away any right in every subscription.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Shows who has it. You need elevated access yourself to see and remove it
+              az role assignment list --role "User Access Administrator" --scope "/" --query "[].{name:principalName, kind:principalType, assignment:id}" --output table
+              # Once for each line of the list
+              az role assignment delete --ids <assignment from the list>
+          - name: Console
+            kind: steps
+            text: |
+              Sign in to the Azure portal as the global administrator who has it
+              Open Microsoft Entra ID > Manage > Properties, set Access management for Azure resources to No, and save
+              For another person, use the command. The portal refuses to remove this role
+              Turn it on again only for the minutes in which somebody needs it
+        care: "Check first that somebody else is owner of each subscription. The person loses the rights that came from this role."
+        fact: azure.access
+        expression: elevatedAccounts == 0
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn off elevated access. Azure has no root account, and this comes closest to one.
+        examples:
+          proven: { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", name: shop, elevatedAccounts: 0 }
+          broken: { subscription: "/subscriptions/11111111-1111-1111-1111-111111111111", name: shop, elevatedAccounts: 1 }
+
+  - id: access.key-rotation
+    area: Access
+    owner: technology
+    title: Access key rotation
+    objective: Long-lived access keys are replaced within 90 days.
+    checks:
+      - id: aws.access-key-age
+        title: No active AWS access key is older than 90 days
+        label: Access keys under 90 days
+        action: Rotate the access key
+        why: If this key leaked at some point, it still works.
+        severity: medium
+        fixes:
+          - name: New key
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}
+              # Shows what used the old key last. If it was never used, skip the new one
+              aws iam get-access-key-last-used --access-key-id ${item}
+              # Prints the new secret once. A user can have two keys at most
+              aws iam create-access-key --user-name ${userName}
+          - name: Old key
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}
+              # Only after the program uses the new key
+              aws iam update-access-key --user-name ${userName} --access-key-id ${item} --status Inactive
+          - name: Console
+            kind: steps
+            text: |
+              Replace the key with an IAM role if the workload supports it
+              Otherwise open IAM > Users > the user > Security credentials and create a second key
+              Switch the workload to the new key
+              Deactivate the old key, confirm that everything works, then delete it
+        placeholders:
+          account: number of the account
+          item: ID of the old key
+          userName: name of the user
+        care: "Programs that still use the old key stop at once. With the status Active it works again."
+        fact: aws.iam.access-keys
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Replace the key with a role, or rotate it.
+        examples:
+          proven: { userName: deploy, createdAt: "2026-12-01T00:00:00Z" }
+          broken: { userName: deploy, createdAt: "2026-01-01T00:00:00Z" }
+
+      - id: azure.key-age
+        title: No key of an Azure storage account or Cosmos DB is older than 90 days
+        label: Azure keys under 90 days
+        action: Rotate the key, or turn keys off
+        why: If somebody copied this key, they can still open the data with it.
+        severity: medium
+        fixes:
+          - name: Storage key
+            kind: code
+            language: shell
+            when: { resource/7: [storageaccounts] }
+            text: |
+              # Switch programs to the other key first
+              az storage account keys renew --account-name ${resource/8} --resource-group ${resource/4} --subscription ${resource/2} --key ${keyKind} --output none
+          - name: Cosmos key
+            kind: code
+            language: shell
+            when: { resource/7: [databaseaccounts] }
+            text: |
+              # Switch programs to the other key first.
+              az cosmosdb keys regenerate --name ${resource/8} --resource-group ${resource/4} --subscription ${resource/2} --key-kind ${keyKind} --output none
+          - name: Storage off
+            kind: code
+            language: shell
+            when: { resource/7: [storageaccounts] }
+            text: |
+              # Turns off all keys of a storage account. Programs need a role in Microsoft Entra first
+              az storage account update --name ${resource/8} --resource-group ${resource/4} --subscription ${resource/2} --allow-shared-key-access false
+          - name: Cosmos off
+            kind: code
+            language: shell
+            when: { resource/7: [databaseaccounts] }
+            text: |
+              # Turns off all keys of a Cosmos DB account. Programs need a role in Microsoft Entra first
+              az cosmosdb update --name ${resource/8} --resource-group ${resource/4} --subscription ${resource/2} --disable-local-auth true
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "azurerm_storage_account" "main" {
+                # Keep your other arguments. The provider needs storage_use_azuread = true
+                shared_access_key_enabled = false
+              }
+
+              resource "azurerm_cosmosdb_account" "main" {
+                # Keep your other arguments
+                local_authentication_enabled = false
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Best: give the workload a managed identity and a role, and turn keys off
+              Storage account: open Configuration and disable Allow storage account key access
+              Cosmos DB: use the command to turn keys off
+              If you still need keys, switch the workload to the second key, rotate the first one under Access keys, and do the same with the second one
+        placeholders:
+          keyKind: name of the key
+          resource/2: ID of the subscription
+          resource/4: resource group
+          resource/8: name of the account
+        care: "Programs that still use the key stop at once. Turning keys off also stops links that were signed with a key."
+        fact: azure.keys
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Turn off access with keys, or rotate them.
+        examples:
+          proven: { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.storage/storageaccounts/invoices", assetType: file_store, name: invoices, key: key1, keyKind: key1, createdAt: "2026-12-01T00:00:00Z" }
+          broken: { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.storage/storageaccounts/invoices", assetType: file_store, name: invoices, key: key1, keyKind: key1, createdAt: "1970-01-01T00:00:00Z" }
+      - id: azure.app-secret-age
+        title: No secret of an application in Microsoft Entra is older than 90 days
+        label: App secrets under 90 days
+        action: Rotate the app secret
+        why: If this secret leaked, somebody else can still sign in as the application.
+        severity: medium
+        fixes:
+          - name: New secret
+            kind: code
+            language: shell
+            text: |
+              # Prints the new secret once. Without --append, Azure deletes every other secret of the application
+              az ad app credential reset --id ${application} --append --display-name <name for the new secret> --end-date <date within 90 days such as 2030-12-31>
+          - name: Old secret
+            kind: code
+            language: shell
+            text: |
+              # Only after the program uses the new secret
+              # If Azure cannot find it, write az ad sp in place of az ad app
+              az ad app credential delete --id ${application} --key-id ${item}
+          - name: Console
+            kind: steps
+            text: |
+              Inside Azure, use a managed identity in place of the application
+              In GitHub, GitLab, or Kubernetes, use a federated credential, which needs no secret
+              Otherwise open Microsoft Entra ID > App registrations > the application > Certificates & secrets
+              Create a new secret, switch the program to it, and delete the old one
+        placeholders:
+          application: ID of the application
+          item: ID of the old secret
+        care: "Programs that still use the old secret stop at once, and nobody can bring it back."
+        fact: azure.app-secrets
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Replace the secret with a managed identity or a federated credential, or rotate it.
+        examples:
+          proven: { application: "22222222-2222-2222-2222-222222222222", createdAt: "2026-12-01T00:00:00Z", expiresAt: "2027-03-01T00:00:00Z" }
+          broken: { application: "22222222-2222-2222-2222-222222222222", createdAt: "2026-01-01T00:00:00Z", expiresAt: "2027-03-01T00:00:00Z" }
+      - id: gcp.key-age
+        title: No active key of a Google Cloud service account is older than 90 days
+        label: Service account keys under 90 days
+        action: Rotate the service account key
+        why: If this key leaked, somebody else can still act as the service account.
+        severity: medium
+        fixes:
+          - name: New key
+            kind: code
+            language: shell
+            when: { kind: [service-account-key] }
+            text: |
+              # Writes the new key to a file. Move it to the program and delete the file
+              gcloud iam service-accounts keys create <new file for the key> --iam-account=${account}
+          - name: Old key
+            kind: code
+            language: shell
+            when: { kind: [service-account-key] }
+            text: |
+              # Only after the program uses the new key
+              gcloud iam service-accounts keys disable ${item} --iam-account=${account} --project=${projectName}
+          - name: New HMAC
+            kind: code
+            language: shell
+            when: { kind: [hmac-key] }
+            text: |
+              # Prints the new secret once
+              gcloud storage hmac create ${account} --project=${projectName}
+          - name: Old HMAC
+            kind: code
+            language: shell
+            when: { kind: [hmac-key] }
+            text: |
+              # Only after the program uses the new one
+              gcloud storage hmac update ${item} --deactivate --project=${projectName}
+          - name: Console
+            kind: steps
+            text: |
+              Find out what uses the key. Inside Google Cloud, attach the service account to the workload and delete the key
+              Outside of it, use Workload Identity Federation in place of a key
+              If neither works, open IAM & Admin > Service Accounts > the account > Keys > Add key > Create new key
+              Switch the workload to the new key and disable the old one with the command. The console can't do that
+              Delete the old key when everything works
+        placeholders:
+          account: address of the service account
+          item: ID of the old key
+          projectName: ID of the project
+        care: "Programs that still use the old key stop. Google can turn a disabled key on again at any time."
+        fact: gcp.iam.keys
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Attach the service account to the workload, or replace the key.
+        examples:
+          proven: { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, account: "deploy@shop.iam.gserviceaccount.com", kind: service-account-key, createdAt: "2026-12-01T00:00:00Z" }
+          broken: { project: "//cloudresourcemanager.googleapis.com/projects/1", projectName: shop, account: "deploy@shop.iam.gserviceaccount.com", kind: service-account-key, createdAt: "2026-01-01T00:00:00Z" }
+      - id: gitlab.access-token-age
+        title: No active GitLab access token of a group or project is older than 90 days
+        label: GitLab tokens under 90 days
+        action: Rotate the GitLab access token
+        why: If this token leaked, somebody else can still use it in GitLab.
+        severity: medium
+        fixes:
+          - name: Project token
+            kind: code
+            language: shell
+            when: { item/1: [project-token] }
+            text: |
+              # Prints the new token once
+              GITLAB_HOST=${server} glab token rotate ${item/2} --repo ${place} --duration 60d
+          - name: Group token
+            kind: code
+            language: shell
+            when: { item/1: [group-token] }
+            text: |
+              # Prints the new token once
+              GITLAB_HOST=${server} glab token rotate ${item/2} --group ${place} --duration 60d
+          - name: GitLab
+            kind: steps
+            text: |
+              In GitLab, open the group or project > Settings > Access tokens
+              If a CI job uses the token, try the job token of GitLab in its place
+              Otherwise rotate the token and choose an expiration date within 90 days
+              Switch the program to the new token. The old one stops working at once
+        placeholders:
+          item/2: number of the token
+          place: path of the group or project
+          server: address of the server
+        care: "The old token stops at once, so the program fails until it has the new one."
+        fact: gitlab.access-tokens
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Revoke the token if nothing uses it, or rotate it.
+        examples:
+          proven: { server: gitlab.example.com, place: acme/api, name: deploy, scopes: read_api, createdAt: "2026-12-01T00:00:00Z", expiresAt: "2027-02-01" }
+          broken: { server: gitlab.example.com, place: acme/api, name: deploy, scopes: api, createdAt: "2026-01-01T00:00:00Z", expiresAt: "2026-12-31" }
+      - id: oci.key-age
+        title: No key or token of a user in Oracle Cloud is older than 90 days
+        label: Oracle Cloud keys under 90 days
+        action: Rotate the key
+        why: If this key leaked, somebody else can still act as this user.
+        severity: medium
+        fixes:
+          - name: New key
+            kind: code
+            language: shell
+            when: { kind: [api-key] }
+            text: |
+              # Adds a new public key for API requests. A user can have three
+              oci iam user api-key upload --user-id ${account} --key-file <file with the new public key>
+          - name: Old key
+            kind: code
+            language: shell
+            when: { kind: [api-key] }
+            text: |
+              # Only after the program uses the new one
+              oci iam user api-key delete --user-id ${account} --fingerprint ${item/2}
+          - name: Console
+            kind: steps
+            text: |
+              Inside Oracle Cloud, use a dynamic group in place of a user, so that the workload needs no key
+              Otherwise open Identity & Security > Domains > the domain > Users and search for the OCID of the user
+              Under API keys, Auth tokens, or Customer secret keys, create a new one
+              Switch the program to it, and delete the old one when everything works
+        placeholders:
+          account: OCID of the user
+          item/2: fingerprint of the old key
+        care: "Programs that still use the old key stop. It works again only after somebody uploads the same public key."
+        fact: oci.iam.keys
+        expression: observedAt - createdAt < duration("2160h")
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Replace the key with a dynamic group, or rotate it.
+        examples:
+          proven: { account: "ocid1.user.oc1..deploy", kind: api-key, createdAt: "2026-12-01T00:00:00Z" }
+          broken: { account: "ocid1.user.oc1..deploy", kind: api-key, createdAt: "2026-01-01T00:00:00Z" }
+
+  - id: access.remote-admin
+    area: Access
+    owner: technology
+    title: Secure remote administration
+    objective: Servers accept key-based SSH only, without direct root login.
+    checks:
+      - id: linux.ssh-hardened
+        title: SSH rejects passwords and direct root login
+        label: Key-based SSH only
+        action: Harden the SSH configuration
+        why: A guessed password can be enough to log in, or a stolen key gives root at once.
+        severity: high
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Works where sshd_config includes sshd_config.d at its start, as on Debian and Ubuntu
+              F=/etc/ssh/sshd_config.d/00-keys-only.conf
+              printf '%s\n' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' 'PermitRootLogin no' | sudo tee "$F" > /dev/null &&
+                { sudo sshd -t || { sudo rm "$F"; false; }; } &&
+                { sudo systemctl reload ssh || sudo systemctl reload sshd; }
+              # All three have to say no
+              sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '
+          - name: Steps
+            kind: steps
+            text: |
+              Confirm that a non-root user can log in with a key and use sudo
+              Set PasswordAuthentication, KbdInteractiveAuthentication and PermitRootLogin to no in /etc/ssh/sshd_config
+              Check /etc/ssh/sshd_config.d for files that override these values. The first value that sshd reads counts
+              Validate with sshd -t and reload the SSH service. Keep the session open until a new login works
+        care: "Without a working key you lock yourself out. Test a login with a key as a user with sudo first, and keep this session open."
+        fact: linux.ssh
+        expression: "!passwordAuthentication && !keyboardInteractiveAuthentication && rootLogin == \"no\""
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Disable password authentication and root login in sshd_config, then reload the service.
+        examples:
+          proven: { passwordAuthentication: false, keyboardInteractiveAuthentication: false, rootLogin: "no" }
+          broken:
+            - { passwordAuthentication: true, keyboardInteractiveAuthentication: false, rootLogin: "no" }
+            - { passwordAuthentication: false, keyboardInteractiveAuthentication: true, rootLogin: "no" }
+            - { passwordAuthentication: false, keyboardInteractiveAuthentication: false, rootLogin: prohibit-password }
+
+  - id: access.leavers
+    area: Access
+    owner: technology
+    title: Offboarding
+    objective: People who left the company have no open accounts.
+    checks:
+      - id: register.leavers-closed
+        title: Nobody who left has an open account
+        label: No open accounts after leaving
+        action: Close the remaining accounts
+        why: Somebody who left still has an account that works.
+        severity: critical
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the person to see the accounts that are still open
+              GitHub: open the organization > People and remove the member
+              GitLab: open the group > Manage > Members and remove the member, also from subgroups and projects
+              AWS: delete the user under IAM > Users. Disabling the password leaves access keys active
+              Directory: disable or delete the user
+              If the person was marked as gone by mistake, mark them as returned. This needs a second person
+        fact: register.leavers
+        expression: openAccounts == 0
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Close every open account in the system where it exists.
+        examples:
+          proven: { openAccounts: 0 }
+          broken: { openAccounts: 1 }
+
+  - id: access.account-owners
+    area: Access
+    owner: people
+    title: Account ownership
+    objective: Every account belongs to a person or has a documented purpose and a responsible person.
+    checks:
+      - id: register.accounts-owned
+        title: Every open account has a person or a documented purpose
+        label: Accounts have an owner
+        action: Assign the account
+        why: Nobody can say whether this account is still needed or who uses it.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open People and show the accounts without a person
+              Personal account: assign it to the person
+              Service or shared account: record its purpose and the responsible person. This needs a second person
+              Unknown account: disable it, check what depends on it, then delete it
+        fact: register.accounts
+        expression: owned
+        maxAge: P2D
+        whenEmpty: proves
+        remediation: Assign the account to a person, document its purpose, or close it.
+        examples:
+          proven: { owned: true }
+          broken: { owned: false }
+
+  - id: access.review
+    area: Access
+    owner: security
+    title: Access review
+    objective: Access is reviewed account by account, and access that is no longer needed is removed within 7 days.
+    checks:
+      - id: register.access-review-current
+        title: A review of all connected accounts was finished, and it started within the last 12 months
+        label: Access reviewed
+        action: Complete an access review
+        why: Access that people no longer need can stay open unnoticed.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open People and start an access review. The list of accounts is fixed at that moment
+              Choose a reviewer for each place who knows the work of these people
+              Decide for each account whether it stays. Another person decides about the reviewer's own account
+              For systems without a source, attach the exported user list and the result
+              Finish the review when every account has a decision
+        fact: register.access-reviews
+        expression: current
+        maxAge: P2D
+        # Before the first review, nobody has looked at the accounts.
+        whenEmpty: unknown
+        remediation: Start an access review and finish it.
+        examples:
+          proven: { current: true, overdue: false }
+          broken: { current: false, overdue: false }
+      - id: register.access-review-on-time
+        title: No access review is open after its due date
+        label: No overdue review
+        action: Finish the overdue review
+        why: Nobody has decided yet whether the remaining accounts may stay.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the access review and see which places are not decided
+              Remind the reviewers, or choose another reviewer
+              Finish the review
+        fact: register.access-reviews
+        expression: "!overdue"
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Decide the remaining accounts and finish the review.
+        examples:
+          proven: { current: true, overdue: false }
+          broken: { current: true, overdue: true }
+      - id: register.access-removed
+        title: No account that should be removed is still open after 7 days or came back
+        label: Access removed
+        action: Remove the account
+        why: Somebody can still use access that was meant to end.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Open the access review and select the accounts that are still open
+              Remove the account in the system where it exists, and delete its access keys
+              Check whether it was used after the decision. If so, report it as a security incident
+              If the account came back, find out who created it again and why
+              If the person needs the account after all, decide this in the next review
+        fact: register.access-removals
+        expression: removed || dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Remove the account in the system where it exists.
+        examples:
+          proven: { removed: true, dueBy: "2026-06-01T00:00:00Z" }
+          broken: { removed: false, dueBy: "2026-06-01T00:00:00Z" }
