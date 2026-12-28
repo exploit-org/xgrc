@@ -1,0 +1,210 @@
+# Templates have no ratings, because likelihood and cost differ for every company. Without a key control, the residual
+# rating stays at the inherent one. A training, a report, a contract or a policy is never a key control.
+riskTemplates:
+  - id: stolen-sign-in
+    title: Account takeover
+    description: >-
+      An attacker gains access with phished, reused or leaked credentials, or through the account of a former employee.
+    first: true
+    assets: [account]
+    protections:
+      - { controlId: access.mfa, key: true }
+      - { controlId: access.root-account, key: true }
+      - { controlId: access.leavers, key: false }
+      - { controlId: access.account-owners, key: false }
+      - { controlId: access.guest-mfa, key: false }
+      - { controlId: task.access-review, key: false }
+      - { controlId: access.review, key: false }
+      - { controlId: task.people-checklist, key: false }
+      - { controlId: task.security-training, key: false }
+    question: What can an attacker reach with the account of one employee?
+    blind: >-
+      MFA in email, chat and other services without a source; Shared passwords; Accounts of former employees in services
+      without a source; Phishing-resistant sign-in
+
+  - id: leaked-secret
+    title: Leaked credentials
+    description: An API key, access key or password is exposed in code, logs or chat and is used by an attacker.
+    first: true
+    assets: [code, account]
+    protections:
+      - { controlId: development.leaked-secrets, key: true }
+      - { controlId: access.key-rotation, key: false }
+    question: Which key causes the most damage if it leaks, and how fast can it be revoked?
+    blind: Secrets in logs and chat; Storage of production secrets; Permissions of each key
+
+  - id: public-data-store
+    title: Publicly exposed data
+    description: A misconfigured bucket or database exposes customer data to the internet.
+    first: true
+    assets: [file_store, database]
+    protections:
+      - { controlId: data.no-public-exposure, key: true }
+    question: Whose data is stored there, and who has to be notified?
+    blind: Public links in other services; Backups and exports outside AWS
+
+  - id: application-attack
+    title: Application compromise
+    description: >-
+      An attacker exploits a vulnerability in the product, a dependency or the build pipeline to read data or run code.
+    first: true
+    assets: [entry_point, service, code]
+    protections:
+      - { controlId: development.peer-review, key: true }
+      - { controlId: development.vulnerable-dependencies, key: true }
+      - { controlId: development.tested-changes, key: false }
+      - { controlId: development.leaked-secrets, key: false }
+      - { controlId: task.threat-news, key: false }
+      - { controlId: task.independent-check, key: false }
+    question: Which data and systems can the application and its build pipeline access?
+    blind: >-
+      Penetration test results; Time to fix reported vulnerabilities; Pinned dependencies and build steps; Permissions
+      of the build pipeline; Operating system and image updates
+
+  - id: lost-database
+    title: Loss of production data
+    description: Production data is deleted or corrupted by an error, a defect or an attacker.
+    first: true
+    assets: [database]
+    protections:
+      - { controlId: operations.backups, key: true }
+      - { controlId: task.restore-test, key: true }
+      - { controlId: continuity.restore, key: false }
+    question: How much data can be lost before customers are affected?
+    blind: Backups that an attacker cannot delete; Backups of data outside RDS
+
+  - id: bad-release
+    title: Failed release
+    description: A defective change causes an outage or corrupts data.
+    first: true
+    assets: [entry_point, service, code, database]
+    protections:
+      - { controlId: development.tested-changes, key: true }
+      - { controlId: development.peer-review, key: true }
+      - { controlId: operations.backups, key: false }
+    question: How long did the last failed release last, and what did it cost?
+    blind: Time to roll back; Monitoring of production
+
+  - id: vendor-breach
+    title: Data breach at a vendor
+    description: A vendor with customer data or production access is compromised.
+    first: true
+    assets: [account]
+    protections:
+      - { controlId: governance.vendor-register, key: false }
+      - { controlId: governance.vendor-exit, key: false }
+    question: Which vendor holds the most sensitive data, and can the amount be reduced?
+    blind: Actual security of the vendor between reports; Subcontractors of the vendor
+
+  - id: lost-laptop
+    title: Lost or stolen device
+    description: A lost or stolen computer or phone gives access to company data or active sessions.
+    first: true
+    assets: [account]
+    protections:
+      - { controlId: task.laptop-check, key: true }
+      - { controlId: access.mfa, key: false }
+      - { controlId: governance.returned-computers, key: false }
+    question: Do any devices store customer data or long-lived credentials?
+    blind: Disk encryption and screen lock between checks; Remote wipe
+
+  - id: insider-misuse
+    title: Insider misuse or fraud
+    description: An employee or contractor abuses legitimate access to steal data, manipulate systems or commit fraud.
+    first: true
+    assets: [account, database]
+    protections:
+      - { controlId: task.access-review, key: true }
+      - { controlId: access.review, key: false }
+      - { controlId: development.peer-review, key: true }
+      - { controlId: operations.audit-trail, key: false }
+      - { controlId: access.leavers, key: false }
+      - { controlId: task.people-checklist, key: false }
+    question: Who can export all customer data alone, and would it be detected?
+    blind: Need for each permission; Review of logs; Queries inside the database
+
+  - id: payment-fraud
+    title: Payment fraud
+    description: A forged invoice or an impersonated executive causes a fraudulent payment.
+    first: true
+    assets: [account]
+    protections:
+      - { controlId: task.security-training, key: false }
+    question: What is the highest payment that one person can release alone?
+    blind: Dual approval of payments and changed bank details; MFA for email and banking; Email protection
+
+  - id: tenant-mix-up
+    title: Cross-tenant data exposure
+    description: A defect exposes the data of one customer to another.
+    first: false
+    assets: [entry_point, database]
+    protections:
+      - { controlId: development.tested-changes, key: true }
+      - { controlId: development.peer-review, key: true }
+    question: Which customers would terminate, and do contracts contain penalties?
+    blind: Tests for tenant isolation; Authorization checks inside the application
+
+  - id: key-person
+    title: Key person dependency
+    description: >-
+      A critical system cannot be operated because the only person with the knowledge or access is unavailable.
+    first: false
+    assets: [account, entry_point]
+    protections:
+      - { controlId: task.instructions-check, key: true }
+    question: Which system stops if one person is unavailable for a month?
+    blind: Second administrator for each critical system
+
+  - id: ransomware
+    title: Ransomware
+    description: An attacker gains access, exfiltrates and encrypts data, and demands a ransom.
+    first: false
+    assets: [server, database, file_store, account]
+    protections:
+      - { controlId: operations.backups, key: true }
+      - { controlId: task.restore-test, key: true }
+      - { controlId: continuity.restore, key: false }
+      - { controlId: access.mfa, key: true }
+      - { controlId: operations.network-ingress, key: true }
+      - { controlId: access.remote-admin, key: false }
+      - { controlId: task.laptop-check, key: false }
+    question: How many days can the company operate without its systems?
+    blind: >-
+      Backups that an attacker cannot delete; Endpoint protection; VPN gateways and admin interfaces; Servers without a
+      collector
+
+  - id: cloud-region-outage
+    title: Cloud provider outage
+    description: A long outage of a region or core cloud service makes the product unavailable.
+    first: false
+    assets: [account, entry_point, database]
+    protections:
+      - { controlId: task.restore-test, key: true }
+      - { controlId: continuity.restore, key: false }
+      - { controlId: task.capacity-check, key: false }
+    question: Which availability is promised in contracts, and what are the penalties?
+    blind: Operation in more than one zone or region; Tested recovery plan for another region
+
+  - id: vendor-loss
+    title: Loss of a critical vendor
+    description: A critical vendor ends its service, suspends the account or becomes insolvent.
+    first: false
+    assets: [account]
+    protections:
+      - { controlId: governance.vendor-register, key: false }
+    question: How long does a migration to another vendor take?
+    blind: Tested export of the data; Selected replacement
+
+  - id: broken-promise
+    title: Legal or contractual breach
+    description: >-
+      The company violates privacy law or a contractual obligation, such as a deletion or notification deadline.
+    first: false
+    assets: [database, file_store]
+    protections:
+      - { controlId: task.laws-and-contracts, key: true }
+      - { controlId: task.data-deletion, key: true }
+      - { controlId: governance.vendor-register, key: false }
+    question: What are the highest fines and contractual penalties?
+    blind: >-
+      Response times to data subject requests; Commitments made outside contracts; Data in services that are not listed

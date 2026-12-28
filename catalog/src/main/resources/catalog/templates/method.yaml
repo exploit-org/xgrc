@@ -1,0 +1,53 @@
+# The method that applies until the company records its own.
+method:
+  importanceNames: [Basic, Important, Critical]
+  # From the least to the most sensitive. The importance never falls from one class to the next.
+  classes:
+    - { id: public, name: Public, importance: BASIC }
+    - { id: internal, name: Internal, importance: BASIC }
+    - { id: confidential, name: Confidential, importance: IMPORTANT }
+    - { id: restricted, name: Restricted, importance: CRITICAL }
+  # Minutes of downtime that hurt. Up to the first limit a system is critical, up to the second it is important.
+  downtime: { criticalUpTo: 1440, importantUpTo: 4320 }
+  # Days that a repair may take after the failure was first seen. 0 is the same day.
+  dueDays: { critical: 0, high: 7, medium: 14, low: 30 }
+  # "owner" is the area that answers for the data.
+  # "dataClass" is the ID of a class. The IDs stay the same when a company changes the names.
+  data:
+    - { id: customer-data, name: Customer data, description: Data that customers store or process in the product, dataClass: restricted, personal: true, owner: contracts }
+    - { id: employee-data, name: Employee data, description: "Personal data of employees, contractors and applicants", dataClass: restricted, personal: true, owner: people }
+    - { id: credentials, name: Credentials, description: "Passwords, API keys, tokens and encryption keys", dataClass: restricted, personal: false, owner: technology }
+    - { id: payment-data, name: Payment data, description: Card and bank account data, dataClass: restricted, personal: true, owner: contracts }
+    - { id: source-code, name: Source code, description: "Source code, build configuration and infrastructure code", dataClass: confidential, personal: false, owner: technology }
+    - { id: internal-documents, name: Internal documents, description: "Plans, procedures and internal communication", dataClass: internal, personal: false, owner: security }
+    - { id: public-information, name: Public information, description: Information approved for publication, dataClass: public, personal: false, owner: decisions }
+  likelihoods: [Unlikely, Possible, Likely]
+  impacts: [Minor, Serious, Catastrophic]
+  levels: [Low, Medium, High]
+  # One row for each likelihood, one column for each impact. A catastrophic impact is never a low risk.
+  matrix:
+    - [0, 0, 1]
+    - [0, 1, 2]
+    - [1, 2, 2]
+  acceptable: 1
+
+# "No" suggests requirements to exclude, with a draft of the justification.
+scopeQuestions:
+  - id: office
+    text: Does the company have an office?
+    whenNo:
+      - frameworkId: iso27001
+        requirements: ["A.7.1", "A.7.2", "A.7.3", "A.7.4", "A.7.5", "A.7.6"]
+        reason: The company has no offices. Physical security of the data centers is the responsibility of the cloud providers and is covered by their reports.
+  - id: own-servers
+    text: Does the company operate its own servers or network equipment?
+    whenNo:
+      - frameworkId: iso27001
+        requirements: ["A.7.8", "A.7.11", "A.7.12", "A.7.13"]
+        reason: The company operates no hardware of its own. Equipment and utilities are the responsibility of the cloud providers and are covered by their reports.
+  - id: outsourced-development
+    text: Is any software development outsourced?
+    whenNo:
+      - frameworkId: iso27001
+        requirements: ["A.8.30"]
+        reason: Software is developed by employees only.

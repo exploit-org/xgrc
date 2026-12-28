@@ -1,0 +1,7 @@
+# Each area has one owner. The IDs never change. The order is the one that people see.
+areas:
+  - { id: technology, name: Technology, summary: "Cloud, code, backups, closing accounts" }
+  - { id: people, name: People, summary: "Joiners, leavers, training" }
+  - { id: contracts, name: Contracts and money, summary: "Vendors, contracts, laws" }
+  - { id: security, name: Security, summary: "Risks, policies, incidents" }
+  - { id: decisions, name: Decisions, summary: "Approves policies, exceptions and high risks" }

@@ -1,0 +1,352 @@
+# "rejected" lists evidence that auditors often do not accept. Auditors differ, so neither list is a promise.
+# Tasks of one session fit into one meeting, so they have the same interval.
+taskTemplates:
+  - topic: access-review
+    title: Access review
+    purpose: Access that is no longer needed is found and removed.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "Open People and start an access review. The list of accounts is fixed at that moment"
+      - "Choose a reviewer for each place. Nobody decides about their own account"
+      - "Decide for each account whether it stays. Marked accounts, such as administrators or idle ones, need a reason"
+      - "For systems without a source, attach the exported user list and the result"
+      - "Remove access that is no longer needed within 7 days"
+      - "Finish the review"
+    accepted:
+      - "User list with the date, the reviewer and a decision for each account"
+      - "Tickets for the removed access"
+    rejected:
+      - "Screenshot without a date or the name of the system"
+      - "Statement that access was reviewed, without the user list"
+  - topic: people-checklist
+    title: Onboarding and offboarding review
+    purpose: Every joiner and leaver was processed completely.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "List everybody who joined or left since the last review"
+      - "Mark leavers under People. Accounts that are still open are listed there"
+      - "For joiners, check references, contract, confidentiality agreement and policy confirmation"
+      - "For leavers, check accounts, equipment and keys"
+      - "Complete what is missing"
+    accepted:
+      - "List of joiners and leavers with a completed checklist or ticket for each"
+      - "Dated note that nobody joined or left"
+    rejected:
+      - "Empty checklist template"
+      - "One checklist when several people joined or left"
+  - topic: laptop-check
+    title: Laptop compliance check
+    purpose: Work computers meet the security baseline.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "Open the list of computers under Assets"
+      - "For each one, check disk encryption, updates, screen lock and malware protection in your device management"
+      - "Without device management, ask each user for a dated screenshot of the four settings"
+      - "Fix deviations and record the result"
+    accepted:
+      - "Dated export from device management that covers all computers"
+      - "Table with computer, user, date and the four results"
+    rejected:
+      - "Screenshot of a single computer"
+      - "Confirmation by chat without the list of computers"
+  - topic: alert-check
+    title: Alert handling review
+    purpose: Security and availability alerts are handled in time.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "Export all alerts since the last review"
+      - "Check who handled each one, how fast, and the outcome"
+      - "Trigger one test alert and measure the response time"
+      - "Tune or remove alerts that only create noise"
+      - "Record late or missed alerts as problems"
+    accepted:
+      - "Dated summary with the number of alerts, late responses and outcomes"
+      - "Test alert with the response time"
+    rejected:
+      - "Screenshot of the alert configuration"
+      - "Alert channel without responses"
+  - topic: problem-fixes
+    title: Corrective action review
+    purpose: Nonconformities are corrected, and their causes are removed.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "Open Incidents and follow up on overdue corrective actions"
+      - "Add problems from audits, failed controls and exercises, each with its cause, action, owner and due date"
+      - "For completed actions, record whether they worked"
+      - "If a problem came back, record a new action"
+    accepted:
+      - "List with cause, action, owner, due date and verified result for each problem"
+      - "Tickets with the same information"
+      - "Dated note that there were no problems, with the sources checked"
+    rejected:
+      - "List of problems without causes"
+      - "Actions closed without verification"
+  - topic: threat-news
+    title: Threat intelligence review
+    purpose: New threats to the technology in use are assessed.
+    intervalMonths: 3
+    session: quarterly-check
+    steps:
+      - "Read the security advisories of your main vendors, such as AWS and GitHub, since the last review"
+      - "Check one independent source, such as the national CERT"
+      - "Decide which advisories affect you"
+      - "Create a ticket for each"
+    accepted:
+      - "Dated note with the sources read and the decisions"
+      - "Tickets for relevant advisories"
+    rejected:
+      - "Newsletter subscription"
+      - "List of links without decisions"
+  - topic: management-review
+    title: Management review
+    purpose: Leadership reviews security and decides on improvements and resources.
+    intervalMonths: 12
+    session: leadership-hour
+    steps:
+      - "Prepare the status of actions from the last review, risks, failed controls and audit results"
+      - "Open Incidents and summarize the incidents, their causes and overdue corrective actions"
+      - "Add feedback from customers and changes that affect security"
+      - "Review the risk ratings"
+      - "Decide on improvements, budget and people"
+      - "Record the minutes"
+    accepted:
+      - "Minutes with the date, participants, topics and decisions"
+    rejected:
+      - "Calendar entry without minutes"
+      - "Slides without decisions"
+  - topic: security-goals
+    title: Security objectives
+    purpose: Security objectives are measurable, owned and tracked.
+    intervalMonths: 12
+    session: leadership-hour
+    steps:
+      - "Evaluate the objectives of the last period"
+      - "Set two to five measurable objectives, such as \"restore the main database in under 4 hours\""
+      - "Assign an owner, the resources and a due date to each"
+      - "Define how and when each is measured"
+    accepted:
+      - "Dated list of objectives with target, owner and due date"
+      - "Results for the previous objectives"
+    rejected:
+      - "Objectives without a measurable target"
+      - "List without owners or dates"
+  - topic: scope-description
+    title: Scope and context review
+    purpose: The scope of the security program is documented and current.
+    intervalMonths: 12
+    session: leadership-hour
+    steps:
+      - "Describe the product, teams, locations and main systems"
+      - "List interested parties and their requirements, such as customers and regulators"
+      - "List internal and external issues that affect security, including whether climate change is relevant"
+      - "Have the document approved"
+    accepted:
+      - "Scope document with its version, date and approver"
+    rejected:
+      - "Product marketing page"
+      - "Document without a date"
+  - topic: laws-and-contracts
+    title: Legal and contractual requirements review
+    purpose: Security obligations from laws and contracts are known and assigned.
+    intervalMonths: 12
+    session: leadership-hour
+    steps:
+      - "Collect the security commitments from customer contracts"
+      - "Ask legal counsel which laws apply, such as privacy law"
+      - "Update the notification duties for incidents and the retention periods"
+      - "Check the license terms of the software in use"
+      - "Assign an owner to each obligation"
+    accepted:
+      - "Dated register with each obligation, its source and its owner"
+      - "Dated advice from legal counsel"
+    rejected:
+      - "List of laws without the resulting obligations"
+      - "Register without a date"
+  - topic: vendor-list-check
+    title: Vendor inventory review
+    purpose: The vendor list is complete.
+    intervalMonths: 12
+    session: leadership-hour
+    steps:
+      - "Compare the vendor list with card statements, invoices and applications in the identity provider"
+      - "Add missing vendors"
+      - "Offboard vendors that are no longer used"
+    accepted:
+      - "Dated vendor list with the sources compared and the changes made"
+    rejected:
+      - "Vendor list without evidence of a comparison"
+  - topic: incident-drill
+    title: Incident response exercise
+    purpose: The team can execute the incident response and recovery plans.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Choose a scenario, such as leaked credentials or a deleted database"
+      - "Walk through the incident response policy and the recovery plan with the people involved"
+      - "Decide who would be notified, and by which deadline"
+      - "Record the timeline, decisions and gaps in this task, not as an incident"
+      - "Create a corrective action with an owner and a due date for each gap"
+    accepted:
+      - "Report with the date, scenario, participants, findings and actions"
+    rejected:
+      - "Incident response policy without a record of the exercise"
+      - "Notes without a date or participants"
+  - topic: restore-test
+    title: Backup restore test
+    purpose: Backups can be restored within the recovery targets.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Select every critical system whose data cannot be rebuilt"
+      - "Restore a backup of each one to an isolated environment"
+      - "Verify completeness and integrity of the data, and that the application works"
+      - "Record for each system how long it took and how much data was lost"
+      - "Compare both with the recovery targets, and create a corrective action for each gap"
+      - "Delete the restored copies"
+    accepted:
+      - "Report with the date, systems, duration, data loss and verification"
+      - "Restore log that shows the date"
+    rejected:
+      - "List of successful backup jobs"
+      - "Restore without verification of the data"
+  - topic: outside-contacts
+    title: Emergency contact review
+    purpose: Authorities, customers and providers can be reached in an incident.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Verify the contacts for authorities, customers, the insurer and cloud support"
+      - "Send a test message to the public security address"
+      - "Confirm that somebody follows a security community or mailing list"
+      - "Update the list"
+    accepted:
+      - "Dated contact list"
+      - "Test message with the reply"
+    rejected:
+      - "Contact list without a date"
+      - "List of organizations without contact details"
+  - topic: instructions-check
+    title: Operating procedure review
+    purpose: Critical tasks are documented and can be done by more than one person.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "List critical tasks, such as releases, restores and access management"
+      - "Identify tasks that only one person can do"
+      - "Document them in short procedures"
+      - "Have a second person follow one procedure and correct it"
+    accepted:
+      - "Links to the procedures with their dates, and the notes of the person who tested one"
+    rejected:
+      - "Procedures that nobody has tested"
+      - "Page without steps"
+  - topic: capacity-check
+    title: Capacity and redundancy review
+    purpose: Systems have enough capacity and tolerate the loss of a zone.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Review the load of databases and servers over the last year"
+      - "Compare it with service limits and expected growth"
+      - "Check which systems stop when one availability zone fails"
+      - "Plan and assign the improvements"
+    accepted:
+      - "Utilization graphs with system, period and conclusion"
+    rejected:
+      - "Graph without the system or period"
+      - "Graphs without a conclusion"
+  - topic: network-check
+    title: Network security review
+    purpose: Only required services are exposed, and networks are separated.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "List public addresses, open ports and DNS entries"
+      - "Confirm the need for each one"
+      - "Check that production is separated from test and office networks"
+      - "Close what is not needed"
+    accepted:
+      - "Dated list of exposed services with a decision for each"
+    rejected:
+      - "Network diagram without a date"
+      - "Scanner output without decisions"
+  - topic: test-data-check
+    title: Test data review
+    purpose: Non-production systems contain no customer data.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Inspect test and development databases for customer data"
+      - "Replace it with synthetic or anonymized data"
+      - "Check that these environments use separate credentials and cannot reach production"
+    accepted:
+      - "Dated note with the systems inspected, findings and changes"
+    rejected:
+      - "Policy statement without evidence of an inspection"
+  - topic: data-deletion
+    title: Data retention review
+    purpose: Data past its retention period is deleted.
+    intervalMonths: 12
+    session: engineering-drill
+    steps:
+      - "Compare stored data with the retention periods, including exports, backups and accounts of former customers"
+      - "Delete what is past its period"
+      - "Wipe or destroy unused disks and computers"
+      - "Record what was deleted"
+    accepted:
+      - "Deletion log with the data, date and person"
+      - "Dated note of the locations checked when nothing was due"
+    rejected:
+      - "Retention policy without evidence of deletion"
+      - "Statement without the data deleted"
+  - topic: security-training
+    title: Security awareness training
+    purpose: Everybody completes security training.
+    intervalMonths: 12
+    session: people
+    steps:
+      - "Choose a course or hold a session. Cover phishing, passwords, devices and incident reporting"
+      - "Assign it to everybody, including contractors"
+      - "Follow up until everybody has completed it"
+      - "Export the completion list"
+    accepted:
+      - "Completion list with names, dates and the course content"
+    rejected:
+      - "Calendar invitation"
+      - "Slides without the participants"
+  - topic: code-of-conduct
+    title: Code of conduct confirmation
+    purpose: Everybody has confirmed the code of conduct.
+    intervalMonths: 12
+    session: people
+    steps:
+      - "Review the code of conduct, including consequences of violations and how to report them"
+      - "Ask everybody to confirm it"
+      - "Follow up on missing confirmations"
+    accepted:
+      - "Code of conduct with the name and date of each confirmation"
+    rejected:
+      - "Code of conduct without confirmations"
+      - "Announcement without responses"
+  - topic: independent-check
+    title: Internal audit
+    purpose: An independent person verifies that controls and policies are followed.
+    intervalMonths: 12
+    session: independent-check
+    steps:
+      - "Appoint an auditor who does not run the security program, internal or external"
+      - "Define the scope and criteria. For ISO 27001, include clauses 4 to 10"
+      - "The auditor samples evidence and interviews owners"
+      - "Have a penetration test done"
+      - "Record the findings as corrective actions"
+    accepted:
+      - "Audit report with the date, auditor, scope, criteria and findings"
+      - "Penetration test report with the status of its findings"
+    rejected:
+      - "Penetration test alone"
+      - "Review by the person who runs the security program"

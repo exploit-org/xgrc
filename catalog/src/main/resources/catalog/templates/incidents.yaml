@@ -1,0 +1,110 @@
+# The levels and duties that apply until the company records its own. The company can change everything except the IDs.
+# Whether a duty applies depends on the role, sector and country of the company. A lawyer decides that, not XGRC.
+incidentRules:
+  # From the worst to the mildest. The incident response policy has the same descriptions.
+  # "confirmClosing" asks a second person before an incident of this level is closed.
+  severities:
+    - id: high
+      name: High
+      description: >-
+        Personal or customer data was exposed, altered or lost, production was compromised, or the product is
+        unavailable to all customers.
+      confirmClosing: true
+    - id: medium
+      name: Medium
+      description: Limited impact, such as one affected system or a leaked credential without evidence of use.
+      confirmClosing: false
+    - id: low
+      name: Low
+      description: No impact on data or customers, such as a security rule that was broken without consequences.
+      confirmClosing: false
+  # Without minutes, a duty has no deadline in hours: it is due without undue delay.
+  # "personalData: true" means that it applies only when personal data is affected, or nobody knows yet.
+  # An empty list of systems means all systems.
+  duties:
+    # GDPR, Article 33(1). Where feasible within 72 hours, unless the breach is unlikely to result in a risk to people.
+    - id: gdpr-authority
+      name: "GDPR: report to the authority"
+      whom: Data protection authority
+      note: Applies to the controller, unless the breach is unlikely to result in a risk to people.
+      minutes: 4320
+      startsAt: AWARE
+      when: { personalData: true, systems: [], minSeverity: null }
+      inUse: true
+    # GDPR, Article 33(2). The law names no number of hours. The processor does not assess the risk first.
+    - id: gdpr-customers
+      name: "GDPR: notify customers as a processor"
+      whom: Customers whose data is affected
+      note: >-
+        Applies when the company processes personal data on behalf of customers. A contract can set a deadline in hours.
+      minutes: null
+      startsAt: AWARE
+      when: { personalData: true, systems: [], minSeverity: null }
+      inUse: true
+    # GDPR, Article 34. The high risk is about people, so it does not follow from the severity.
+    - id: gdpr-people
+      name: "GDPR: notify affected people"
+      whom: People whose data is affected
+      note: Applies to the controller when the breach is likely to result in a high risk to people. Exceptions exist.
+      minutes: null
+      startsAt: AWARE
+      when: { personalData: true, systems: [], minSeverity: null }
+      inUse: true
+    # No law sets these hours. 72 is only a starting value.
+    - id: customer-contracts
+      name: Customer contracts
+      whom: Customers, as agreed in the contract
+      note: Set the shortest deadline and the start that your contracts name.
+      minutes: 4320
+      startsAt: AWARE
+      when: { personalData: false, systems: [], minSeverity: null }
+      inUse: false
+    # NIS2 Directive, Article 23(4)(a), (b) and (d). National law can add details.
+    - id: nis2-early-warning
+      name: "NIS2: early warning"
+      whom: CSIRT or competent authority
+      note: Applies to essential and important entities when the incident is significant.
+      minutes: 1440
+      startsAt: AWARE
+      when: { personalData: false, systems: [], minSeverity: high }
+      inUse: false
+    - id: nis2-notification
+      name: "NIS2: incident notification"
+      whom: CSIRT or competent authority
+      note: >-
+        Applies to essential and important entities when the incident is significant. Trust service providers have 24
+        hours.
+      minutes: 4320
+      startsAt: AWARE
+      when: { personalData: false, systems: [], minSeverity: high }
+      inUse: false
+    # The law counts one month from the notification. 28 days from awareness never end later.
+    - id: nis2-final-report
+      name: "NIS2: final report"
+      whom: CSIRT or competent authority
+      note: >-
+        Due one month after the incident notification. The preset is earlier. An incident that is still ongoing needs a
+        progress report instead.
+      minutes: 40320
+      startsAt: AWARE
+      when: { personalData: false, systems: [], minSeverity: high }
+      inUse: false
+    # HIPAA, 45 CFR 164.410. The clock starts when the breach is known or should have been known.
+    # "Noticed" is the closest moment that an incident records.
+    - id: hipaa-covered-entity
+      name: "HIPAA: notify the covered entity"
+      whom: Covered entity
+      note: Applies to business associates and unsecured health information. 60 days is the latest date, not the target.
+      minutes: 86400
+      startsAt: NOTICED
+      when: { personalData: true, systems: [], minSeverity: null }
+      inUse: false
+    # HIPAA, 45 CFR 164.404 and 164.408.
+    - id: hipaa-people
+      name: "HIPAA: notify affected people"
+      whom: Affected people. From 500 people on, also the government (HHS)
+      note: Applies to covered entities and unsecured health information. 60 days is the latest date, not the target.
+      minutes: 86400
+      startsAt: NOTICED
+      when: { personalData: true, systems: [], minSeverity: null }
+      inUse: false
