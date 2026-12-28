@@ -1,0 +1,19 @@
+# Build from the repository root: docker build --file server/src/main/docker/Dockerfile.jvm .
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
+
+LABEL org.opencontainers.image.title="xgrc-server" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+
+WORKDIR /deployments
+COPY server/build/quarkus-app/lib/ /deployments/lib/
+COPY server/build/quarkus-app/*.jar /deployments/
+COPY server/build/quarkus-app/app/ /deployments/app/
+COPY server/build/quarkus-app/quarkus/ /deployments/quarkus/
+
+EXPOSE 8080 8443
+USER 185
+
+# The server writes only to /tmp, where it prepares audit packages, and to the archive directory.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-XX:+ExitOnOutOfMemoryError", "-Djava.util.logging.manager=org.jboss.logmanager.LogManager", "-jar", "/deployments/quarkus-run.jar"]

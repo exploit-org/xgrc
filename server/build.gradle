@@ -1,0 +1,143 @@
+plugins {
+    id 'io.quarkus'
+}
+
+def jooqVersion = '3.21.9'
+def pdfboxVersion = '3.0.8'
+def postgresImage = 'postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5'
+/** These libraries read files that nobody trusts, so an exchanged one must not get into the server unnoticed. */
+def documentLibraries = [
+        'pdfbox-3.0.8.jar'   : '97647cfbde61ebcfc06b4cf8c9b0ffcaaee073396eceb4a7f6836a9b9128903c',
+        'pdfbox-io-3.0.8.jar': '36a0e04001010b4c764857817412b96339930b19755e728959805cc0352061b2',
+        'fontbox-3.0.8.jar'  : 'a1915c24e3edbe0ecec93896dfbf6d41427810b663ade97bd4e8bae86ec3fdab'
+]
+def generatedJooq = layout.buildDirectory.dir('generated/jooq')
+def frontendDist = rootProject.file('frontend/dist')
+
+sourceSets {
+    codegen
+    main.java.srcDir generatedJooq
+}
+
+/** The test authority of the timestamp module signs real tokens for the checkpoint tests. */
+def timestampTestClasses = files(project(':timestamp').layout.buildDirectory.dir('classes/java/test')) {
+    builtBy ':timestamp:testClasses'
+}
+
+dependencies {
+    implementation project(':assessment')
+    implementation project(':register')
+    implementation project(':timestamp')
+    implementation 'io.quarkus:quarkus-arc'
+    implementation 'io.quarkus:quarkus-rest-jackson'
+    implementation 'io.quarkus:quarkus-qute'
+    implementation 'io.quarkus:quarkus-jdbc-postgresql'
+    implementation 'io.quarkus:quarkus-liquibase'
+    implementation 'io.quarkus:quarkus-oidc'
+    implementation 'io.quarkus:quarkus-scheduler'
+    implementation 'io.quarkus:quarkus-smallrye-health'
+    implementation "org.jooq:jooq:${jooqVersion}"
+    implementation "org.apache.pdfbox:pdfbox:${pdfboxVersion}"
+
+    testImplementation testFixtures(project(':contract'))
+    testImplementation project(':cli')
+    testImplementation timestampTestClasses
+    testImplementation "org.bouncycastle:bcpkix-jdk18on:${bouncyCastleVersion}"
+    testImplementation 'org.bitbucket.b_c:jose4j'
+    testImplementation 'io.quarkus:quarkus-junit'
+    testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'com.networknt:json-schema-validator:2.0.1'
+    testImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+
+    codegenImplementation platform("io.quarkus.platform:quarkus-bom:${quarkusVersion}")
+    codegenImplementation "org.jooq:jooq-codegen:${jooqVersion}"
+    codegenImplementation 'org.liquibase:liquibase-core'
+    codegenImplementation 'org.postgresql:postgresql'
+    codegenImplementation 'org.testcontainers:testcontainers-postgresql'
+}
+
+/** Testcontainers finds Docker by itself everywhere except with Colima on macOS. Values that are set win. */
+def dockerEnvironment = {
+    def socket = "${System.getProperty('user.home')}/.colima/default/docker.sock"
+    def usesColima = System.getProperty('os.name').startsWith('Mac') && new File(socket).exists()
+    def defaults = [DOCKER_HOST: "unix://${socket}".toString(), TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: '/var/run/docker.sock']
+
+    return usesColima ? defaults.findAll { name, value -> System.getenv(name) == null } : [:]
+}
+
+// Packaging loads classes of the server, so it needs the Java version they are compiled for, not that of Gradle.
+quarkus {
+    buildForkOptions {
+        executable = javaToolchains.launcherFor(java.toolchain).get().executablePath.asFile.absolutePath
+    }
+}
+
+def generateJooq = tasks.register('generateJooq', JavaExec) {
+    description = 'Applies the migrations to a temporary PostgreSQL and generates the jOOQ tables from it.'
+    classpath = sourceSets.codegen.runtimeClasspath
+    mainClass = 'org.exploit.xgrc.server.generator.codegen.JooqGenerator'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args generatedJooq.get().asFile.absolutePath, file('src/main/resources').absolutePath, postgresImage
+    environment dockerEnvironment()
+    inputs.dir('src/main/resources/db/changelog').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(generatedJooq)
+}
+
+def verifyDocumentLibraries = tasks.register('verifyDocumentLibraries') {
+    description = 'Compares the libraries that read documents with the checksums in this file.'
+    def expected = documentLibraries
+    def libraries = configurations.named('runtimeClasspath').map { classpath ->
+        classpath.filter { it.name ==~ /(pdfbox|pdfbox-io|fontbox)-.*\.jar/ }
+    }
+    inputs.files(libraries).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    doLast {
+        def found = libraries.get().files.collectEntries { file ->
+            [file.name, java.security.MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString()]
+        }
+
+        if (found != expected)
+            throw new GradleException("The libraries that read documents differ from their checksums: ${found}")
+    }
+}
+
+tasks.named('compileJava') { dependsOn generateJooq, verifyDocumentLibraries }
+
+// Without a built frontend the directory does not exist, and the server has only its API.
+tasks.named('processResources') {
+    from(frontendDist) { into 'META-INF/resources' }
+}
+
+/** The tests of the build, and the long search that somebody starts when there is time for it. */
+tasks.withType(Test).configureEach {
+    environment dockerEnvironment()
+    // Some guarantees exist only at the start of the packaged application.
+    dependsOn 'quarkusBuild'
+    inputs.dir(layout.buildDirectory.dir('quarkus-app')).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'test.application', layout.buildDirectory.dir('quarkus-app').get().asFile.absolutePath
+    // The load test keeps the largest envelopes of all its clients in the same process as the server.
+    maxHeapSize = '1g'
+    // Every run has its own temporary files, so a test can say which ones it left behind.
+    def temporaryFiles = new File(temporaryDir, 'files')
+    systemProperty 'java.io.tmpdir', temporaryFiles.absolutePath
+    doFirst { temporaryFiles.mkdirs() }
+    systemProperty 'java.util.logging.manager', 'org.jboss.logmanager.LogManager'
+    systemProperty 'quarkus.devservices.enabled', 'false'
+    systemProperty 'test.postgres.image', postgresImage
+    systemProperty 'test.openapi', rootProject.file('openapi.yaml').absolutePath
+    inputs.file(rootProject.file('openapi.yaml')).withPathSensitivity(PathSensitivity.NONE)
+}
+
+tasks.register('searchRights', Test) {
+    description = 'Plays random days of a small company and looks for a right that nobody gave. -Pdays=500 -Pseed=1'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter { includeTestsMatching '*ReachabilityTest' }
+    def days = providers.gradleProperty('days').orElse('200')
+    // Every run plays other days. The failure names the seed, and -Pseed plays that day again.
+    def seed = providers.gradleProperty('seed').orElse(providers.provider { System.currentTimeMillis().toString() })
+    systemProperty 'test.reachability.days', days.get()
+    systemProperty 'test.reachability.seed', seed.get()
+    outputs.upToDateWhen { false }
+}
