@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "XgrcReadsPeople",
+      "Effect": "Allow",
+      "Action": [
+        "identitystore:ListGroupMemberships",
+        "identitystore:ListUsers",
+        "sso:ListAccountAssignments",
+        "sso:ListAccountsForProvisionedPermissionSet",
+        "sso:ListInstances",
+        "sso:ListManagedPoliciesInPermissionSet",
+        "sso:ListPermissionSets"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
