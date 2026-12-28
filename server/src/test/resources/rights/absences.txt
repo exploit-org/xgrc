@@ -26,6 +26,7 @@ getData: free                                 |     !     -     -     -     +   
 
 # The owner of People comes for the first time
 listComputers                                 |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+listReadComputers                             |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
 changeComputer: it came back                  |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
 listAccounts                                  |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
 assignAccount: of nobody                      |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -

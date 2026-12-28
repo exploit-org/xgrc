@@ -110,6 +110,29 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
         '413': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /v1/device-profiles:
+    post:
+      tags: [Evidence]
+      operationId: submitDeviceProfiles
+      x-roles: [PUBLIC]
+      summary: Submit the serial numbers and users behind the computers of an observation
+      description: >-
+        The same source has to sign them, and each computer has to match its digest in the observation. The texts stay out of the
+        ledger, so they can be deleted. The payload type is `application/vnd.xgrc.device-profiles.v1+json`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignedEnvelope' }
+      responses:
+        '204': { description: Stored }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /v1/observations/{id}:
     get:
       tags: [Evidence]
@@ -1221,8 +1244,11 @@ paths:
     post:
       tags: [Assets]
       operationId: createComputer
-      x-roles: [LEAD]
+      x-roles: [LEAD, OWNER]
       summary: Record a computer
+      description: >-
+        OWNER looks after the area `people` and can only record that a computer of a device management tool came back. The model
+        and the serial number are then those of the tool.
       requestBody:
         required: true
         content:
@@ -1238,6 +1264,21 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+  /v1/read-computers:
+    get:
+      tags: [Assets]
+      operationId: listReadComputers
+      x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
+      summary: Laptops and desktops that device management tools know
+      description: The same computer in two tools or in a record is one computer. The serial number joins them. OWNER looks after the area `people`
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ReadComputer' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /v1/computers/{id}:
     put:
       tags: [Assets]
@@ -4251,6 +4292,7 @@ components:
         - $ref: '#/components/schemas/WriteUsualPoliciesCall'
         - $ref: '#/components/schemas/StartAccessReviewCall'
         - $ref: '#/components/schemas/AssignAccountsCall'
+        - $ref: '#/components/schemas/CreateComputerCall'
         - $ref: '#/components/schemas/ChangeComputerCall'
         - $ref: '#/components/schemas/DecideProposalsCall'
       discriminator: { propertyName: operation }
@@ -4295,6 +4337,14 @@ components:
       properties:
         operation: { type: string, const: assignAccounts }
         body: { $ref: '#/components/schemas/AccountAssignments' }
+    CreateComputerCall:
+      type: object
+      additionalProperties: false
+      description: A computer that only a device management tool knows came back today
+      required: [operation, body]
+      properties:
+        operation: { type: string, const: createComputer }
+        body: { $ref: '#/components/schemas/NewComputer' }
     ChangeComputerCall:
       type: object
       additionalProperties: false
@@ -4378,9 +4428,9 @@ components:
       additionalProperties: false
       required: [kind, sourceId, problem]
       properties:
-        kind: { type: string, enum: [aws, azure, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
         sourceId: { type: [string, 'null'], description: Null when no source of this kind is connected }
-        problem: { type: string, enum: [NOT_CONNECTED, NOT_ADMITTED, SILENT, INCOMPLETE] }
+        problem: { type: string, enum: [NOT_CONNECTED, NOT_ADMITTED, SILENT, INCOMPLETE, NOT_TOLD], description: NOT_TOLD means that the source answers other questions and not this one }
     Framework:
       type: object
       additionalProperties: false
@@ -5910,6 +5960,35 @@ components:
         recordedAt: { type: string, format: date-time }
         sequence: { type: integer }
         holderWorksHere: { type: boolean, description: False when somebody who left still has it. True while nobody has it }
+    ReadComputer:
+      type: object
+      additionalProperties: false
+      required: [id, computerId, model, serialNumber, person, email, personWorksHere, assigned, named, readings]
+      properties:
+        id: { type: string }
+        computerId: { type: [string, 'null'], description: The record of the same computer. Null when nobody recorded it }
+        model: { type: string }
+        serialNumber: { type: string }
+        person: { oneOf: [{ $ref: '#/components/schemas/Owner' }, { type: 'null' }], description: Whom the address in the tool belongs to. Somebody who left comes first }
+        email: { type: string, description: 'The address in the tool, or empty' }
+        personWorksHere: { type: boolean, description: False when the tool names somebody who left. True while it names nobody }
+        assigned: { type: [boolean, 'null'], description: 'Whether it is known who has it, or that it is in stock. Null while nobody can tell' }
+        named: { type: boolean, description: 'False while the serial number and the address are missing, because they were deleted or never sent' }
+        readings: { type: array, items: { $ref: '#/components/schemas/ComputerReading' }, description: One for each tool }
+    ComputerReading:
+      type: object
+      additionalProperties: false
+      required: [sourceId, tool, platform, osVersion, osAccepted, diskEncryption, screenLock, lastContactAt, silent]
+      properties:
+        sourceId: { type: string }
+        tool: { type: string, description: What people call it }
+        platform: { type: string, enum: [macos, windows, linux, chromeos, unknown] }
+        osVersion: { type: string }
+        osAccepted: { type: string, enum: ['yes', 'no', unknown], description: Whether it meets the rule of the company in the tool }
+        diskEncryption: { type: string, enum: ['on', 'off', unknown] }
+        screenLock: { type: string, enum: ['on', 'off', unknown] }
+        lastContactAt: { type: [string, 'null'], format: date-time }
+        silent: { type: boolean, description: The last contact is more than 30 days ago }
     Duty:
       type: object
       additionalProperties: false
@@ -6619,7 +6698,7 @@ components:
     PersonDetail:
       type: object
       additionalProperties: false
-      required: [summary, owns, findings, tasks, waiting, responsibilities, computers]
+      required: [summary, owns, findings, tasks, waiting, responsibilities, computers, readComputers]
       properties:
         summary: { $ref: '#/components/schemas/PersonSummary' }
         owns: { type: array, items: { $ref: '#/components/schemas/OwnershipProposal' } }
@@ -6628,6 +6707,7 @@ components:
         waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
         responsibilities: { type: array, items: { $ref: '#/components/schemas/Responsibility' }, description: What the person answers for or does }
         computers: { type: array, items: { $ref: '#/components/schemas/Computer' }, description: Those that the person still has }
+        readComputers: { type: array, items: { $ref: '#/components/schemas/ReadComputer' }, description: Those of a device management tool that nobody has recorded }
     NewPerson:
       type: object
       additionalProperties: false
@@ -6976,7 +7056,7 @@ components:
       additionalProperties: false
       required: [payloadType, payload, signatures]
       properties:
-        payloadType: { type: string, enum: [application/vnd.xgrc.observation.v1+json, application/vnd.xgrc.account-profiles.v1+json], description: Observations go to /v1/observations and names of accounts to /v1/account-profiles }
+        payloadType: { type: string, enum: [application/vnd.xgrc.observation.v1+json, application/vnd.xgrc.account-profiles.v1+json, application/vnd.xgrc.device-profiles.v1+json], description: 'Observations go to /v1/observations, names of accounts to /v1/account-profiles, and those of computers to /v1/device-profiles' }
         payload: { type: string, contentEncoding: base64 }
         signatures:
           type: array
@@ -7289,7 +7369,7 @@ components:
       required: [sourceId, kind]
       properties:
         sourceId: { type: string }
-        kind: { type: string, enum: [aws, azure, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
     Invitation:
       type: object
       additionalProperties: false
@@ -7347,7 +7427,7 @@ components:
       required: [id, kind, publicKey]
       properties:
         id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,62}$' }
-        kind: { type: string, enum: [aws, azure, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
         publicKey: { type: string, description: Ed25519 public key in PEM }
     Role:
       type: string

@@ -97,7 +97,10 @@ getData: gone                                 |     !     -     -     -     +   
 changeData: another name                      |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 changeData: not personal                      |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
 listComputers                                 |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
+listReadComputers                             |     !     -     -     -     +     +     +     -     +     +     -     -     +     -     -     -     -     -     -
 createComputer                                |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+createComputer: a read one came back          |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
+createComputer: another one came back         |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 changeComputer: it came back                  |     !     -     -     -     +     -     -     -     +     -     -     -     +     -     -     -     -     -     -
 changeComputer: another model                 |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 

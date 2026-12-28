@@ -11,4 +11,5 @@
     <include file="postgresql/007-areas.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/008-sign-ins.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/009-signed-waiting.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/010-devices.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>
