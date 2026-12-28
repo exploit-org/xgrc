@@ -1,0 +1,761 @@
+controls:
+  - id: data.encryption-at-rest
+    area: Data
+    owner: technology
+    title: Encryption at rest
+    objective: Databases, volumes and server disks are encrypted.
+    checks:
+      - id: aws.ebs-encrypted-by-default
+        title: EBS encryption by default is enabled in every region
+        label: New volumes encrypted by default
+        action: Enable EBS encryption by default
+        why: A new volume has no encryption unless somebody remembers to turn it on.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}
+              aws ec2 enable-ebs-encryption-by-default --region ${item}
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # Once for each region
+              resource "aws_ebs_encryption_by_default" "main" {
+                enabled = true
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In AWS, select the region and open EC2 > Settings > Data protection and security
+              Under EBS encryption, choose Manage > Enable > Update EBS encryption
+              Repeat for every region in use
+        placeholders:
+          account: number of the account
+          item: region
+        care: "Old machine types without support for encrypted volumes can no longer be launched in this region."
+        fact: aws.ec2.ebs-default-encryption
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Enable EBS encryption by default in every region in use.
+        examples:
+          proven: { enabled: true }
+          broken: { enabled: false }
+      - id: aws.rds-encrypted
+        title: Every RDS database is encrypted
+        label: Database encrypted
+        action: Encrypt the RDS database
+        why: Whoever gets a copy of the storage or a snapshot can read the data without a key.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Plan downtime, stop writes and take a snapshot
+              Select the snapshot > Actions > Restore snapshot
+              Turn on Enable encryption and keep the same network and security groups
+              Point applications to the new instance, then delete the old one
+        fact: aws.rds.instances
+        expression: storageEncrypted
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Restore a snapshot with encryption enabled and switch applications to the new instance.
+        examples:
+          proven: { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 7, publiclyAccessible: false, readReplica: false }
+          broken: { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: false, backupRetentionDays: 7, publiclyAccessible: false, readReplica: false }
+      - id: aws.volumes-encrypted
+        title: Every EBS volume is encrypted
+        label: Volume encrypted
+        action: Encrypt the EBS volume
+        why: Whoever gets a copy of the volume or its snapshot can read it without a key.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Stop writes and take a snapshot of the volume
+              Create a volume from the snapshot in the same availability zone and turn on encryption
+              Stop the instance and swap the volumes
+              Delete the old volume and snapshot when everything works
+        fact: aws.ec2.volumes
+        expression: encrypted
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Replace the volume with an encrypted copy.
+        examples:
+          proven: { arn: "arn:aws:ec2:eu-west-1:1:instance/i-1", assetType: server, name: web, encrypted: true }
+          broken: { arn: "arn:aws:ec2:eu-west-1:1:instance/i-1", assetType: server, name: web, encrypted: false }
+      - id: azure.disks-encrypted
+        title: Every managed disk in Azure is encrypted. Azure does this for all of them and cannot turn it off
+        label: Disk encrypted
+        action: Check the encryption of the disk
+        why: Without it, whoever gets the physical disk could read the data.
+        severity: low
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Open the disk in Azure and look at Encryption
+              If it names no key, ask Azure support. This should never happen
+        fact: azure.disks
+        appliesTo: disk == "managed"
+        expression: encryptionKey in ["microsoft", "customer-managed"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Ask Azure support, because every managed disk should be encrypted.
+        examples:
+          proven: { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.compute/virtualmachines/web", assetType: server, name: "", disk: managed, encryptionKey: microsoft }
+          broken: { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.compute/virtualmachines/web", assetType: server, name: "", disk: managed, encryptionKey: none }
+      - id: azure.local-disks-encrypted
+        title: Every local disk of a machine in Azure is encrypted. These are temporary disks and system disks without a managed disk
+        label: Local disk encrypted
+        action: Turn on encryption at host
+        why: Whoever gets this disk out of the data center can read what is on it.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Register the feature once: az feature register --namespace Microsoft.Compute --name EncryptionAtHost --subscription ${resource/2}
+              When it says Registered, run az provider register --namespace Microsoft.Compute --subscription ${resource/2}
+              Save what you need from the temporary disk. It is empty after the next step
+              Deallocate the machine, run az vm update --name ${resource/8} --resource-group ${resource/4} --subscription ${resource/2} --set securityProfile.encryptionAtHost=true, and start it
+              Or change to a size of version 5 or later, such as Dsv5. Azure encrypts the local disks there by itself
+              Azure cannot deallocate a machine with an ephemeral system disk. Turn encryption at host on in its template, and it applies to the next machine
+        placeholders:
+          resource/2: ID of the subscription
+          resource/4: resource group
+          resource/8: name of the machine
+        care: "The machine is down meanwhile, and everything on its temporary disk is lost."
+        fact: azure.disks
+        appliesTo: disk != "managed"
+        expression: encryptionKey in ["microsoft", "customer-managed"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on encryption at host, or use a machine of version 5 or later.
+        examples:
+          proven: { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.compute/virtualmachines/web", assetType: server, name: "", disk: ephemeral-system, encryptionKey: microsoft }
+          broken:
+            - { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.compute/virtualmachines/web", assetType: server, name: "", disk: temporary, encryptionKey: none }
+            - { resource: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.compute/virtualmachines/web", assetType: server, name: "", disk: ephemeral-system, encryptionKey: none }
+      - id: azure.databases-encrypted
+        title: Every database in Azure is encrypted
+        label: Database encrypted
+        action: Turn on transparent data encryption
+        why: Whoever gets a copy of the database files or a backup can read them without a key.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              az sql db tde set --database ${database/-1} --server ${database/8} --resource-group ${database/4} --subscription ${database/2} --status Enabled
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "azurerm_mssql_database" "main" {
+                # Keep your other arguments
+                transparent_data_encryption_enabled = true
+              }
+          - name: Console
+            kind: steps
+            text: |
+              In Azure SQL, open the database > Security > Data encryption
+              Turn on Transparent data encryption and save. The database keeps working meanwhile
+              PostgreSQL, MySQL, and Cosmos DB are always encrypted
+        placeholders:
+          database/-1: name of the database
+          database/2: ID of the subscription
+          database/4: resource group
+          database/8: name of the server
+        fact: azure.databases
+        expression: encrypted
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Turn on transparent data encryption for the database.
+        examples:
+          proven: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: false, openToAzure: false, backupRetentionDays: 7, replica: false }
+          broken: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: false, openToInternet: false, openToAzure: false, backupRetentionDays: 7, replica: false }
+      - id: gcp.disks-encrypted
+        title: Every Google Cloud disk is encrypted. Google does this for all disks and cannot turn it off
+        label: Disk encrypted
+        action: Check the encryption of the disk
+        why: Without it, whoever gets the physical disk could read the data.
+        severity: low
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Open the disk in Compute Engine > Disks and look at Encryption
+              If it names no key, ask Google Cloud support. This should never happen
+        fact: gcp.compute.disks
+        expression: encryptionKey in ["google", "customer-managed", "customer-supplied"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Ask Google Cloud support, because every disk should be encrypted.
+        examples:
+          proven: { resource: "//compute.googleapis.com/projects/shop/zones/europe-west1-b/instances/web", assetType: server, name: web, encryptionKey: google }
+          broken: { resource: "//compute.googleapis.com/projects/shop/zones/europe-west1-b/instances/web", assetType: server, name: web, encryptionKey: none }
+      - id: gcp.sql-encrypted
+        title: Every Cloud SQL database is encrypted. Google does this for all databases and cannot turn it off
+        label: Database encrypted
+        action: Check the encryption of the database
+        why: Without it, whoever gets the physical disk could read the data.
+        severity: low
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Open the database in Cloud SQL and look at Encryption
+              If it names no key, ask Google Cloud support. This should never happen
+        fact: gcp.sql.instances
+        expression: encryptionKey in ["google", "customer-managed"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Ask Google Cloud support, because every database should be encrypted.
+        examples:
+          proven: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: false, backupsEnabled: true, retainedBackups: 7, readReplica: false }
+          broken: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: none, openToInternet: false, backupsEnabled: true, retainedBackups: 7, readReplica: false }
+      - id: oci.volumes-encrypted
+        title: Every volume in Oracle Cloud is encrypted. Oracle does this for all of them and cannot turn it off
+        label: Volume encrypted
+        action: Check the encryption of the volume
+        why: Without it, whoever gets the physical disk could read the data.
+        severity: low
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Open the volume in Oracle Cloud and look at Encryption key
+              If it names no key, ask Oracle support. This should never happen
+        fact: oci.volumes
+        expression: encryptionKey in ["oracle", "customer-managed"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Ask Oracle support, because every volume should be encrypted.
+        examples:
+          proven: { resource: "ocid1.instance.oc1.eu-frankfurt-1.web", assetType: server, name: "", encryptionKey: oracle }
+          broken: { resource: "ocid1.instance.oc1.eu-frankfurt-1.web", assetType: server, name: "", encryptionKey: none }
+      - id: oci.databases-encrypted
+        title: Every database in Oracle Cloud is encrypted. Oracle does this for all of them by default
+        label: Database encrypted
+        action: Check the encryption of the database
+        why: Without it, whoever gets the storage or a backup could read the data.
+        severity: medium
+        fixes:
+          - name: Console
+            kind: steps
+            text: |
+              Open the database in Oracle Cloud and look at Encryption
+              If it names no key, ask Oracle support. This should never happen
+        fact: oci.databases
+        expression: encryptionKey in ["oracle", "customer-managed"]
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Ask Oracle support, because every database should be encrypted.
+        examples:
+          proven: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, tagOwner: "", tagApplication: "", engine: oracle, encryptionKey: oracle, openToInternet: false }
+          broken: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, tagOwner: "", tagApplication: "", engine: oracle, encryptionKey: none, openToInternet: false }
+      - id: linux.disk-encrypted
+        title: Every local filesystem except boot partitions is encrypted, unless the cloud provider encrypts the disk
+        label: Server disk encrypted
+        action: Encrypt the server disk
+        why: Whoever takes the disk or the server can read the files on it.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Create a backup
+              Create a LUKS volume and move the data to it
+              For the system disk, reinstall the server with full-disk encryption
+              Boot partitions may stay unencrypted
+        fact: linux.filesystems
+        appliesTo: provider == "" || (encrypted && provider != "other-cloud-disk")
+        expression: encrypted || filesystem == "squashfs" || mountPoint == "/boot" || mountPoint.startsWith("/boot/") || (mountPoint == "/efi" && filesystem == "vfat")
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Move the data to a LUKS volume.
+        examples:
+          proven: { provider: aws-ebs, device: "/dev/mapper/data", mountPoint: "/srv", filesystem: ext4, encrypted: true }
+          broken:
+            - { provider: "", device: "/dev/sdb1", mountPoint: "/srv", filesystem: ext4, encrypted: false }
+            - { provider: "", device: "/dev/sdb1", mountPoint: "/bootstrap", filesystem: ext4, encrypted: false }
+            - { provider: "", device: "/dev/sdb1", mountPoint: "/efi", filesystem: ext4, encrypted: false }
+            - { provider: "", device: "/dev/sdb1", mountPoint: "/srv", filesystem: vfat, encrypted: false }
+      - id: linux.cloud-disk-encrypted
+        title: Every disk of a machine in Azure or Oracle Cloud that the cloud does not encrypt itself is encrypted by the machine
+        label: Local disk encrypted
+        action: Encrypt the local disk or move the data
+        why: Whoever gets this disk out of the data center can read the files on it.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Run lsblk -o NAME,MODEL,MOUNTPOINTS to see which disk it is. There is no need to reinstall the server
+              Best: move the data to a volume of Oracle Cloud or a managed disk of Azure. They are always encrypted
+              Oracle does not encrypt local NVMe disks. If you need one, create a LUKS volume on it
+        fact: linux.filesystems
+        appliesTo: provider == "other-cloud-disk"
+        expression: encrypted || filesystem == "squashfs" || mountPoint == "/boot" || mountPoint.startsWith("/boot/") || (mountPoint == "/efi" && filesystem == "vfat")
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Move the data to a volume that the cloud encrypts, or create a LUKS volume on the disk.
+        examples:
+          proven: { provider: other-cloud-disk, device: "/dev/mapper/data", mountPoint: "/scratch", filesystem: ext4, encrypted: true }
+          broken: { provider: other-cloud-disk, device: "/dev/nvme0n1", mountPoint: "/scratch", filesystem: ext4, encrypted: false }
+
+  - id: data.no-public-exposure
+    area: Data
+    owner: technology
+    title: No public data stores
+    objective: Storage and databases are not reachable from the internet.
+    checks:
+      - id: aws.s3-public-access-blocked
+        title: Every S3 bucket blocks public access
+        label: Bucket not public
+        action: Block public access to the bucket
+        why: One wrong permission is enough to open the files to everybody.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              aws s3api put-public-access-block --bucket ${item} --public-access-block-configuration "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true"
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "aws_s3_bucket_public_access_block" "main" {
+                bucket                  = "${item}"
+                block_public_acls       = true
+                ignore_public_acls      = true
+                block_public_policy     = true
+                restrict_public_buckets = true
+              }
+          - name: Console
+            kind: steps
+            text: |
+              If the bucket serves public files, put CloudFront in front of it first
+              In S3, open the bucket > Permissions
+              Next to Block public access, choose Edit
+              Select Block all public access and save
+        placeholders:
+          item: name of the bucket
+        care: "Public links to files stop at once. If a website uses the bucket, put CloudFront in front of it first."
+        fact: aws.s3.buckets
+        expression: blocksPublicAcls && ignoresPublicAcls && blocksPublicPolicy && restrictsPublicBuckets
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Enable all four public access block settings. Serve public files through a CDN.
+        examples:
+          proven: { arn: "arn:aws:s3:::invoices", tagOwner: "", tagApplication: "", blocksPublicAcls: true, ignoresPublicAcls: true, blocksPublicPolicy: true, restrictsPublicBuckets: true }
+          broken:
+            - { arn: "arn:aws:s3:::invoices", tagOwner: "", tagApplication: "", blocksPublicAcls: false, ignoresPublicAcls: true, blocksPublicPolicy: true, restrictsPublicBuckets: true }
+            - { arn: "arn:aws:s3:::invoices", tagOwner: "", tagApplication: "", blocksPublicAcls: true, ignoresPublicAcls: false, blocksPublicPolicy: true, restrictsPublicBuckets: true }
+            - { arn: "arn:aws:s3:::invoices", tagOwner: "", tagApplication: "", blocksPublicAcls: true, ignoresPublicAcls: true, blocksPublicPolicy: false, restrictsPublicBuckets: true }
+            - { arn: "arn:aws:s3:::invoices", tagOwner: "", tagApplication: "", blocksPublicAcls: true, ignoresPublicAcls: true, blocksPublicPolicy: true, restrictsPublicBuckets: false }
+      - id: aws.rds-not-public
+        title: No RDS database is publicly accessible
+        label: Database not public
+        action: Remove public access to the database
+        why: If its security group allows it, anybody on the internet can try to sign in.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # In the account ${account}. Applies at once, also without a maintenance window
+              aws rds modify-db-instance --db-instance-identifier ${item} --region ${region} --no-publicly-accessible
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "aws_db_instance" "main" {
+                # Keep your other arguments
+                publicly_accessible = false
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Confirm that applications connect through the private network
+              In RDS, select the database and choose Modify
+              Under Connectivity > Additional configuration, turn off public access
+              Continue and apply the change
+        placeholders:
+          account: number of the account
+          item: name of the database
+          region: region
+        care: "Whoever connects through the public address loses the database. Check first that applications use the private network."
+        fact: aws.rds.instances
+        expression: "!publiclyAccessible"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Disable public access and connect through the private network.
+        examples:
+          proven: { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 7, publiclyAccessible: false, readReplica: false }
+          broken: { arn: "arn:aws:rds:eu-west-1:1:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 7, publiclyAccessible: true, readReplica: false }
+      - id: azure.storage-not-public
+        title: Every Azure storage account blocks anonymous access
+        label: Storage not public
+        action: Block anonymous access
+        why: If somebody makes a container public, anybody can open the files in it.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              az storage account update --name ${item} --resource-group ${account/4} --subscription ${account/2} --allow-blob-public-access false
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "azurerm_storage_account" "main" {
+                # Keep your other arguments
+                allow_nested_items_to_be_public = false
+              }
+          - name: Console
+            kind: steps
+            text: |
+              If the account serves public files, put Azure Front Door in front of it first
+              Open the storage account > Settings > Configuration
+              Set Allow Blob anonymous access to Disabled and save
+              To prevent new ones, assign the Azure policy Storage account public access should be disallowed
+        placeholders:
+          account/2: ID of the subscription
+          account/4: resource group
+          item: name of the storage account
+        care: "Public links to files stop at once. If a website uses them, put Azure Front Door in front first."
+        fact: azure.storage-accounts
+        expression: publicAccessBlocked
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Disable anonymous access for the storage account.
+        examples:
+          proven: { account: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.storage/storageaccounts/invoices", tagOwner: "", tagApplication: "", publicAccessBlocked: true }
+          broken: { account: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.storage/storageaccounts/invoices", tagOwner: "", tagApplication: "", publicAccessBlocked: false }
+      - id: azure.databases-not-public
+        title: No database in Azure is open to the internet or to all of Azure
+        label: Database not public
+        action: Close the database
+        why: Strangers on the internet or in Azure can try to sign in to the database.
+        severity: critical
+        fixes:
+          - name: Azure SQL
+            kind: code
+            language: shell
+            when: { engine: [sql] }
+            text: |
+              az sql server firewall-rule list --server ${database/8} --resource-group ${database/4} --subscription ${database/2} --output table
+              # Once for each rule that is too wide. AllowAllWindowsAzureIps lets in all of Azure
+              az sql server firewall-rule delete --name <name of the rule> --server ${database/8} --resource-group ${database/4} --subscription ${database/2}
+          - name: PostgreSQL
+            kind: code
+            language: shell
+            when: { engine: [postgresql] }
+            text: |
+              az postgres flexible-server firewall-rule list --server-name ${database/8} --resource-group ${database/4} --subscription ${database/2} --output table
+              # Once for each rule that is too wide. 0.0.0.0 to 0.0.0.0 lets in all of Azure
+              az postgres flexible-server firewall-rule delete --name <name of the rule> --server-name ${database/8} --resource-group ${database/4} --subscription ${database/2}
+          - name: MySQL
+            kind: code
+            language: shell
+            when: { engine: [mysql] }
+            text: |
+              az mysql flexible-server firewall-rule list --name ${database/8} --resource-group ${database/4} --subscription ${database/2} --output table
+              # Once for each rule that is too wide. 0.0.0.0 to 0.0.0.0 lets in all of Azure
+              az mysql flexible-server firewall-rule delete --rule-name <name of the rule> --name ${database/8} --resource-group ${database/4} --subscription ${database/2}
+          - name: Cosmos DB
+            kind: code
+            language: shell
+            when: { engine: [cosmos-db] }
+            text: |
+              # Only private endpoints work after this
+              az cosmosdb update --name ${database/8} --resource-group ${database/4} --subscription ${database/2} --public-network-access DISABLED
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # Only private endpoints work after this. Use the resource of your database
+              resource "azurerm_mssql_server" "main" {
+                # Keep your other arguments
+                public_network_access_enabled = false
+              }
+
+              resource "azurerm_postgresql_flexible_server" "main" {
+                # Keep your other arguments
+                public_network_access_enabled = false
+              }
+
+              resource "azurerm_mysql_flexible_server" "main" {
+                # Keep your other arguments
+                public_network_access = "Disabled"
+              }
+
+              resource "azurerm_cosmosdb_account" "main" {
+                # Keep your other arguments
+                public_network_access_enabled = false
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Confirm that applications connect through a private endpoint or a network of yours
+              Open the database server > Networking
+              Delete firewall rules with large ranges, such as 0.0.0.0 to 255.255.255.255, also the ones for IPv6
+              Turn off access for Azure services and resources. It also lets in the services of other customers
+              Best: set Public network access to Disabled
+        placeholders:
+          database/2: ID of the subscription
+          database/4: resource group
+          database/8: name of the server
+        care: "Whoever gets in only through the deleted rule loses the database. Give applications a private endpoint or a rule of their own first."
+        fact: azure.databases
+        expression: "!openToInternet && !openToAzure"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Remove large ranges and the rule for all Azure services, and use a private endpoint.
+        examples:
+          proven: { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: false, openToAzure: false, backupRetentionDays: 7, replica: false }
+          broken:
+            - { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: true, openToAzure: false, backupRetentionDays: 7, replica: false }
+            - { database: "/subscriptions/11111111-1111-1111-1111-111111111111/resourcegroups/shop/providers/microsoft.sql/servers/shop/databases/orders", tagOwner: "", tagApplication: "", engine: sql, encrypted: true, openToInternet: false, openToAzure: true, backupRetentionDays: 7, replica: false }
+      - id: gcp.buckets-not-public
+        title: Every Cloud Storage bucket prevents public access
+        label: Bucket not public
+        action: Prevent public access to the bucket
+        why: One role for everybody is enough to open the files to the internet.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              gcloud storage buckets update gs://${item} --public-access-prevention
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "google_storage_bucket" "main" {
+                # Keep your other arguments
+                public_access_prevention = "enforced"
+              }
+          - name: Console
+            kind: steps
+            text: |
+              If the bucket serves public files, put a load balancer with Cloud CDN in front of it first
+              In Cloud Storage, open the bucket > Permissions
+              On the card Public access, choose Prevent public access and confirm
+              For all buckets at once, set the organization policy Enforce Public Access Prevention
+        placeholders:
+          item: name of the bucket
+        care: "Public links to files stop. If a website uses the bucket, put a load balancer with Cloud CDN in front of it first."
+        fact: gcp.storage.buckets
+        expression: publicAccessPrevented
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Enforce public access prevention on the bucket or for the whole organization.
+        examples:
+          proven: { bucket: "//storage.googleapis.com/invoices", tagOwner: "", tagApplication: "", publicAccessPrevented: true }
+          broken: { bucket: "//storage.googleapis.com/invoices", tagOwner: "", tagApplication: "", publicAccessPrevented: false }
+      - id: gcp.projects-not-public
+        title: No project, folder, or organization in Google Cloud gives a role to everybody
+        label: No role for everybody
+        action: Remove roles for everybody
+        why: Strangers have this role in everything below, some without any account.
+        severity: critical
+        fixes:
+          - name: Project
+            kind: code
+            language: shell
+            when: { item/1: [projects] }
+            text: |
+              # Shows the roles
+              gcloud projects get-iam-policy ${name} --flatten="bindings[].members" --filter="bindings.members:(allUsers allAuthenticatedUsers)" --format="table(bindings.members, bindings.role)"
+              # Once for each line of the list
+              gcloud projects remove-iam-policy-binding ${name} --member=<allUsers or allAuthenticatedUsers> --role=<role from the list> --all
+          - name: Folder
+            kind: code
+            language: shell
+            when: { item/1: [folders] }
+            text: |
+              # Shows the roles
+              gcloud resource-manager folders get-iam-policy ${item/2} --flatten="bindings[].members" --filter="bindings.members:(allUsers allAuthenticatedUsers)" --format="table(bindings.members, bindings.role)"
+              # Once for each line of the list
+              gcloud resource-manager folders remove-iam-policy-binding ${item/2} --member=<allUsers or allAuthenticatedUsers> --role=<role from the list> --all
+          - name: Organization
+            kind: code
+            language: shell
+            when: { item/1: [organizations] }
+            text: |
+              # Shows the roles
+              gcloud organizations get-iam-policy ${item/2} --flatten="bindings[].members" --filter="bindings.members:(allUsers allAuthenticatedUsers)" --format="table(bindings.members, bindings.role)"
+              # Once for each line of the list
+              gcloud organizations remove-iam-policy-binding ${item/2} --member=<allUsers or allAuthenticatedUsers> --role=<role from the list> --all
+          - name: Console
+            kind: steps
+            text: |
+              In Google Cloud, open IAM and look for allUsers and allAuthenticatedUsers
+              Remove both. If a website or an API has to be public, give the role only on that single service or bucket
+        placeholders:
+          item/2: number of the folder or organization
+          name: ID of the project
+        care: "Everything that is public only through this role closes. Give a public website the role on its own service first."
+        fact: gcp.iam.access
+        expression: "!openToEverybody"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Remove allUsers and allAuthenticatedUsers from the access policy.
+        examples:
+          proven: { resource: "//cloudresourcemanager.googleapis.com/projects/1", name: shop, openToEverybody: false, privateAccounts: 0 }
+          broken: { resource: "//cloudresourcemanager.googleapis.com/projects/1", name: shop, openToEverybody: true, privateAccounts: 0 }
+      - id: gcp.sql-not-public
+        title: No Cloud SQL database accepts connections from the whole internet
+        label: Database not public
+        action: Remove public access to the database
+        why: Anybody on the internet can try to sign in to the database.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Shows the present list
+              gcloud sql instances describe ${item/2} --project=${item/1} --format="yaml(settings.ipConfiguration.authorizedNetworks)"
+              # Replaces the whole list. The names and end dates of the ranges are gone after this
+              gcloud sql instances patch ${item/2} --project=${item/1} --authorized-networks=<ranges that stay with commas between them>
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "google_sql_database_instance" "main" {
+                # Keep your other arguments
+                settings {
+                  ip_configuration {
+                    # One block for each range that stays, and none for 0.0.0.0/0
+                    authorized_networks {
+                      name  = "office"
+                      value = "<range that needs access>"
+                    }
+                  }
+                }
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Confirm that applications connect through a private address or the Cloud SQL connector
+              In Cloud SQL, open the database > Connections > Networking
+              Delete 0.0.0.0/0 and other large ranges from Authorized networks and save
+              Better: turn off Public IP and use Private IP
+              Open connections stay until the database restarts
+        placeholders:
+          item/1: ID of the project
+          item/2: name of the database
+        care: "The new list replaces the old one with its names and end dates. Every range that you leave out loses access."
+        fact: gcp.sql.instances
+        expression: "!openToInternet"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Remove large ranges from the authorized networks, or turn off the public address.
+        examples:
+          proven: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: false, backupsEnabled: true, retainedBackups: 7, readReplica: false }
+          broken: { instance: "//cloudsql.googleapis.com/projects/shop/instances/orders", tagOwner: "", tagApplication: "", engine: POSTGRES_17, encryptionKey: google, openToInternet: true, backupsEnabled: true, retainedBackups: 7, readReplica: false }
+      - id: oci.buckets-not-public
+        title: No bucket in Oracle Cloud is open to everybody or through a link to all of its files
+        label: Bucket not public
+        action: Close the bucket
+        why: Anybody who knows the address or has the link can open the files.
+        severity: critical
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              oci os bucket update --bucket-name ${item/2} --region ${item/1} --public-access-type NoPublicAccess
+          - name: Links
+            kind: code
+            language: shell
+            text: |
+              # Shows the links. AnyObject in the access type means every file
+              oci os preauth-request list --bucket-name ${item/2} --region ${item/1} --all
+              # Once for each of them. A deleted link never works again
+              oci os preauth-request delete --bucket-name ${item/2} --region ${item/1} --par-id <ID of the link>
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "oci_objectstorage_bucket" "main" {
+                # Keep your other arguments
+                access_type = "NoPublicAccess"
+              }
+          - name: Console
+            kind: steps
+            text: |
+              If the bucket serves public files, put a CDN in front of it first
+              In Oracle Cloud, open Storage > Buckets > the bucket
+              If Visibility is Public, choose Edit visibility and set it to Private
+              Under Pre-authenticated requests, delete links that open all objects. A link to a single object is fine
+        placeholders:
+          item/1: region
+          item/2: name of the bucket
+        care: "Public addresses of files and deleted links stop at once. Ask first who uses them."
+        fact: oci.buckets
+        expression: "!openToEverybody && wholeBucketLinks == 0"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Set the visibility to private, and delete links that open the whole bucket.
+        examples:
+          proven: { bucket: "ocid1.bucket.oc1.eu-frankfurt-1.invoices", name: invoices, tagOwner: "", tagApplication: "", openToEverybody: false, wholeBucketLinks: 0 }
+          broken:
+            - { bucket: "ocid1.bucket.oc1.eu-frankfurt-1.invoices", name: invoices, tagOwner: "", tagApplication: "", openToEverybody: true, wholeBucketLinks: 0 }
+            - { bucket: "ocid1.bucket.oc1.eu-frankfurt-1.invoices", name: invoices, tagOwner: "", tagApplication: "", openToEverybody: false, wholeBucketLinks: 1 }
+      - id: oci.databases-not-public
+        title: No database in Oracle Cloud accepts connections from the whole internet
+        label: Database not public
+        action: Close the database
+        why: Anybody on the internet can try to sign in to the database.
+        severity: critical
+        fixes:
+          - name: Autonomous
+            kind: code
+            language: shell
+            when: { engine: [autonomous] }
+            text: |
+              # Shows the present list
+              oci db autonomous-database get --autonomous-database-id ${database} --region ${region} --query 'data."whitelisted-ips"'
+              # Sets the whole list. For another entry, add a comma and its value in double quotes before the closing bracket
+              oci db autonomous-database update --autonomous-database-id ${database} --region ${region} --whitelisted-ips '["'<address or range that needs access>'"]'
+          - name: Terraform
+            kind: code
+            language: terraform
+            when: { engine: [autonomous] }
+            text: |
+              resource "oci_database_autonomous_database" "main" {
+                # Keep your other arguments
+                whitelisted_ips = ["<address or range that needs access>"]
+              }
+          - name: Console
+            kind: steps
+            text: |
+              Confirm that applications connect through a private network or from known addresses
+              Autonomous database: open Network > Access control list and list only your addresses, or choose a private endpoint
+              Base database: open the security lists and network security groups of its subnet, and remove rules that open its port to 0.0.0.0/0
+        placeholders:
+          database: OCID of the database
+          region: region
+        care: "Only addresses in the new list can still connect. Include every address that is in use."
+        fact: oci.databases
+        expression: "!openToInternet"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Limit the allowed addresses, or move the database to a private network.
+        examples:
+          proven: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, tagOwner: "", tagApplication: "", engine: oracle, encryptionKey: oracle, openToInternet: false }
+          broken: { database: "ocid1.database.oc1.eu-frankfurt-1.orders", name: orders, region: eu-frankfurt-1, tagOwner: "", tagApplication: "", engine: oracle, encryptionKey: oracle, openToInternet: true }
