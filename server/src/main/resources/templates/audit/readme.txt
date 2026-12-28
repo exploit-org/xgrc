@@ -31,7 +31,10 @@ FILES
   ledger.jsonl        Every ledger entry in order
   checkpoints.jsonl   Signed states of the ledger, with external timestamps when they were available
   catalog/            The exact rules behind the statuses
-  files/              Policies that are files, named by their SHA-256. Present only when there are any
+  profiles.json       The names of accounts
+  names.json          The names of uploaded files
+  texts.json          Private texts that are not in the ledger, such as notes about an incident
+  files/              Policies that are files and uploaded files, named by their SHA-256. Present only when there are any
 
 {#if page.partial}
 Observations recorded before {page.scope.range.from} have only their hashes here. They do not count
