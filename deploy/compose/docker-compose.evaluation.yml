@@ -1,0 +1,48 @@
+# Adds a local identity provider with sample accounts: admin, approver, auditor, employee and guest, and about 25 invented people who cannot sign in. For evaluation on one computer only.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    command: [start-dev, --import-realm]
+    environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./evaluation-realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - 127.0.0.1:8180:8080
+    networks: [access]
+    restart: unless-stopped
+
+  server:
+    environment:
+      XGRC_ORGANIZATION: Evaluation
+      XGRC_OIDC_ISSUER: http://keycloak:8080/realms/xgrc
+      XGRC_OIDC_TOKEN_ISSUER: http://localhost:8180/realms/xgrc
+
+  # Reads the people of the local identity provider. Connect it once with an invitation of the kind "directory":
+  # docker compose -f docker-compose.yml -f docker-compose.evaluation.yml run --rm -T directory enroll http://127.0.0.1:8080 < invite.txt
+  # Then run the same command with "once" instead of "enroll http://127.0.0.1:8080 < invite.txt".
+  directory:
+    image: xgrc/collector-directory:0.1.0
+    profiles: [collect]
+    # The invitation code goes over plain HTTP, so it must not leave this machine.
+    network_mode: "service:server"
+    user: ${XGRC_USER:-185:0}
+    environment:
+      XGRC_KEY_FILE: /keys/collector-directory.key
+      XGRC_DIRECTORY_PROVIDER: keycloak
+      XGRC_KEYCLOAK_URL: http://keycloak:8080
+      XGRC_KEYCLOAK_REALM: xgrc
+      XGRC_KEYCLOAK_CLIENT_ID: xgrc-directory
+      XGRC_KEYCLOAK_CLIENT_SECRET_FILE: /run/secrets/oidc-client-secret
+      XGRC_ALLOW_HTTP: "true"
+    secrets: [oidc-client-secret]
+    volumes:
+      - ./keys:/keys
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+secrets:
+  oidc-client-secret:
+    file: ./evaluation-client-secret

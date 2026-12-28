@@ -1,0 +1,679 @@
+{
+  "realm": "xgrc",
+  "enabled": true,
+  "sslRequired": "none",
+  "groups": [
+    {
+      "name": "xgrc-admin"
+    },
+    {
+      "name": "xgrc-lead"
+    },
+    {
+      "name": "xgrc-approver"
+    },
+    {
+      "name": "xgrc-auditor"
+    },
+    {
+      "name": "xgrc-employee"
+    },
+    {
+      "name": "xgrc-tickets"
+    },
+    {
+      "name": "guests"
+    },
+    {
+      "name": "identity-admins",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users"
+        ]
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "xgrc",
+      "enabled": true,
+      "secret": "evaluation-only-secret-do-not-reuse",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "xgrc",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "xgrc-tickets",
+      "enabled": true,
+      "secret": "evaluation-only-secret-do-not-reuse",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "xgrc",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "xgrc-directory",
+      "enabled": true,
+      "secret": "evaluation-only-secret-do-not-reuse",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "kc-admin-api"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ada",
+      "lastName": "Example",
+      "email": "admin@example.com",
+      "groups": [
+        "/xgrc-admin",
+        "/xgrc-lead"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "approver",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bea",
+      "lastName": "Example",
+      "email": "approver@example.com",
+      "groups": [
+        "/xgrc-approver"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "approver",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "auditor",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rob",
+      "lastName": "Example",
+      "email": "auditor@example.com",
+      "groups": [
+        "/xgrc-auditor"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "auditor",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "employee",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Eve",
+      "lastName": "Example",
+      "email": "employee@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "employee",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "guest",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Gil",
+      "lastName": "Example",
+      "email": "guest@example.com",
+      "groups": [
+        "/guests"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "guest",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-xgrc-tickets",
+      "enabled": true,
+      "serviceAccountClientId": "xgrc-tickets",
+      "groups": [
+        "/xgrc-tickets"
+      ]
+    },
+    {
+      "username": "service-account-xgrc-directory",
+      "enabled": true,
+      "serviceAccountClientId": "xgrc-directory",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "view-clients",
+          "view-identity-providers",
+          "view-events"
+        ]
+      }
+    },
+    {
+      "username": "a.berg",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Anna",
+      "lastName": "Berg",
+      "email": "a.berg@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-a.berg\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "b.chen",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Boris",
+      "lastName": "Chen",
+      "email": "b.chen@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-b.chen\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "c.dumont",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Clara",
+      "lastName": "Dumont",
+      "email": "c.dumont@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-c.dumont\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "d.eriksen",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Daniel",
+      "lastName": "Eriksen",
+      "email": "d.eriksen@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ]
+    },
+    {
+      "username": "e.fischer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "Fischer",
+      "email": "e.fischer@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-e.fischer\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "f.garcia",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Felix",
+      "lastName": "Garcia",
+      "email": "f.garcia@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-f.garcia\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "g.hansen",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Greta",
+      "lastName": "Hansen",
+      "email": "g.hansen@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-g.hansen\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "h.ivanov",
+      "enabled": false,
+      "emailVerified": true,
+      "firstName": "Hugo",
+      "lastName": "Ivanov",
+      "email": "h.ivanov@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-h.ivanov\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "i.jansen",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Irina",
+      "lastName": "Jansen",
+      "email": "i.jansen@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-i.jansen\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "j.keller",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jonas",
+      "lastName": "Keller",
+      "email": "j.keller@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-j.keller\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "k.lindholm",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Katja",
+      "lastName": "Lindholm",
+      "email": "k.lindholm@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ]
+    },
+    {
+      "username": "l.moreau",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Leo",
+      "lastName": "Moreau",
+      "email": "l.moreau@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-l.moreau\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "m.novak",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mia",
+      "lastName": "Novak",
+      "email": "m.novak@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-m.novak\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "n.olsen",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Nils",
+      "lastName": "Olsen",
+      "email": "n.olsen@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-n.olsen\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "o.petrova",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Petrova",
+      "email": "o.petrova@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "realm-admin"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-o.petrova\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "p.quist",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Pavel",
+      "lastName": "Quist",
+      "email": "p.quist@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-p.quist\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "r.romano",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rosa",
+      "lastName": "Romano",
+      "email": "r.romano@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-r.romano\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "s.sokolov",
+      "enabled": false,
+      "emailVerified": true,
+      "firstName": "Simon",
+      "lastName": "Sokolov",
+      "email": "s.sokolov@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-s.sokolov\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "t.takacs",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tara",
+      "lastName": "Takacs",
+      "email": "t.takacs@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ]
+    },
+    {
+      "username": "u.ulrich",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Uwe",
+      "lastName": "Ulrich",
+      "email": "u.ulrich@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-u.ulrich\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "v.varga",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Vera",
+      "lastName": "Varga",
+      "email": "v.varga@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-v.varga\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "w.weber",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Wim",
+      "lastName": "Weber",
+      "email": "w.weber@example.com",
+      "groups": [
+        "/xgrc-employee",
+        "/identity-admins"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-w.weber\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "y.zeller",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Yana",
+      "lastName": "Zeller",
+      "email": "y.zeller@example.com",
+      "groups": [
+        "/xgrc-employee"
+      ],
+      "credentials": [
+        {
+          "type": "otp",
+          "userLabel": "Phone",
+          "secretData": "{\"value\": \"evaluation-only-y.zeller\"}",
+          "credentialData": "{\"subType\": \"totp\", \"digits\": 6, \"counter\": 0, \"period\": 30, \"algorithm\": \"HmacSHA1\"}"
+        }
+      ]
+    },
+    {
+      "username": "backup",
+      "enabled": true,
+      "emailVerified": false,
+      "firstName": "",
+      "lastName": "",
+      "email": "backup@example.com"
+    },
+    {
+      "username": "c.martin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Camille",
+      "lastName": "Martin",
+      "email": "camille@studio-martin.example",
+      "groups": [
+        "/guests"
+      ]
+    }
+  ],
+  "eventsEnabled": true,
+  "enabledEventTypes": [
+    "LOGIN"
+  ],
+  "eventsExpiration": 7776000
+}
