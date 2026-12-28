@@ -1,0 +1,16 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':gitlab')
+    implementation project(':tickets')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testImplementation testFixtures(project(':tickets'))
+}
+
+application {
+    applicationName = 'tickets-gitlab'
+    mainClass = 'org.exploit.xgrc.tickets.gitlab.Application'
+}

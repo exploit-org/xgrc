@@ -1,0 +1,26 @@
+# Build from the repository root after ./gradlew :tickets-gitlab:installDist
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
+
+ARG XGRC_VERSION=dev
+ARG XGRC_REVISION=unknown
+
+LABEL name="xgrc-tickets-gitlab" \
+      version="${XGRC_VERSION}" \
+      summary="XGRC tickets for GitLab" \
+      description="Writes findings of an XGRC server as issues into one private GitLab project." \
+      io.k8s.display-name="XGRC tickets for GitLab" \
+      io.k8s.description="Writes findings of an XGRC server as issues into one private GitLab project." \
+      vcs-ref="${XGRC_REVISION}" \
+      org.opencontainers.image.title="xgrc-tickets-gitlab" \
+      org.opencontainers.image.version="${XGRC_VERSION}" \
+      org.opencontainers.image.revision="${XGRC_REVISION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+COPY tickets-gitlab/build/install/tickets-gitlab/lib/ /deployments/lib/
+
+WORKDIR /deployments
+USER 185
+
+ENTRYPOINT ["java", "-cp", "/deployments/lib/*", "org.exploit.xgrc.tickets.gitlab.Application"]
+CMD ["run"]
