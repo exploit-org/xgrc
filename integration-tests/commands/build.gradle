@@ -1,0 +1,19 @@
+dependencies {
+    testImplementation testFixtures(project(':integration-tests'))
+    testImplementation project(':catalog')
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+}
+
+apply from: rootProject.file('integration-tests/gradle/container-tests.gradle')
+
+// The images with the command lines of the clouds have about 3 GB, so nothing else depends on this.
+tasks.named('test') {
+    enabled = false
+}
+
+tasks.register('commandTest', Test) {
+    group = 'verification'
+    description = 'Runs the commands of the catalog with the command lines of the clouds against the Floci emulators.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+}
