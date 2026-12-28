@@ -1,0 +1,16 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation project(':gitlab')
+
+    testImplementation testFixtures(project(':contract'))
+    testImplementation testFixtures(project(':gitlab'))
+}
+
+application {
+    applicationName = 'collector-gitlab'
+    mainClass = 'org.exploit.xgrc.collector.gitlab.Application'
+}
