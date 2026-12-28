@@ -16,6 +16,7 @@ const COLLECTOR = 'src/main/java/org/exploit/xgrc/collector';
 /** Every code with which a collector says why it could not read everything. */
 export const REASON_FILES = [
   `collector/${COLLECTOR}/constant/IncompleteReason.java`,
+  `collector/${COLLECTOR}/constant/ProviderReason.java`,
   ...[
     ['aws', 'ExplorerReason'],
     ['aws', 'GapReason'],
