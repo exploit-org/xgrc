@@ -1,0 +1,447 @@
+controls:
+  - id: development.peer-review
+    area: Development
+    owner: technology
+    title: Code review
+    objective: Changes to the default branch need approval by a second person.
+    checks:
+      - id: github.review-required
+        title: Default branches require an approved pull request and block force pushes
+        label: Review required
+        action: Require code review
+        why: One person can change the code alone, or overwrite its history.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Adds a ruleset. Those that exist stay as they are
+              gh api --method POST repos/${item}/rulesets --input - <<'JSON'
+              {
+                "name": "Review required",
+                "target": "branch",
+                "enforcement": "active",
+                "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+                "rules": [
+                  { "type": "non_fast_forward" },
+                  {
+                    "type": "pull_request",
+                    "parameters": {
+                      "required_approving_review_count": 1,
+                      "dismiss_stale_reviews_on_push": false,
+                      "require_code_owner_review": false,
+                      "require_last_push_approval": false,
+                      "required_review_thread_resolution": false
+                    }
+                  }
+                ]
+              }
+              JSON
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "github_repository_ruleset" "review" {
+                name        = "Review required"
+                repository  = "${item/2}"
+                target      = "branch"
+                enforcement = "active"
+
+                conditions {
+                  ref_name {
+                    include = ["~DEFAULT_BRANCH"]
+                    exclude = []
+                  }
+                }
+
+                rules {
+                  non_fast_forward = true
+
+                  pull_request {
+                    required_approving_review_count = 1
+                  }
+                }
+              }
+          - name: GitHub
+            kind: steps
+            text: |
+              In GitHub, open the repository settings > Rulesets > New ruleset > New branch ruleset
+              Set the enforcement status to Active and target the default branch
+              Require a pull request with at least 1 approval
+              Keep Block force pushes enabled
+              Private repositories need a paid GitHub plan
+        placeholders:
+          item: owner and name of the repository
+          item/2: name of the repository
+        care: "Nobody can push to the default branch directly, also no release bot. Somebody who works alone cannot merge."
+        fact: github.repositories
+        expression: pullRequestRequired && requiredApprovals >= 1 && !forcePushAllowed
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Add a branch ruleset that requires one approval and blocks force pushes.
+        examples:
+          proven: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+          broken:
+            - { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: false, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+            - { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 0, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+            - { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: true, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+      - id: gitlab.direct-push-blocked
+        title: Default branches in GitLab change only through merge requests
+        label: Merge request required
+        action: Block direct pushes
+        why: A change can get into the code without anybody else seeing it.
+        severity: low
+        fixes:
+          - name: New rule
+            kind: code
+            language: shell
+            text: |
+              # For a branch without protection. If it has one, GitLab answers 409 and changes nothing
+              # 0 is nobody and 30 is developers and maintainers. On a server of your own, write its address in place of gitlab.com
+              glab api --hostname ${server} --method POST projects/:project/protected_branches --placeholder project=${item} --raw-field name=${defaultBranch} --field push_access_level=0 --field merge_access_level=30 --field allow_force_push=false
+          - name: Premium
+            kind: code
+            language: shell
+            text: |
+              # For a branch with protection, with GitLab Premium. Shows the numbers under push_access_levels
+              glab api --hostname ${server} projects/:project/protected_branches/:target --placeholder project=${item} --placeholder target=${defaultBranch}
+              # Give each of these numbers an entry, with commas between them
+              glab api --hostname ${server} --method PATCH projects/:project/protected_branches/:target --placeholder project=${item} --placeholder target=${defaultBranch} --field allow_force_push=false --field 'allowed_to_push=[{"id": '<number>', "access_level": 0}]'
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # Needs GitLab Premium
+              resource "gitlab_branch_protection" "main" {
+                project          = "${item}"
+                branch           = "${defaultBranch}"
+                allow_force_push = false
+                allowed_to_push  = [{ access_level = "no one" }]
+                allowed_to_merge = [{ access_level = "developer" }]
+              }
+          - name: GitLab
+            kind: steps
+            text: |
+              In GitLab, open the project > Settings > Repository > Branch rules
+              Next to the default branch, choose View details, or add a rule for it
+              Set Allowed to push and merge to No one
+              Turn off Allowed to force push
+              Check every rule that matches the branch, such as * or main*. The most permissive one counts
+        placeholders:
+          defaultBranch: default branch
+          item: path of the project
+          server: address of the server
+        care: "Nobody can push to the default branch directly, also no release job. Changes need a merge request."
+        fact: gitlab.projects
+        expression: "!directPushAllowed && !forcePushAllowed"
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Protect the default branch, so that nobody can push to it.
+        examples:
+          proven: { server: gitlab.example.com, project: "gitlab:project/1", defaultBranch: main, visibility: private, directPushAllowed: false, forcePushAllowed: false, pipelineRequired: true }
+          broken:
+            - { server: gitlab.example.com, project: "gitlab:project/1", defaultBranch: main, visibility: private, directPushAllowed: true, forcePushAllowed: false, pipelineRequired: true }
+            - { server: gitlab.example.com, project: "gitlab:project/1", defaultBranch: main, visibility: private, directPushAllowed: false, forcePushAllowed: true, pipelineRequired: true }
+      - id: gitlab.approval-required
+        title: Merge requests in GitLab need the approval of a second person
+        label: Approval required in GitLab
+        action: Require an approval
+        why: The author can merge a change that nobody else has looked at.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Needs GitLab Premium or Ultimate. If GitLab already has such a rule, change its number in the settings
+              glab api --hostname ${server} --method POST projects/:project/approval_rules --placeholder project=${item} --raw-field name=Approval --raw-field rule_type=any_approver --field approvals_required=1
+              glab api --hostname ${server} --method POST projects/:project/approvals --placeholder project=${item} --field merge_requests_author_approval=false --field disable_overriding_approvers_per_merge_request=true
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              # Needs GitLab Premium or Ultimate
+              resource "gitlab_project_approval_rule" "main" {
+                project            = "${item}"
+                name               = "Approval"
+                rule_type          = "any_approver"
+                approvals_required = 1
+              }
+
+              resource "gitlab_project_level_mr_approvals" "main" {
+                project                                        = "${item}"
+                merge_requests_author_approval                 = false
+                disable_overriding_approvers_per_merge_request = true
+              }
+          - name: GitLab
+            kind: steps
+            text: |
+              This needs GitLab Premium or Ultimate
+              In GitLab, open the project > Settings > Merge requests > Merge request approvals
+              Add an approval rule with at least 1 required approval for the default branch
+              Select Prevent approval by merge request creator and Prevent editing approval rules in merge requests
+        placeholders:
+          item: path of the project
+          server: address of the server
+        care: "Somebody who works alone on the project cannot merge anymore."
+        fact: gitlab.approvals
+        expression: requiredApprovals >= 1 && !authorCanApprove && !authorCanLower
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Require one approval that the author can neither give nor turn off.
+        examples:
+          proven: { server: gitlab.example.com, project: "gitlab:project/1", requiredApprovals: 1, authorCanApprove: false, authorCanLower: false }
+          broken:
+            - { server: gitlab.example.com, project: "gitlab:project/1", requiredApprovals: 0, authorCanApprove: false, authorCanLower: false }
+            - { server: gitlab.example.com, project: "gitlab:project/1", requiredApprovals: 1, authorCanApprove: true, authorCanLower: false }
+            - { server: gitlab.example.com, project: "gitlab:project/1", requiredApprovals: 1, authorCanApprove: false, authorCanLower: true }
+
+  - id: development.tested-changes
+    area: Development
+    owner: technology
+    title: Required status checks
+    objective: Changes merge only after automated checks pass.
+    checks:
+      - id: github.status-checks
+        title: Default branches require passing status checks
+        label: Status checks required
+        action: Require status checks
+        why: A change can be merged although the tests failed or never ran.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Shows the names of the checks of the newest commit
+              gh api repos/${item}/commits/${defaultBranch}/check-runs --jq '.check_runs[].name'
+              # Adds a ruleset. Those that exist stay as they are. Write a name with blanks in quotes
+              printf '{"name": "Checks required", "target": "branch", "enforcement": "active", "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [{"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false, "required_status_checks": [{"context": "%s"}]}}]}' <name of the check> | gh api --method POST repos/${item}/rulesets --input -
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "github_repository_ruleset" "checks" {
+                name        = "Checks required"
+                repository  = "${item/2}"
+                target      = "branch"
+                enforcement = "active"
+
+                conditions {
+                  ref_name {
+                    include = ["~DEFAULT_BRANCH"]
+                    exclude = []
+                  }
+                }
+
+                rules {
+                  required_status_checks {
+                    required_check {
+                      context = "<name of the check>"
+                    }
+                  }
+                }
+              }
+          - name: GitHub
+            kind: steps
+            text: |
+              In GitHub, open the repository settings > Rulesets and select the ruleset of the default branch
+              Select Require status checks to pass
+              Add the check that runs your tests and save
+        placeholders:
+          defaultBranch: default branch
+          item: owner and name of the repository
+          item/2: name of the repository
+        care: "With a wrong name, or a check that does not run on every pull request, nothing can be merged."
+        fact: github.repositories
+        expression: statusChecksRequired
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Require at least one status check, such as the test workflow.
+        examples:
+          proven: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+          broken: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: false, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+      - id: gitlab.pipeline-required
+        title: Merge requests in GitLab need a successful pipeline
+        label: Pipeline required
+        action: Require a successful pipeline
+        why: A change can be merged although the tests failed or never ran.
+        severity: low
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              glab api --hostname ${server} --method PUT projects/:project --placeholder project=${item} --field only_allow_merge_if_pipeline_succeeds=true --field allow_merge_on_skipped_pipeline=false
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "gitlab_project" "main" {
+                # Keep your other arguments
+                only_allow_merge_if_pipeline_succeeds = true
+                allow_merge_on_skipped_pipeline       = false
+              }
+          - name: GitLab
+            kind: steps
+            text: |
+              In GitLab, open the project > Settings > Merge requests > Merge checks
+              Select Pipelines must succeed
+              Clear Skipped pipelines are considered successful and save
+        placeholders:
+          item: path of the project
+          server: address of the server
+        care: "A merge request without any pipeline cannot be merged anymore."
+        fact: gitlab.projects
+        expression: pipelineRequired
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Allow merges only after a successful pipeline.
+        examples:
+          proven: { server: gitlab.example.com, project: "gitlab:project/1", defaultBranch: main, visibility: private, directPushAllowed: false, forcePushAllowed: false, pipelineRequired: true }
+          broken: { server: gitlab.example.com, project: "gitlab:project/1", defaultBranch: main, visibility: private, directPushAllowed: false, forcePushAllowed: false, pipelineRequired: false }
+
+  - id: development.leaked-secrets
+    area: Development
+    owner: technology
+    title: Secret scanning
+    objective: Credentials committed to a repository are detected.
+    checks:
+      - id: github.secret-scanning
+        title: Secret scanning is enabled in every repository
+        label: Secret scanning enabled
+        action: Enable secret scanning
+        why: If somebody commits a password or a key, GitHub warns nobody.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # A private repository needs the paid GitHub Secret Protection first
+              gh repo edit ${item} --enable-secret-scanning
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "github_repository" "main" {
+                # Keep your other arguments. A private repository needs the paid GitHub Secret Protection
+                security_and_analysis {
+                  secret_scanning {
+                    status = "enabled"
+                  }
+                }
+              }
+          - name: GitHub
+            kind: steps
+            text: |
+              In GitHub, open the repository settings > Advanced Security
+              Next to Secret Protection, choose Enable and confirm
+              Private repositories need the paid GitHub Secret Protection
+        placeholders:
+          item: owner and name of the repository
+        fact: github.repositories
+        expression: secretScanningEnabled
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Enable secret scanning for the repository or the organization.
+        examples:
+          proven: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+          broken: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: false, vulnerabilityAlertsEnabled: true }
+      - id: gitlab.secret-detection
+        title: Secret detection runs in every GitLab project
+        label: Secret detection active
+        action: Enable secret detection
+        why: If somebody commits a password or a key, GitLab warns nobody.
+        severity: medium
+        fixes:
+          - name: Push protection
+            kind: code
+            language: shell
+            text: |
+              # Needs GitLab Ultimate. GitLab then rejects a push with a secret in it
+              glab api --hostname ${server} --method PUT projects/:project/security_settings --placeholder project=${item} --field secret_push_protection_enabled=true
+          - name: GitLab
+            kind: steps
+            text: |
+              In GitLab, open the project > Secure > Security configuration
+              Next to Pipeline secret detection, choose Configure with a merge request and merge it
+              On GitLab Free, add the template Jobs/Secret-Detection.gitlab-ci.yml to .gitlab-ci.yml
+              With GitLab Ultimate, also turn on Secret push protection
+        placeholders:
+          item: path of the project
+          server: address of the server
+        fact: gitlab.scans
+        expression: secretDetection
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Run secret detection in the pipeline of the default branch, or turn on push protection.
+        examples:
+          proven: { server: gitlab.example.com, project: "gitlab:project/1", secretDetection: true, dependencyScanning: true }
+          broken: { server: gitlab.example.com, project: "gitlab:project/1", secretDetection: false, dependencyScanning: true }
+
+  - id: development.vulnerable-dependencies
+    area: Development
+    owner: technology
+    title: Dependency vulnerability alerts
+    objective: Known vulnerabilities in dependencies are reported.
+    checks:
+      - id: github.vulnerability-alerts
+        title: Dependabot alerts are enabled in every repository
+        label: Dependency alerts enabled
+        action: Enable Dependabot alerts
+        why: If a library in use has a known security hole, GitHub warns nobody.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              # Also turns on the dependency graph
+              gh api --method PUT repos/${item}/vulnerability-alerts
+          - name: Terraform
+            kind: code
+            language: terraform
+            text: |
+              resource "github_repository_vulnerability_alerts" "main" {
+                repository = "${item/2}"
+                enabled    = true
+              }
+          - name: GitHub
+            kind: steps
+            text: |
+              In GitHub, open the repository settings > Advanced Security
+              Next to Dependabot alerts, choose Enable
+        placeholders:
+          item: owner and name of the repository
+          item/2: name of the repository
+        fact: github.repositories
+        expression: vulnerabilityAlertsEnabled
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Enable Dependabot alerts for the repository or the organization.
+        examples:
+          proven: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: true }
+          broken: { repository: "github:repository/1", defaultBranch: main, isPrivate: true, pullRequestRequired: true, requiredApprovals: 1, statusChecksRequired: true, forcePushAllowed: false, secretScanningEnabled: true, vulnerabilityAlertsEnabled: false }
+      - id: gitlab.dependency-scanning
+        title: Dependency scanning runs in every GitLab project
+        label: Dependency scanning active
+        action: Enable dependency scanning
+        why: If a library in use has a known security hole, GitLab warns nobody.
+        severity: medium
+        fixes:
+          - name: GitLab
+            kind: steps
+            text: |
+              With GitLab Ultimate, add the template Jobs/Dependency-Scanning.v2.gitlab-ci.yml to .gitlab-ci.yml. It needs GitLab 19 or later
+              Without it, run another scanner in the pipeline of the default branch
+              Publish its result as the report artifact dependency_scanning, so that GitLab knows about it
+        fact: gitlab.scans
+        expression: dependencyScanning
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Scan the dependencies in the pipeline of the default branch and publish the report.
+        examples:
+          proven: { server: gitlab.example.com, project: "gitlab:project/1", secretDetection: true, dependencyScanning: true }
+          broken: { server: gitlab.example.com, project: "gitlab:project/1", secretDetection: true, dependencyScanning: false }
