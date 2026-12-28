@@ -1,0 +1,339 @@
+# Catalog
+
+Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of YAML files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. The server refuses to start with a catalog that has an error, and the message gives the reason.
+
+## Add a framework
+
+A framework doesn't need code. Each requirement links to controls:
+
+```yaml
+frameworks:
+  - id: customer-baseline
+    name: Customer baseline
+    version: "1"
+    auditModel: attestation
+    startsInUse: false
+    applicabilityStatement: false
+    sections:
+      - id: access
+        title: Access
+        optional: false
+        excludable: true
+        requirements:
+          - id: "1"
+            summary: People sign in with MFA.
+            needs: [access.mfa]
+            helps: [task.access-review]
+```
+
+| Field | Meaning |
+| --- | --- |
+| `auditModel` | `attestation` when an auditor writes a report, `certification` when an auditor issues a certificate |
+| `startsInUse` | Whether a new installation works by this framework. The company can change it |
+| `applicabilityStatement` | `true` when the company needs a statement of applicability for this framework |
+| `needs` | Controls that the requirement can't do without. When one fails, the requirement fails |
+| `helps` | Controls that support it. Their failure doesn't break the requirement |
+
+Use `needs` only for what an auditor would expect exactly there. A requirement may have no control at all. XGRC then says that nothing proves it.
+
+`optional: true` lets the company choose whether the section is audited. `excludable: true` lets it leave out single requirements with a reason. See [Choose the scope](audit-preparation.md#choose-the-scope).
+
+Write summaries in your own words. The texts of ISO standards and the AICPA criteria are under copyright.
+
+## Add a check
+
+A check applies a [CEL](https://cel.dev) expression to each item of a fact:
+
+```yaml
+controls:
+  - id: data.long-backups
+    area: Data
+    owner: technology
+    title: Long backups for databases
+    objective: A deleted database can be restored a month later.
+    checks:
+      - id: aws.rds-backups-30
+        title: Every RDS database keeps backups for 30 days
+        label: Backups for 30 days
+        action: Keep backups for 30 days
+        why: A mistake that is noticed after some weeks can no longer be undone.
+        severity: medium
+        fixes:
+          - name: Command
+            kind: code
+            language: shell
+            text: |
+              aws rds modify-db-instance --region ${region} \
+                --db-instance-identifier ${item} \
+                --backup-retention-period 30 --apply-immediately
+          - name: Console
+            kind: steps
+            text: |
+              Open ${item} in RDS and choose Modify
+              Set the backup retention period to 30 days
+        placeholders: { region: region, item: name of the database }
+        care: Turning backups on for the first time causes a short outage.
+        fact: aws.rds.instances
+        expression: readReplica || backupRetentionDays >= 30
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Set the backup retention period to 30 days.
+        examples:
+          proven: { arn: "arn:aws:rds:eu-west-1:123456789012:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 30, publiclyAccessible: false, readReplica: false }
+          broken: { arn: "arn:aws:rds:eu-west-1:123456789012:db:orders", tagOwner: "", tagApplication: "", cluster: "", engine: postgres, storageEncrypted: true, backupRetentionDays: 7, publiclyAccessible: false, readReplica: false }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `expression` | Uses the attributes of the fact and `observedAt`, the time of the observation |
+| `label`, `action` | Short texts for people. `label` is the protection in a few words. `action` is the button when it fails |
+| `why` | What can happen while the check fails, as a fact. It's one sentence with at most 100 characters. When the harm needs something else too, the sentence says it. For something that the provider always does, it says what would be different |
+| `severity` | `critical`, `high`, `medium`, or `low`. The method of the company says how many days each may take |
+| `fixes`, `placeholders`, `care` | How to repair it. See [Write a fix](#write-a-fix) |
+| `appliesTo` | A CEL condition that selects the items to check. When it is missing, each item is checked |
+| `quantifier` | `every` item must pass, or `any` one item is enough. The default is `every` |
+| `maxAge` | How long one observation proves the check, such as `P2D` for two days |
+| `whenEmpty` | What a complete answer without items means. See the next table |
+| `examples` | One item that passes and one or more that fail. With several conditions, list a failing item for each one, so that nobody can drop a condition by mistake. The catalog doesn't load when the check gives another answer |
+
+A check says what is true now. Work that was done late passes, because nobody can change the past. Delays belong to the history. So check for work that is still open after its due date.
+
+| `whenEmpty` | Meaning | Example |
+| --- | --- | --- |
+| `proves` | The danger itself is absent | An account without long-lived keys |
+| `nothing` | There is nothing to protect. This is no success | An account without databases |
+| `breaks` | The protection is missing | An account without an audit trail |
+| `unknown` | Nobody has recorded anything yet | A policy that isn't written |
+
+### Write a fix
+
+`fixes` lists the ways to repair a failure, with the best one first. Usually that's a command, then Terraform, then the steps in the console.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | The name of the tab, with two words at most |
+| `kind` | `code` for something to copy, or `steps` for work by hand with one step on each line |
+| `language` | `shell` or `terraform`. Only for `code` |
+| `when` | The items that this fix is for. Leave it out when it fits all of them |
+| `text` | What to do. It can have places such as `${item}` |
+
+A command does only what its title says and never deletes data. Take it from the documentation of the vendor. A fix never has a secret. In `care`, say in one line what the repair can break.
+
+`./gradlew :integration-tests:commands:commandTest` runs the commands with the command lines of the clouds against emulators. It needs Docker and about 3 GB for the images, so no other task runs it. Add each new command to one of the lists in `CheckedCommands`.
+
+Some fixes fit only one kind of item, such as the command for one of several databases. `when` names a place and the values that fit, such as `when: { engine: [postgresql] }` or `when: { item/1: [folders] }`. With several places, each one has to fit. People don't see a fix for something else. When the item is unknown, they see all of them.
+
+XGRC also leaves out a command or Terraform with a place for an attribute that is empty. For a database outside a cluster, the name of the cluster is empty. So each check needs one fix that always fits, such as the steps in the console.
+
+XGRC fills in the places with what the source reported:
+
+| Place | Value |
+| --- | --- |
+| `${item}` | The ID of the failed item, such as the name of a bucket |
+| `${userName}` | The attribute of the fact with this name. Its type is `string`, `integer`, `identity`, or `alias` |
+| `${region}` | The region of the observation. Only for facts of AWS. For other clouds, take a part of the item or an attribute |
+| `${account}` | The account, organization, or group of the observation. Only for facts of AWS, Azure, GitHub, GitLab, and Oracle Cloud |
+| `${item/2}` | The second part of a value with slashes. `${item/-1}` is the last part. A slash at the start doesn't count |
+
+`placeholders` has a text for each place, such as `item: name of the bucket`. The fix shows it as `<name of the bucket>` in two situations: when the value is missing, or when it isn't safe to paste.
+
+Anybody can choose the name of a cloud resource, so only plain values get into a fix. They have letters, digits, and the characters `._/:@+=-`, and begin with a letter or a digit. A value with `://` or with `..` between slashes stays out too.
+
+In Terraform, name the resource without `${...}`, because the catalog refuses a place that nothing fills.
+
+## Areas
+
+Each control has an `owner`, which is one of five areas: `technology`, `people`, `contracts`, `security`, or `decisions`. The person who looks after the area answers for the control while it has no owner of its own. The `area` of a control is only a heading, such as "Access."
+
+A task belongs to the area of the control `task.<topic>`, and a policy to the area of `policy.<topic>`. The kinds of data in `method` have an `owner` too. The names of the areas are in `templates/areas.yaml`. The IDs are permanent, because the ledger has them.
+
+## Connect a fact to assets
+
+`asset` puts what a fact describes into the inventory. A fact without it describes no asset.
+
+| Setting | Meaning |
+| --- | --- |
+| `type` | The type of the asset. Leave it out when each item gives its own type |
+| `by: item` | Each item is an asset. The fact needs one attribute with the type `identity` |
+| `by: scope` | The whole observation is about one asset. Its name is the scope up to the first slash |
+| `local: true` | Only this source knows the name in the scope, such as a hostname. The same name in another source is another asset |
+| `names` | Attributes with a name for people, the best first. Without a value, the item ID is the name |
+| `tag` | The attribute with the name of the system that the asset belongs to |
+| `owner` | The attribute with the person or team that looks after it |
+
+With `restorePoints: true`, the recovery rules read the restore points of a cloud. Such a fact has exactly one `identity`, and the attributes `restorable`, `latestRestorableAt`, and `stopped`.
+
+A database with tags has `asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }`.
+
+The types are `database`, `file_store`, `service`, `server`, `entry_point`, `code`, and `account`. A service runs code without a machine of its own, such as a function.
+
+These attribute types help to recognize an asset:
+
+| Type | Meaning |
+| --- | --- |
+| `identity` | Names one asset in the world, such as an ARN. It can't be empty. Reports with the same identity are about the same asset |
+| `alias` | Another exact name that a different source can know, such as the ID of a virtual machine. It may be empty |
+| `asset_type` | The type of the item, for facts with assets of different types |
+
+An observation with another value in an `asset_type` attribute is rejected. Don't use a name that two things can share as an `identity` or an `alias`, because XGRC joins them without asking.
+
+## Add a source of accounts
+
+XGRC finds out who has which account by comparing lists from several sources. A fact with `accounts: true` is such a list. Each item is one account, and the item ID is the permanent number at the provider. Never use a name or an email address as the ID, because both can pass to somebody else.
+
+```yaml
+facts:
+  - id: bitbucket.members
+    title: People with an account in Bitbucket
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+```
+
+The catalog loads only when the attributes are exactly these, each of the type `string`:
+
+| Attribute | Value |
+| --- | --- |
+| `kind` | `person`, `guest`, `service`, or `unknown`. Use `service` only when the provider itself says that a program uses the account |
+| `state` | `active`, `suspended`, or `deleted` |
+| `administrator` | `yes`, `no`, or `unknown` |
+| `secondFactor` | `on`, `off`, or `unknown` |
+| `createdAt`, `lastSignInAt` | A time such as `2026-12-01T00:00:00Z`, or empty when nobody knows |
+| `linkIssuer`, `linkId` | The place and number of the same account in another directory, or both empty. Fill them only when the provider stores this exact number |
+| `profileDigest` | Stands for the name and the address. The shared code of the collectors adds it |
+
+To add a source:
+
+1. Add the fact. Its ID starts with the kind of the source.
+2. Write a collector that reads all accounts. When a page is missing, report the answer as incomplete.
+3. Set the query parameter `issuer` to the place that the numbers belong to. A link from another source must have the same value in `linkIssuer`.
+4. Return names and addresses apart from the facts. They go to the server separately and never enter the ledger.
+
+Say `unknown` when the provider doesn't tell something. Don't guess.
+
+Then the account counts in `access.leavers` and `access.account-owners` without another check. Only a source of the kind `directory` says who works for the company. An account from another source belongs to nobody until an exact link or a person's word connects it.
+
+## Add templates
+
+Templates are starting points for tasks, risks, and policies. They don't change any status. The built-in ones are in the directory `templates`:
+
+| File | Content |
+| --- | --- |
+| `areas.yaml` | The names of the five areas |
+| `blanks.yaml` | The places in policies that somebody has to fill in |
+| `incidents.yaml` | Severity levels and notification duties |
+| `method.yaml` | The default method, the kinds of data, and the questions about the scope |
+| `policies.yaml` | The policies |
+| `retention.yaml` | How long content stays |
+| `risks.yaml` | Common risks with the controls that reduce them |
+| `tasks.yaml` | Repeated work with intervals, sessions, steps, and examples of proof |
+| `topics.yaml` | The questions that a policy about each topic must answer |
+
+```yaml
+controls:
+  - id: task.key-ceremony
+    area: Keys
+    owner: technology
+    title: Replacement of the signing key
+    objective: The signing key is replaced every year.
+    checks:
+      - id: register.task-key-ceremony
+        title: The signing key was replaced on time
+        label: New signing key
+        action: Replace the signing key
+        why: If the old key leaked, somebody else can still sign with it.
+        severity: medium
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              Create the new key
+              Change the programs
+              Destroy the old key
+        fact: register.tasks
+        appliesTo: topic == "key-ceremony" && (done || dueBy <= observedAt)
+        expression: done && dueBy > observedAt
+        maxAge: P2D
+        whenEmpty: unknown
+        remediation: Replace the key and record the result.
+        examples:
+          proven: { topic: key-ceremony, done: true, dueBy: "2027-01-01T00:00:00Z" }
+          broken: { topic: key-ceremony, done: true, dueBy: "2026-01-01T00:00:00Z" }
+taskTemplates:
+  - topic: key-ceremony
+    title: Replace the signing key
+    purpose: An old key has more chances to leak.
+    intervalMonths: 12
+    session: leadership-hour
+    steps: [Create the new key, Change the programs, Destroy the old key]
+    accepted: [A dated note with both key IDs and the people]
+    rejected: [A note without a date]
+riskTemplates:
+  - id: lost-signing-key
+    title: The signing key is lost
+    description: Nobody can publish a new version of the product.
+    first: false
+    assets: [code]
+    protections:
+      - { controlId: task.instructions-check, key: true }
+    question: How long would customers wait for a new version?
+    blind: Copies of the key; People who can open them
+```
+
+| Field | Meaning |
+| --- | --- |
+| `intervalMonths` | 1, 3, 6, or 12 |
+| `session` | Tasks with the same session fit into one meeting. Give them the same interval |
+| `accepted`, `rejected` | Proof that auditors usually take, and proof that they often turn down |
+| `first` | `true` for risks that nearly every company has |
+| `assets` | The asset types that the risk usually threatens |
+| `protections` | Controls that reduce the risk. Without a `key` control that works, it doesn't get smaller |
+| `question` | Helps to estimate the cost of one event |
+| `blind` | What the linked controls don't see, separated by semicolons |
+
+A task proves something only with a control that looks for its topic in the fact `register.tasks`. The control has the ID `task.<topic>`, and the catalog doesn't load without it. Use the same steps in the check and in the template.
+
+Policy templates are under `policyTemplates`. Copy one from `templates/policies.yaml` and give it a new `id` and `prefix`.
+
+| Field | Meaning |
+| --- | --- |
+| `first` | `true` for the policies to write first |
+| `topics` | What the policy covers. Each topic must be in `policyTopics` |
+| `answers` | For each question of these topics, the statement that answers it. The catalog doesn't load when one is missing |
+| `audience` | Who has to read it: `EVERYBODY`, `ENGINEERS`, or `OWNERS` |
+| `why` | One or two sentences about the reason for a section |
+
+A place such as `[[company]]` must be filled in before approval. `policyBlanks` explains each of these places:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | The text between the brackets |
+| `unit` | `hours` or `days` when the value is a number |
+| `fill` | `company_name` or `owner_name` when XGRC knows the value |
+| `area` | The area whose owner fills the place. Without `fill`, this person is only suggested |
+| `usual` | Values to choose with one click. `{domain}` stands for the domain of the company |
+
+`policyTopics` has the questions for each topic. Ask about things that an ordinary policy says, because companies also bring their own documents. `hints` are beginnings of words or phrases in lower case. They help to find the answer, and a person decides.
+
+`scopeQuestions` ask about the company, such as whether it has an office. `whenNo` lists the requirements that usually don't apply then, with a draft of the reason.
+
+There is exactly one `method` in a catalog, so your own files can't add another. It has the scales for risks, the classes of data, and the kinds of data that a new installation starts with. `dataClass` is the ID of a class. `downtime` has two limits in minutes: up to `criticalUpTo` a system is critical, and up to `importantUpTo` it's important. `dueDays` says how many days a repair may take for each severity. A company changes all of this in XGRC. See [The method](risks.md#the-method).
+
+`incidentRules` has the severity levels and the notification duties that a new installation starts with. A catalog has exactly one. The IDs of levels and duties are permanent.
+
+| Field of a duty | Meaning |
+| --- | --- |
+| `whom` | Who must be notified |
+| `note` | On which role, sector, or contract the duty depends |
+| `minutes` | The deadline. `null` when the law only says "without undue delay" |
+| `startsAt` | `AWARE` when the company is reasonably certain of the breach. `NOTICED` when somebody first noticed the problem |
+| `when` | Conditions that must all hold. `personalData: true` leaves out incidents without personal data. `systems` lists the affected systems, and an empty list means all. `minSeverity` leaves out milder incidents |
+| `inUse` | Whether the duty counts in a new installation |
+
+The presets are a starting point and no legal advice. Ask a lawyer which duties apply to your company. XGRC counts the time, and never says that nobody has to be notified.
+
+`retention` has the months that XGRC keeps files and private texts: `files` for proof, `incidents` for content of incidents, and `leavers` for names of people who left. `null` means that nothing is deleted.
+
+## Change a fact
+
+Facts list the attributes that may leave a source. A new fact needs a collector that reads it. After release, don't change the attributes of a fact. Give the new set another ID, because older observations are checked against their definition.
