@@ -1,0 +1,43 @@
+facts:
+  - id: aws.billing.alerts
+    title: Billing alerts of the account
+    attributes:
+      enabled: boolean
+controls:
+  - id: company.billing-alerts
+    area: Operations
+    owner: technology
+    title: Billing alerts
+    objective: Unusual spending is noticed on the same day.
+    checks:
+      - id: company.billing-alerts-on
+        title: Billing alerts are on
+        label: "Billing alerts"
+        action: "Turn on billing alerts"
+        why: "High costs are noticed only when the bill arrives."
+        severity: medium
+        fixes: [{ name: Console, kind: steps, text: Open the billing settings }]
+        fact: aws.billing.alerts
+        expression: enabled
+        maxAge: P2D
+        whenEmpty: breaks
+        remediation: Turn on billing alerts.
+        examples:
+          proven: { enabled: true }
+          broken: { enabled: false }
+frameworks:
+  - id: company
+    name: Company rules
+    version: "1"
+    auditModel: attestation
+    startsInUse: true
+    applicabilityStatement: false
+    sections:
+      - id: all
+        title: All rules
+        optional: false
+        excludable: false
+        requirements:
+          - id: "R1"
+            summary: "Spending is watched."
+            needs: [company.billing-alerts]
