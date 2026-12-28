@@ -1,0 +1,55 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
+    implementation 'software.amazon.awssdk:identitystore'
+    implementation 'software.amazon.awssdk:ssoadmin'
+    implementation 'software.amazon.awssdk:sts'
+    implementation 'software.amazon.awssdk:url-connection-client'
+
+    testImplementation project(':assessment')
+    testImplementation testFixtures(project(':connection'))
+    testImplementation testFixtures(project(':contract'))
+    testImplementation 'org.testcontainers:testcontainers'
+}
+
+configurations.configureEach {
+    exclude group: 'software.amazon.awssdk', module: 'apache-client'
+    exclude group: 'software.amazon.awssdk', module: 'apache5-client'
+    exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+}
+
+application {
+    applicationName = 'collector-directory'
+    mainClass = 'org.exploit.xgrc.collector.directory.Application'
+    // The AWS SDK logs through SLF4J. Without a provider its log goes nowhere, and only the startup notice is hidden.
+    applicationDefaultJvmArgs = ['-Dslf4j.internal.verbosity=ERROR']
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}
+
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'keycloak' }
+}
+
+tasks.register('keycloakTest', Test) {
+    group = 'verification'
+    description = 'Reads a real Keycloak in a container. Needs Docker.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'keycloak' }
+    outputs.upToDateWhen { false }
+
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        def colima = "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
+        environment 'DOCKER_HOST', System.getenv('DOCKER_HOST') ?: colima
+        environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE',
+                System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE') ?: '/var/run/docker.sock'
+        environment 'TESTCONTAINERS_HOST_OVERRIDE', System.getenv('TESTCONTAINERS_HOST_OVERRIDE') ?: '127.0.0.1'
+    }
+}
