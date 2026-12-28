@@ -1,0 +1,103 @@
+[
+  {
+    "action": "iam:ListUsers",
+    "resource": "*",
+    "reason": "Finds the IAM users. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "iam:GetLoginProfile",
+    "resource": "arn:${partition}:iam::${account}:user/*",
+    "reason": "Shows whether a user has a console password. The answer never contains the password"
+  },
+  {
+    "action": "iam:ListMFADevices",
+    "resource": "arn:${partition}:iam::${account}:user/*",
+    "reason": "Shows whether a user has MFA"
+  },
+  {
+    "action": "iam:ListAccessKeys",
+    "resource": "arn:${partition}:iam::${account}:user/*",
+    "reason": "Gives the ID, status, and age of access keys. The answer never contains the secret key"
+  },
+  {
+    "action": "iam:GetAccountSummary",
+    "resource": "*",
+    "reason": "Shows whether the root user has a password, MFA, and access keys. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "s3:ListAllMyBuckets",
+    "resource": "*",
+    "reason": "Finds the buckets, not the files in them. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "s3:GetBucketPublicAccessBlock",
+    "resource": "arn:${partition}:s3:::*",
+    "reason": "Reads the public access block of each bucket. Bucket names are not known in advance"
+  },
+  {
+    "action": "s3:GetAccountPublicAccessBlock",
+    "resource": "*",
+    "reason": "Reads the public access block of the whole account. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "s3:GetBucketTagging",
+    "resource": "arn:${partition}:s3:::*",
+    "reason": "Reads the tags of each bucket. The collector keeps only Owner and Application, which suggest who is responsible and which system the bucket belongs to"
+  },
+  {
+    "action": "ec2:GetEbsEncryptionByDefault",
+    "resource": "*",
+    "reason": "Shows whether new EBS volumes are encrypted. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "ec2:DescribeVolumes",
+    "resource": "*",
+    "reason": "Shows whether each disk is encrypted, which the server itself cannot see. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "ec2:DescribeSecurityGroupRules",
+    "resource": "*",
+    "reason": "Lists inbound firewall rules. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "ec2:GetManagedPrefixListEntries",
+    "resource": "arn:${partition}:ec2:*:*:prefix-list/*",
+    "reason": "Shows the address ranges of the prefix lists in these rules. AWS and other accounts can own a list"
+  },
+  {
+    "action": "rds:DescribeDBInstances",
+    "resource": "arn:${partition}:rds:*:${account}:db:*",
+    "reason": "Reads encryption, backup, and public access settings of databases, and the time to which each can be restored"
+  },
+  {
+    "action": "rds:DescribeDBClusters",
+    "resource": "arn:${partition}:rds:*:${account}:cluster:*",
+    "reason": "Reads the time to which each Aurora or Multi-AZ cluster can be restored. A cluster and not its instances has it"
+  },
+  {
+    "action": "cloudtrail:DescribeTrails",
+    "resource": "*",
+    "reason": "Finds the audit trails. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "cloudtrail:GetTrailStatus",
+    "resource": "arn:${partition}:cloudtrail:*:*:trail/*",
+    "reason": "Shows whether a trail is recording. An organization trail belongs to another account"
+  },
+  {
+    "action": "resource-explorer-2:GetIndex",
+    "resource": "*",
+    "reason": "Shows whether the list of resources is complete. AWS has no narrower resource for this call"
+  },
+  {
+    "action": "resource-explorer-2:GetView",
+    "resource": "${view}",
+    "reason": "Shows whether the view hides something"
+  },
+  {
+    "action": "resource-explorer-2:Search",
+    "resource": "*",
+    "operation": "ListResources",
+    "reason": "Lists databases, functions, load balancers, and other resources. The API reference requires all resources for the ListResources operation, so the condition allows only this operation"
+  }
+]
