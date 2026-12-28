@@ -1,0 +1,132 @@
+# The server and the verifier derive these facts from the ledger. No collector can report them.
+facts:
+  - id: register.method
+    title: The recorded method of the company
+    attributes:
+      recorded: boolean
+  - id: register.policies
+    title: Policies that are in use, once for each topic
+    attributes:
+      topic: string
+      effective: boolean
+      answered: boolean
+      reviewBy: timestamp
+      independentApproval: boolean
+  - id: register.risks
+    title: Open risks
+    attributes:
+      treatment: string
+      aboveLimit: boolean
+      keyProtections: integer
+      acceptanceValid: boolean
+      # False when the day of the plan is over and nobody has finished it.
+      onTime: boolean
+  - id: register.vendors
+    title: Vendors in use. Each value is true when nothing is missing
+    attributes:
+      approved: boolean
+      agreementReady: boolean
+      reportReady: boolean
+      dutiesDecided: boolean
+      fallbackReady: boolean
+      reviewReady: boolean
+  - id: register.former-vendors
+    title: Vendors that are no longer in use
+    attributes:
+      accessRemoved: boolean
+      dataDeleted: boolean
+  - id: register.systems
+    title: Systems that the company uses
+    attributes:
+      rated: boolean
+  - id: register.assets
+    title: Assets that the sources reported
+    attributes:
+      assigned: boolean
+  - id: register.tasks
+    title: Work that people repeat
+    attributes:
+      topic: string
+      done: boolean
+      dueBy: timestamp
+  - id: register.exceptions
+    title: Decisions with an end date
+    attributes:
+      valid: boolean
+  - id: register.applicability
+    title: Approved statements of applicability
+    attributes:
+      framework: string
+      current: boolean
+  - id: register.leavers
+    title: People who left, and how many of their accounts are still open
+    attributes:
+      openAccounts: integer
+  - id: register.sign-in-places
+    title: Other directories where people sign in. The item ID is the issuer
+    attributes:
+      # A counting source reads this directory, so somebody looks at the second factor there.
+      connected: boolean
+  - id: register.accounts
+    title: Accounts that belong to no person
+    attributes:
+      # Somebody wrote down what the account is for and who answers for it.
+      owned: boolean
+  - id: register.computers
+    title: Computers of the company
+    attributes:
+      # Also true while nobody has it. False when the person left or has no record.
+      holderWorksHere: boolean
+      returned: boolean
+      wiped: boolean
+  - id: register.incident-reports
+    title: Reports without an assessment, and those assessed in the last 12 months
+    attributes:
+      # Nobody has assessed it, and the 3 days are over. False when it was done late.
+      assessmentOverdue: boolean
+      # Nobody has said whether personal data is affected, and the 3 days are over.
+      personalDataOverdue: boolean
+  - id: register.incidents
+    title: Open incidents, and those closed in the last 12 months
+    attributes:
+      # Still open 30 days after recovery. Without a recovery, 90 days after somebody noticed it.
+      closingOverdue: boolean
+      # A notification deadline is over without a decision.
+      notificationOverdue: boolean
+      # A corrective action is still open after its due date.
+      correctionOverdue: boolean
+  - id: register.incident-review
+    title: The newest confirmation of the incident list. Without one, there is no item
+    attributes:
+      # Not older than 12 months.
+      current: boolean
+  - id: register.recovery
+    title: Recovery of the systems in the audit
+    attributes:
+      # Somebody recorded the recovery targets. Without them, only this value and "current" are false.
+      answered: boolean
+      # The targets were recorded or confirmed within 12 months.
+      current: boolean
+      # A restore test within 12 months, or an incident in which data was restored. An outage alone says nothing about backups.
+      # Also true when the data can be rebuilt or the system is not critical.
+      tested: boolean
+      # The newest recovery took no longer than the RTO. True while there is none.
+      inTime: boolean
+      # The newest known data loss and all restore points are within the RPO. True when the data can be rebuilt.
+      lossFits: boolean
+      # Every system that it needs has a target that is not longer than its own.
+      needsFit: boolean
+  - id: register.access-reviews
+    title: The access reviews of the company. Without any, there is no item
+    attributes:
+      # The newest finished review started within 12 months.
+      current: boolean
+      # The open review is past its due date.
+      overdue: boolean
+  - id: register.access-removals
+    title: Accounts that somebody decided to remove in the last 12 months
+    attributes:
+      # The account is closed. False again when it came back.
+      removed: boolean
+      # 7 days after the decision.
+      dueBy: timestamp
