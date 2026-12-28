@@ -67,11 +67,13 @@ export function ComputerLines({ laptops, label, own = false }: ComputerLinesProp
 type ActionsProps = { readonly laptop: Laptop; readonly state: ComputerState; readonly serial: string; readonly open: Open['form'] | null; onToggle(form: Open['form']): void };
 
 /** Nobody has to record a laptop that a tool manages, so one that is fine has no button. */
-function Actions({ laptop: { record }, state, serial, open, onToggle }: ActionsProps) {
+function Actions({ laptop: { record, read }, state, serial, open, onToggle }: ActionsProps) {
   const lead = useLead();
   const runsPeople = useRunsArea('people');
   const isReturn = state === 'holderLeft' || state === 'assigned';
-  const hasStep = record ? runsPeople : isReturn ? runsPeople && state !== 'assigned' : lead;
+  // A record finds the laptop by its serial number. Without one, only the tool can say who has it.
+  const canRecord = record !== null || read?.recordable === true;
+  const hasStep = canRecord && (record ? runsPeople : isReturn ? runsPeople && state !== 'assigned' : lead);
 
   return (
     <>
@@ -95,15 +97,16 @@ function Situation({ laptop, state, own }: { readonly laptop: Laptop; readonly s
   const words = text.assets.computers;
   const { record, read } = laptop;
   const tool = read?.readings[0]?.tool ?? '';
+  const change = !record && read && !read.recordable && words.changeUser(tool);
 
-  if (record && state === 'holderLeft' && record.holderWorksHere) return <span class="problem">{words.namesLeaver(tool, read?.person?.name ?? read?.email ?? '')}</span>;
-  if (record) return <Recorded computer={record} state={state} own={own} />;
-  if (state === 'nobody') return <span class="problem">{read?.email ? words.unknownAddress(read.email) : words.nobody}</span>;
+  if (record && state === 'holderLeft' && record.holderWorksHere) return <span class="problem">{words.namesLeaver(tool, read?.person?.name ?? read?.email ?? '', record.holder?.name)}</span>;
+  if (record && state !== 'nobody') return <Recorded computer={record} state={state} own={own} />;
+  if (state === 'nobody') return <span class="problem">{[read?.email ? words.unknownAddress(read.email) : words.nobody, change].filter(Boolean).join('. ')}</span>;
   if (state === 'unclear') return <>{read?.named ? words.unclear : words.noNames(tool)}</>;
 
   return (
     <>
-      {!own && read?.person?.personId && <Link to={pathOf('people', { id: read.person.personId })}>{read.person.name}</Link>} {state === 'holderLeft' && <span class="problem">{words.notReturned}</span>}
+      {!own && read?.person?.personId && <Link to={pathOf('people', { id: read.person.personId })}>{read.person.name}</Link>} {state === 'holderLeft' && <span class="problem">{[words.notReturned, change].filter(Boolean).join('. ')}</span>}
     </>
   );
 }

@@ -69,7 +69,8 @@ export const assetsText = {
     wiped: (day: string) => `Available, wiped ${day}`,
     unused: 'Available',
     /** The tool still names somebody else than the record. */
-    namesLeaver: (tool: string, name: string) => `${tool} names ${name}, who has left`,
+    namesLeaver: (tool: string, name: string, holder?: string) => `${tool} names ${name}, who has left${holder ? `. If ${holder} has it, change the user in ${tool}` : ''}`,
+    changeUser: (tool: string) => `Change the user in ${tool}`,
     nobody: 'No person',
     unknownAddress: (email: string) => `No person: ${email}`,
     unclear: 'Person not known yet',

@@ -37,8 +37,9 @@ export function stateOfComputer({ holder, returnedOn, wipedOn, holderWorksHere }
 export function stateOfLaptop({ record, read }: Laptop): ComputerState {
   const state = record && stateOfComputer(record);
 
-  // The tool still names somebody who left, although the record says something else.
-  if (read && !read.personWorksHere && state !== 'toWipe') return 'holderLeft';
+  // The tool names somebody who left and has used it since the record, whatever the record says.
+  if (read && !read.personWorksHere) return 'holderLeft';
+  if (state === 'available' && read?.assigned === false) return 'nobody';
   if (state) return state;
   if (read?.assigned === false) return 'nobody';
 

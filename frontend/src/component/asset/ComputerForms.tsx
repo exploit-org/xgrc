@@ -33,7 +33,7 @@ function DayForm({ computer, state, onClose }: DayFormProps) {
   const earliest = (field === 'wipedOn' ? computer.returnedOn : computer.issuedOn) ?? '';
 
   return (
-    <InlineForm initial={today} action={words.steps[state]} check={(day) => checkDay(day, today, earliest)} onSave={(day) => changeComputer(computer, field === 'wipedOn' ? { wipedOn: day } : { holderId: null, issuedOn: null, returnedOn: day })} onClose={onClose}>
+    <InlineForm initial={today} action={words.steps[state]} check={(day) => checkDay(day, today, earliest)} onSave={(day) => changeComputer(computer, field === 'wipedOn' ? { wipedOn: day } : { holderId: null, issuedOn: null, returnedOn: day, wipedOn: null })} onClose={onClose}>
       {(day, set, problem) => <DayField label={words[field]} value={day} problem={problem} onChange={set} />}
     </InlineForm>
   );

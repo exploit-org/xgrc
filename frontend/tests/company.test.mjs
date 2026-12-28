@@ -105,7 +105,9 @@ test('a laptop that is recorded and read is one laptop, and nobody hides behind 
   assert.deepEqual(laptopsOf([record], [{ ...read, computerId: 'pc-1' }, { ...read, id: 'r2' }]).map((item) => [item.id, item.record !== null, item.read !== null]), [['pc-1', true, true], ['r2', false, true]]);
   assert.deepEqual([state([], {}), state([], { personWorksHere: false }), state([], { person: null, assigned: false }), state([], { person: null, assigned: null })], ['assigned', 'holderLeft', 'nobody', 'unclear']);
   assert.equal(state([record], { computerId: 'pc-1', personWorksHere: false }), 'holderLeft', 'the tool still names somebody who left');
-  assert.equal(state([{ ...record, holder: null, returnedOn: TODAY }], { computerId: 'pc-1', personWorksHere: false }), 'toWipe');
+  assert.equal(state([{ ...record, holder: null, returnedOn: TODAY }], { computerId: 'pc-1' }), 'toWipe');
+  assert.equal(state([{ ...record, holder: null, returnedOn: TODAY }], { computerId: 'pc-1', personWorksHere: false }), 'holderLeft', 'somebody who left used it after the return');
+  assert.equal(state([{ ...record, holder: null }], { computerId: 'pc-1', person: null, assigned: false }), 'nobody', 'somebody unknown uses a laptop from the stock');
   assert.deepEqual(problemsOf({ read }), [], 'what the tool does not tell is no problem to repair');
   assert.deepEqual(problemsOf({ read: { ...read, readings: [{ diskEncryption: 'off', screenLock: 'off', osAccepted: 'no', silent: true }] } }), ['disk', 'lock', 'system', 'contact']);
 });

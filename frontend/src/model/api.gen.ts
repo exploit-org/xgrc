@@ -565,7 +565,7 @@ export type ObservationResult = Infer<typeof observationResult>;
 export const personSummary = /* @__PURE__ */ object({ id: string, name: string, email: nullable(string), signedIn: boolean, active: boolean, leftOn: nullable(string), erased: boolean, looksAfter: integer, openFindings: integer, engineer: boolean, githubName: nullable(string), roles: array(role), accounts: array(account), attention: array(oneOf(['LEFT_BUT_OPEN', 'LOOKS_LEFT', 'NO_SECOND_FACTOR'])), sameAs: nullable(personSuggestion), uncertain: boolean });
 export type PersonSummary = Infer<typeof personSummary>;
 
-export const readComputer = /* @__PURE__ */ object({ id: string, computerId: nullable(string), model: string, serialNumber: string, person: nullable(owner), email: string, personWorksHere: boolean, assigned: nullable(boolean), named: boolean, readings: array(computerReading) });
+export const readComputer = /* @__PURE__ */ object({ id: string, computerId: nullable(string), model: string, serialNumber: string, person: nullable(owner), email: string, personWorksHere: boolean, assigned: nullable(boolean), named: boolean, recordable: boolean, readings: array(computerReading) });
 export type ReadComputer = Infer<typeof readComputer>;
 
 export const personDetail = /* @__PURE__ */ object({ summary: personSummary, owns: array(ownershipProposal), findings: array(finding), tasks: array(task), waiting: nullable(waiting), responsibilities: array(responsibility), computers: array(computer), readComputers: array(readComputer) });

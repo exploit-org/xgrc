@@ -609,8 +609,8 @@ export class Views {
     return READ_COMPUTERS.map(({ number, model, serialNumber, email, silentDays = 0, reading }) => {
       const record = records.find((computer) => computer.serialNumber === serialNumber);
       const person = people.find((item) => item.email === email);
-      const isFromBefore = record !== undefined && (record.returnedOn !== null || (record.issuedOn ?? '') >= toDay(this.now));
       const lastContactAt = new Date(this.now - silentDays * DAY - HOUR).toISOString();
+      const isFromBefore = record !== undefined && (record.wipedOn ?? record.returnedOn ?? record.issuedOn ?? '') >= toDay(Date.parse(lastContactAt));
 
       return {
         id: `read-${number}`,
@@ -622,6 +622,7 @@ export class Views {
         personWorksHere: isFromBefore || (person?.active ?? true),
         assigned: record !== undefined || person !== undefined,
         named: true,
+        recordable: true,
         readings: [{ sourceId: 'fleet', tool: 'Fleet', platform: 'macos', osVersion: 'macOS 15.2', osAccepted: 'yes', diskEncryption: 'on', screenLock: 'on', lastContactAt, silent: silentDays > 30, ...reading }]
       };
     });
