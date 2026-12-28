@@ -1,0 +1,117 @@
+[
+  {
+    "permission": "resourcemanager.projects.list",
+    "level": "tree",
+    "reason": "Finds the projects of the organization and of each folder"
+  },
+  {
+    "permission": "resourcemanager.folders.list",
+    "level": "tree",
+    "reason": "Finds the folders, so that no project below them is missed"
+  },
+  {
+    "permission": "resourcemanager.projects.get",
+    "level": "project",
+    "reason": "Gives the number, name, and labels of a project"
+  },
+  {
+    "permission": "resourcemanager.folders.get",
+    "level": "tree",
+    "reason": "Shows what is above a folder"
+  },
+  {
+    "permission": "resourcemanager.projects.getIamPolicy",
+    "level": "project",
+    "reason": "Shows roles for everybody, for private Google accounts, and for service accounts"
+  },
+  {
+    "permission": "resourcemanager.folders.getIamPolicy",
+    "level": "tree",
+    "reason": "The same roles, when somebody gave them on a folder"
+  },
+  {
+    "permission": "resourcemanager.organizations.getIamPolicy",
+    "level": "tree",
+    "reason": "The same roles, when somebody gave them on the organization"
+  },
+  {
+    "permission": "serviceusage.services.get",
+    "level": "project",
+    "reason": "Shows whether a project uses an API at all, such as Compute Engine"
+  },
+  {
+    "permission": "iam.serviceAccounts.list",
+    "level": "project",
+    "reason": "Lists the service accounts"
+  },
+  {
+    "permission": "iam.serviceAccountKeys.list",
+    "level": "project",
+    "reason": "Gives the ID and age of their keys. The answer never contains the private key"
+  },
+  {
+    "permission": "storage.hmacKeys.list",
+    "level": "project",
+    "reason": "Gives the ID and age of HMAC keys. The answer never contains the secret"
+  },
+  {
+    "permission": "storage.buckets.list",
+    "level": "project",
+    "reason": "Lists the buckets with their protection, not the files in them"
+  },
+  {
+    "permission": "orgpolicy.policy.get",
+    "level": "project",
+    "reason": "Shows whether the organization forbids public buckets"
+  },
+  {
+    "permission": "compute.disks.list",
+    "level": "project",
+    "reason": "Lists the disks and names the key of their encryption"
+  },
+  {
+    "permission": "compute.instances.list",
+    "level": "project",
+    "reason": "Gives the number of each machine, so that XGRC recognizes a host with a Linux collector. This permission also opens startup scripts. The collector asks only for the number and the name"
+  },
+  {
+    "permission": "compute.networks.list",
+    "level": "project",
+    "reason": "Lists the networks"
+  },
+  {
+    "permission": "compute.networks.getEffectiveFirewalls",
+    "level": "project",
+    "reason": "Lists the inbound rules of a network, with those of the organization and of folders"
+  },
+  {
+    "permission": "compute.networks.getRegionEffectiveFirewalls",
+    "level": "project",
+    "reason": "The same for rules of one region"
+  },
+  {
+    "permission": "cloudsql.instances.list",
+    "level": "project",
+    "reason": "Lists the databases with their backup and network settings"
+  },
+  {
+    "permission": "cloudsql.instances.get",
+    "level": "project",
+    "reason": "Gives the latest moment to which a database can be restored"
+  },
+  {
+    "permission": "cloudsql.backupRuns.list",
+    "level": "project",
+    "reason": "Shows whether the last backups worked"
+  },
+  {
+    "permission": "logging.buckets.get",
+    "level": "project",
+    "reason": "Shows how long the audit log is kept and whether it is locked. It doesn't open the log"
+  },
+  {
+    "permission": "cloudasset.assets.searchAllResources",
+    "level": "project",
+    "reason": "Lists all other resources with their type, name, and labels. This permission also opens their full settings. The collector asks for six fields"
+  }
+]

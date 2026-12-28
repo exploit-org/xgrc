@@ -1,0 +1,67 @@
+#cloud-config
+# Invitation ${invitation}
+
+write_files:
+  - path: /var/lib/xgrc/start.sh
+    permissions: "0644"
+    content: |
+      set -euo pipefail
+
+      keys=/mnt/disks/xgrc
+      disk=/dev/disk/by-id/google-keys
+      image='${image}'
+      export HOME=/var/lib/xgrc
+
+      # Only an empty disk gets a file system.
+      blkid "$disk" > /dev/null || mkfs.ext4 -q "$disk"
+      mkdir -p "$keys"
+      mountpoint -q "$keys" || mount -o nodev,nosuid,noexec "$disk" "$keys"
+      chown 185:0 "$keys"
+      chmod 700 "$keys"
+
+      %{ if registry != "" ~}
+      docker-credential-gcr configure-docker --registries='${registry}'
+      %{ endif ~}
+      docker pull --quiet "$image"
+
+      limits='--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges'
+
+      if [ ! -s "$keys/collector.key.enrollment.json" ]; then
+        metadata=http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token
+        token=$(curl -fsS -H 'Metadata-Flavor: Google' "$metadata" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+        # The token and the code go through pipes, so no other process sees them.
+        printf 'header = "Authorization: Bearer %s"\n' "$token" \
+          | curl -fsS --config - 'https://secretmanager.googleapis.com/v1/${secret}/versions/latest:access' \
+          | tr -d ' \n' | sed -n 's/.*"data":"\([^"]*\)".*/\1/p' | base64 -d \
+          | docker run --rm -i $limits -v "$keys:/keys" -e XGRC_KEY_FILE=/keys/collector.key "$image" \
+              enroll '${server_url}'
+      fi
+
+      docker rm -f xgrc-collector > /dev/null 2>&1 || true
+      exec docker run --rm --name xgrc-collector $limits -v "$keys:/keys:ro" \
+        -e XGRC_KEY_FILE=/keys/collector.key \
+        -e XGRC_GCP_SCOPES='${scope}' \
+        -e XGRC_INTERVAL='${interval}' \
+        "$image" run
+
+  - path: /etc/systemd/system/xgrc-collector.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=XGRC collector
+      Wants=network-online.target docker.service
+      After=network-online.target docker.service
+
+      [Service]
+      ExecStart=/bin/bash /var/lib/xgrc/start.sh
+      ExecStop=/usr/bin/docker stop xgrc-collector
+      # New roles need some minutes in Google Cloud, so the first attempts can fail.
+      Restart=always
+      RestartSec=60
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl start xgrc-collector.service
