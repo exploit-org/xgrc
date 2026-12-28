@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ENROLL_COMMANDS, guidePath, MODULE_SETUPS, SETTINGS_FILES, THING_SETUPS } from '../src/constant/collector.ts';
+
+const SERVER = 'https://xgrc.example.com';
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+/** Every variable of a Terraform module, and whether it works without a value. */
+function variablesOf(cloud) {
+  return new Map([...read(`deploy/${cloud}/variables.tf`).matchAll(/^variable "(\w+)" \{([\s\S]*?)^\}/gm)].map(([, name, body]) => [name, /^\s+default\s+=/m.test(body)]));
+}
+
+const MODULES = { aws: ['server_url', 'image', 'regions'], azure: ['server_url', 'image', 'subscription_id', 'ssh_public_key'], gcp: ['server_url', 'image', 'project', 'scope'], oci: ['server_url', 'image', 'tenancy_id', 'home_region', 'compartment_id'] };
+/** Its code goes to the machine without Terraform. */
+const CODE_APART = ['oci'];
+
+test('terraform.tfvars has exactly the names that each module reads', () => {
+  assert.deepEqual(Object.keys(MODULES), [...MODULE_SETUPS, ...CODE_APART]);
+
+  for (const [cloud, expected] of Object.entries(MODULES)) {
+    const variables = variablesOf(cloud);
+    const settings = SETTINGS_FILES[cloud].content(SERVER);
+    const names = [...settings.matchAll(/^(\w+) = /gm)].map(([, name]) => name);
+
+    assert.deepEqual(names, expected);
+    assert.deepEqual(names.filter((name) => !variables.has(name)), []);
+    assert.deepEqual([...variables].filter(([name, optional]) => !optional && !names.includes(name)), [], `${cloud}: the module needs another value`);
+    assert.match(settings, /^server_url = "https:\/\/xgrc\.example\.com"$/m);
+    assert.equal(variables.has('invitation_code') && variables.has('invitation_number'), !CODE_APART.includes(cloud));
+    assert.equal(SETTINGS_FILES[cloud].place, `deploy/${cloud}`);
+  }
+});
+
+test('the blanks of terraform.tfvars cannot pass by mistake', () => {
+  const pattern = /@sha256:\[0-9a-f\]\{64\}\$/;
+
+  for (const cloud of Object.keys(MODULES)) {
+    assert.match(read(`deploy/${cloud}/variables.tf`), pattern, `${cloud}: Terraform no longer refuses an image without a digest`);
+    assert.doesNotMatch(SETTINGS_FILES[cloud].content(SERVER), /@sha256:[0-9a-f]{64}"/);
+  }
+});
+
+test('the commands are the ones of the guides, and none has the code in it', () => {
+  const guides = { github: [/collector-github\.key/, /xgrc-collector-github enroll/], gitlab: [/collector-gitlab\.key/, /xgrc-collector-gitlab enroll/, /--env-file \/etc\/xgrc\/collector-gitlab\.env/], linux: [/org\.exploit\.xgrc\.collector\.linux\.Application enroll/, /xgrc-collector-linux\.timer/, /xgrc-collector-linux\.service/], aws: [/TF_VAR_invitation_code/, /terraform apply/], azure: [/TF_VAR_invitation_code/, /terraform apply/], gcp: [/TF_VAR_invitation_code/, /terraform apply/], oci: [/terraform apply/, /oci os object put --bucket-name xgrc-collector-invitation --name code --force --file invite\.txt/] };
+
+  for (const kind of THING_SETUPS) {
+    const command = ENROLL_COMMANDS[kind](SERVER).join('\n');
+    const guide = read(guidePath(kind));
+
+    for (const part of guides[kind]) {
+      assert.match(command, part);
+      assert.match(guide, part, `${kind}: the guide has changed`);
+    }
+
+    assert.match(command, /invite\.txt/);
+  }
+});
+
+const PROVIDERS = { google: 'google', microsoft: 'entra', keycloak: 'keycloak', 'aws-people': 'aws' };
+
+test('the commands for a sign-in are word for word the ones of the guide, which shows them for Keycloak', () => {
+  const guide = read('deploy/directory/README.md').replaceAll(/\\\n\s+/g, '');
+
+  for (const [setup, provider] of Object.entries(PROVIDERS)) {
+    const commands = ENROLL_COMMANDS[setup](SERVER);
+
+    assert.equal(commands.length, 2);
+    assert.match(commands[0], / < invite\.txt$/);
+    for (const command of commands) assert.ok(command.includes(`collector-${provider}`) && guide.includes(command.replaceAll(`collector-${provider}`, 'collector-keycloak')), command);
+  }
+});
+
+test('the settings of GitLab have only names that its guide explains', () => {
+  const names = [...SETTINGS_FILES.gitlab.content(SERVER).matchAll(/^(\w+)=/gm)].map(([, key]) => key);
+
+  assert.ok(names.includes('XGRC_GITLAB_GROUPS'));
+  assert.deepEqual(names.filter((key) => !read(guidePath('gitlab')).includes(key)), []);
+});
+
+test('the settings of each sign-in have only names that its guide explains', () => {
+  for (const [setup, provider] of Object.entries(PROVIDERS)) {
+    const { name, content } = SETTINGS_FILES[setup];
+    const names = [...content(SERVER).matchAll(/^(\w+)=/gm)].map(([, key]) => key);
+    const guide = read(guidePath(setup));
+
+    assert.equal(name, `collector-${provider}.env`);
+    assert.match(content(SERVER), new RegExp(`^XGRC_DIRECTORY_PROVIDER=${provider}$`, 'm'));
+    assert.deepEqual(names.filter((key) => !guide.includes(key)), [], `${setup}: the guide does not know these`);
+  }
+});
