@@ -1,0 +1,36 @@
+.example-views {
+  position: fixed;
+  z-index: 3;
+  bottom: 112px;
+  left: 20px;
+  display: grid;
+  width: 150px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #2e2e30;
+  color: #d6d6da;
+  font-size: 12.5px;
+}
+
+.example-views summary {
+  height: 30px;
+  color: inherit;
+}
+
+.example-views a {
+  display: block;
+  padding: 5px 0;
+  text-decoration: none;
+}
+
+.example-views a:last-child {
+  padding-bottom: 10px;
+}
+
+@media (max-width: 720px), print {
+  .example-views {
+    display: none;
+  }
+}
