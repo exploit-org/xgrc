@@ -9,6 +9,7 @@ export const API = {
   systems: '/v1/systems',
   data: '/v1/data',
   computers: '/v1/computers',
+  readComputers: '/v1/read-computers',
   vendors: '/v1/vendors',
   vendorSuggestions: '/v1/vendor-suggestions',
   method: '/v1/method',

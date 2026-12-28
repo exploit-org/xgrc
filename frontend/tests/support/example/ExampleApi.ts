@@ -297,7 +297,7 @@ export class ExampleApi {
     if (collection === 'method') return true;
     if (collection === 'areas') return areas.includes(id as AreaId);
     if (id === 'usual' || collection === 'policy-blanks') return areas.includes('security');
-    if (collection === 'accounts' || collection === 'computers') return areas.includes('people');
+    if (collection === 'accounts' || collection === 'computers' || collection === 'read-computers') return areas.includes('people');
     if (collection === 'access-reviews') return id !== undefined && this.isReviewer(id, person);
     if (collection === 'incidents') return id !== undefined && this.company.incidents.find(id).lead?.subject === person.subject;
     if (collection === 'ownerships') return [...mine.proposals, ...views.person(person.id).owns].some((item) => item.kind === id && item.id === part) || (id === 'TASK' && mine.tasks.some((task) => task.id === part));
@@ -353,6 +353,8 @@ export class ExampleApi {
         return ok(id ? views.dataDetail(id) : views.data());
       case 'computers':
         return ok(views.computers());
+      case 'read-computers':
+        return ok(views.readComputers());
       case 'vendors':
         return ok(id ? views.vendorDetail(id) : views.vendors());
       case 'vendor-suggestions':

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { API } from '../src/constant/api.ts';
-import { stateOfComputer } from '../src/util/computer.ts';
+import { laptopsOf, problemsOf, stateOfComputer, stateOfLaptop } from '../src/util/computer.ts';
 import { addClass, isLowerClass, moveClass, placesOf, removeClass, weakenedClasses } from '../src/util/data-class.ts';
 import { applyFilters, choicesOf, hasWords } from '../src/util/filters.ts';
 import { emptyPlan, planOf, problemsOfPlan, toDecision } from '../src/util/risk-plan.ts';
@@ -94,6 +94,20 @@ test('a computer is free only when it was never given away or has come back wipe
   const state = (change) => stateOfComputer({ holder, returnedOn: null, wipedOn: null, holderWorksHere: true, ...change });
 
   assert.deepEqual([state({}), state({ holderWorksHere: false }), state({ holder: null, returnedOn: TODAY }), state({ holder: null, returnedOn: TODAY, wipedOn: TODAY }), state({ holder: null })], ['assigned', 'holderLeft', 'toWipe', 'available', 'available']);
+});
+
+test('a laptop that is recorded and read is one laptop, and nobody hides behind the other list', () => {
+  const holder = { personId: 'a', name: 'A' };
+  const record = { id: 'pc-1', holder, returnedOn: null, wipedOn: null, holderWorksHere: true };
+  const read = { id: 'r1', computerId: null, person: holder, personWorksHere: true, assigned: true, named: true, readings: [{ diskEncryption: 'on', screenLock: 'unknown', osAccepted: 'unknown', silent: false }] };
+  const state = (records, change) => stateOfLaptop(laptopsOf(records, [{ ...read, ...change }]).at(-1));
+
+  assert.deepEqual(laptopsOf([record], [{ ...read, computerId: 'pc-1' }, { ...read, id: 'r2' }]).map((item) => [item.id, item.record !== null, item.read !== null]), [['pc-1', true, true], ['r2', false, true]]);
+  assert.deepEqual([state([], {}), state([], { personWorksHere: false }), state([], { person: null, assigned: false }), state([], { person: null, assigned: null })], ['assigned', 'holderLeft', 'nobody', 'unclear']);
+  assert.equal(state([record], { computerId: 'pc-1', personWorksHere: false }), 'holderLeft', 'the tool still names somebody who left');
+  assert.equal(state([{ ...record, holder: null, returnedOn: TODAY }], { computerId: 'pc-1', personWorksHere: false }), 'toWipe');
+  assert.deepEqual(problemsOf({ read }), [], 'what the tool does not tell is no problem to repair');
+  assert.deepEqual(problemsOf({ read: { ...read, readings: [{ diskEncryption: 'off', screenLock: 'off', osAccepted: 'no', silent: true }] } }), ['disk', 'lock', 'system', 'contact']);
 });
 
 test('the large company is as large as promised', () => {

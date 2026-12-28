@@ -1,4 +1,4 @@
-import type { AreaId, AssetSummary, Computer, Decision, NewVendor, ProofStatus, RiskState, Source, SystemImpact, SystemState, VendorSuggestion } from '../../../src/model/api.gen.ts';
+import type { AreaId, AssetSummary, Computer, ComputerReading, Decision, NewVendor, ProofStatus, RiskState, Source, SystemImpact, SystemState, VendorSuggestion } from '../../../src/model/api.gen.ts';
 import type { PersonId } from './people.ts';
 
 /** The imaginary company of the approved mockup, with every state that a page has to show. */
@@ -7,7 +7,7 @@ export const ORGANIZATION = 'Tinybarge';
 
 export type ExampleSource = {
   readonly id: string;
-  readonly kind: 'aws' | 'azure' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci';
+  readonly kind: 'aws' | 'azure' | 'devices' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci';
   readonly silentHours: number;
   readonly registeredDays: number;
   readonly sees: readonly string[];
@@ -79,6 +79,7 @@ export const SOURCES: readonly ExampleSource[] = [
   { id: 'google', kind: 'directory', silentHours: 3, registeredDays: 61, sees: ACCOUNT_FACTS, scopes: [read('tinybarge.example/google')] },
   { id: 'microsoft', kind: 'directory', silentHours: 3, registeredDays: 33, sees: ACCOUNT_FACTS, scopes: [read('tinymaps.example/entra')] },
   { id: 'keycloak', kind: 'directory', silentHours: 5, registeredDays: 61, sees: ACCOUNT_FACTS, scopes: [{ name: 'guests/keycloak', complete: false, problem: 'LIST_KEEPS_CHANGING' }] },
+  { id: 'fleet', kind: 'devices', silentHours: 2, registeredDays: 20, sees: ['Laptops', 'Disk encryption', 'Screen lock'], scopes: [read('fleet.tinybarge.example/fleet')] },
   { id: 'aws-people', kind: 'directory', silentHours: 4, registeredDays: 61, sees: ['Accounts'], scopes: [read('d-93671b20ac/aws')] },
   {
     id: 'aws-backups',
@@ -242,6 +243,17 @@ export const COMPUTERS: readonly (Pick<Computer, 'id' | 'model' | 'serialNumber'
   { id: 'pc-4', model: 'MacBook Pro 13', serialNumber: 'C01K9', holder: 'jonas' },
   { id: 'pc-5', model: 'MacBook Air', serialNumber: 'C02A3', holder: 'sofia', returnedDaysAgo: 3 },
   { id: 'pc-6', model: 'ThinkPad X1', serialNumber: 'PF9Q', holder: null }
+];
+
+/** What Fleet knows. The first three are in the list above too. */
+export const READ_COMPUTERS: readonly { readonly number: number; readonly model: string; readonly serialNumber: string; readonly email: string; readonly silentDays?: number; readonly reading?: Partial<ComputerReading> }[] = [
+  { number: 11, model: 'MacBook Pro 14', serialNumber: 'C02X1', email: 'theo@tinybarge.example' },
+  { number: 12, model: 'MacBook Air', serialNumber: 'C02X7', email: 'dana@tinybarge.example', reading: { screenLock: 'off' } },
+  { number: 13, model: 'MacBook Pro 13', serialNumber: 'C01K9', email: 'jonas@tinybarge.example', silentDays: 4 },
+  { number: 14, model: 'MacBook Air', serialNumber: 'C02M4', email: 'anna@tinybarge.example' },
+  { number: 15, model: 'ThinkPad T14', serialNumber: 'PF7T', email: 'mira@tinybarge.example', reading: { platform: 'windows', osVersion: 'Windows 11 Pro 10.0.26100', diskEncryption: 'off' } },
+  { number: 16, model: 'MacBook Air', serialNumber: 'C02Q8', email: 'jonas@tinybarge.example', silentDays: 61 },
+  { number: 17, model: 'Latitude 7450', serialNumber: 'DL44', email: 'max@elsewhere.example', reading: { platform: 'windows', osVersion: 'Windows 11 Pro 10.0.22631', osAccepted: 'no' } }
 ];
 
 export const TASKS: readonly TaskPlan[] = [

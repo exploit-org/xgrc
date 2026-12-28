@@ -764,7 +764,7 @@ test('a table creates nothing before the preview is confirmed, and each problem 
   const { page, origin } = await site(t, '/assets?tab=computers', 'company', DESKTOP, ({ method, url }) => method === 'POST' && changes.push(url));
   const colors = `[...document.querySelectorAll('.preview .square')].map((item) => item.dataset.color).join()`;
 
-  await page.until(`document.querySelectorAll('.line').length === 6`);
+  await page.until(`document.querySelectorAll('.line').length === 10`);
   await press(page, 'Import table');
   await page.until(title('Import laptops'));
   await fill(page, { 'Paste rows': ['User\tSerial\tModel', 'Anna Kraus\tZ9\tMacBook Air', 'Theo Brandt\tC02X1\tMacBook Pro', '\tQ7\tThinkPad', 'Sofia Reyes\tZ8\tMacBook Air', 'Somebody\tZ7\tMacBook Air'].join('\n') });
@@ -772,7 +772,7 @@ test('a table creates nothing before the preview is confirmed, and each problem 
   assert.match(await page.evaluate(text('.preview')), /Already exists.*"Somebody" is not in the list of people/);
   assert.deepEqual(changes, []);
   await press(page, 'Import 3');
-  await page.until(`location.search === '?tab=computers' && document.querySelectorAll('.line').length === 9`);
+  await page.until(`location.search === '?tab=computers' && document.querySelectorAll('.line').length === 13`);
   assert.deepEqual(changes, ['/v1/computers', '/v1/computers', '/v1/computers']);
 
   await go(page, '/new/table?q=vendor');

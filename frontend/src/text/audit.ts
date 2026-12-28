@@ -86,7 +86,7 @@ export const auditText = {
     policyStep: { missing: 'Policy missing', write: 'Write policy', read: 'Open', finish: 'Continue editing', answer: 'Answer questions', review: 'Review policy' },
     source: {
       title: 'No evidence yet',
-      problems: { NOT_CONNECTED: 'not connected', NOT_ADMITTED: 'pending approval', SILENT: 'silent', INCOMPLETE: 'incomplete data' },
+      problems: { NOT_CONNECTED: 'not connected', NOT_ADMITTED: 'pending approval', SILENT: 'silent', INCOMPLETE: 'incomplete data', NOT_TOLD: 'does not report this' },
       connect: 'Connect'
     },
     neededFor: 'Required by',

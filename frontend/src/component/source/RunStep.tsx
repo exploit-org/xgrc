@@ -1,4 +1,4 @@
-import { ENROLL_COMMANDS, guidePath, isPeopleSetup, SETTINGS_FILES, type Setup } from '../../constant/collector.ts';
+import { ENROLL_COMMANDS, guidePath, isDeviceSetup, isPeopleSetup, SETTINGS_FILES, type Setup } from '../../constant/collector.ts';
 import { text } from '../../text/text.ts';
 import { saveFile } from '../../util/download.ts';
 import { Waiting } from '../common/Answer.tsx';
@@ -26,7 +26,7 @@ export function RunStep({ kind, waiting, serverKeyId }: RunStepProps) {
       </div>
       <p class="hint">
         {text.connect.guide}: <code>{guidePath(kind)}</code>
-        {isPeopleSetup(kind) && `, ${text.connect.kinds[kind]}`}
+        {(isPeopleSetup(kind) || isDeviceSetup(kind)) && `, ${text.connect.kinds[kind]}`}
       </p>
       {serverKeyId && (
         <p class="hint">

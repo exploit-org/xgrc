@@ -217,6 +217,9 @@ export type Checkpoint = Infer<typeof checkpoint>;
 export const computer = /* @__PURE__ */ object({ id: string, revision: integer, model: string, serialNumber: string, holder: nullable(owner), issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), recordedBy: person, recordedAt: string, sequence: integer, holderWorksHere: boolean });
 export type Computer = Infer<typeof computer>;
 
+export const computerReading = /* @__PURE__ */ object({ sourceId: string, tool: string, platform: oneOf(['macos', 'windows', 'linux', 'chromeos', 'unknown']), osVersion: string, osAccepted: oneOf(['yes', 'no', 'unknown']), diskEncryption: oneOf(['on', 'off', 'unknown']), screenLock: oneOf(['on', 'off', 'unknown']), lastContactAt: nullable(string), silent: boolean });
+export type ComputerReading = Infer<typeof computerReading>;
+
 export const contentUse = /* @__PURE__ */ object({ target: target, name: string, at: string });
 export type ContentUse = Infer<typeof contentUse>;
 
@@ -262,7 +265,7 @@ export type TaskTemplate = Infer<typeof taskTemplate>;
 export const policySummary = /* @__PURE__ */ object({ id: string, topics: array(string), audience: oneOf(['EVERYBODY', 'ENGINEERS', 'OWNERS']), title: string, summary: nullable(string), format: oneOf(['RULES', 'DOCUMENT', 'FILE']), owner: nullable(owner), ownOwner: nullable(owner), areaId: areaId, rules: integer, blanks: integer, draftRevision: nullable(integer), state: oneOf(['DRAFT', 'SCHEDULED', 'IN_EFFECT', 'REVIEW_OVERDUE', 'RETIRED']), openQuestions: integer, version: nullable(integer), reviewBy: nullable(string), draftState: nullable(oneOf(['EDITING', 'WAITING_FOR_APPROVAL', 'APPROVED'])), contradictions: integer, confirmations: integer, waiting: nullable(waiting) });
 export type PolicySummary = Infer<typeof policySummary>;
 
-export const stepSource = /* @__PURE__ */ object({ kind: oneOf(['aws', 'azure', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci']), sourceId: nullable(string), problem: oneOf(['NOT_CONNECTED', 'NOT_ADMITTED', 'SILENT', 'INCOMPLETE']) });
+export const stepSource = /* @__PURE__ */ object({ kind: oneOf(['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci']), sourceId: nullable(string), problem: oneOf(['NOT_CONNECTED', 'NOT_ADMITTED', 'SILENT', 'INCOMPLETE', 'NOT_TOLD']) });
 export type StepSource = Infer<typeof stepSource>;
 
 export const nextStep = /* @__PURE__ */ object({ kind: oneOf(['SCHEDULE_TASK', 'DO_TASK', 'POLICY', 'FIX_PLACES', 'FIX_RECORDS', 'CONNECT_SOURCE', 'DECIDED', 'WORKS', 'NOTHING_TO_CHECK']), fixes: array(fix), care: nullable(string), items: array(stepItem), itemCount: integer, task: nullable(task), taskTemplate: nullable(taskTemplate), policy: nullable(policySummary), policyTemplateId: nullable(string), policyTopic: nullable(string), sources: array(stepSource) });
@@ -270,6 +273,12 @@ export type NextStep = Infer<typeof nextStep>;
 
 export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
 export type ControlDetail = Infer<typeof controlDetail>;
+
+export const newComputer = /* @__PURE__ */ object({ model: string, serialNumber: string, issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), holderId: nullable(string) });
+export type NewComputer = Infer<typeof newComputer>;
+
+export const createComputerCall = /* @__PURE__ */ object({ operation: oneOf(['createComputer']), body: newComputer });
+export type CreateComputerCall = Infer<typeof createComputerCall>;
 
 export const invitation = /* @__PURE__ */ object({ serverKeyId: string, id: string, sourceId: string, kind: string, createdBy: string, expiresAt: string });
 export type Invitation = Infer<typeof invitation>;
@@ -424,7 +433,7 @@ export type NewAccessReview = Infer<typeof newAccessReview>;
 export const startAccessReviewCall = /* @__PURE__ */ object({ operation: oneOf(['startAccessReview']), body: newAccessReview });
 export type StartAccessReviewCall = Infer<typeof startAccessReviewCall>;
 
-export const workCall = /* @__PURE__ */ union('operation', [addAssetsCall, addUsualRisksCall, scheduleUsualTasksCall, writeUsualPoliciesCall, startAccessReviewCall, assignAccountsCall, changeComputerCall, decideProposalsCall]);
+export const workCall = /* @__PURE__ */ union('operation', [addAssetsCall, addUsualRisksCall, scheduleUsualTasksCall, writeUsualPoliciesCall, startAccessReviewCall, assignAccountsCall, createComputerCall, changeComputerCall, decideProposalsCall]);
 export type WorkCall = Infer<typeof workCall>;
 
 export const workAction = /* @__PURE__ */ object({ kind: oneOf(['OPEN', 'DO']), label: string, target: target, call: nullable(workCall) });
@@ -556,7 +565,10 @@ export type ObservationResult = Infer<typeof observationResult>;
 export const personSummary = /* @__PURE__ */ object({ id: string, name: string, email: nullable(string), signedIn: boolean, active: boolean, leftOn: nullable(string), erased: boolean, looksAfter: integer, openFindings: integer, engineer: boolean, githubName: nullable(string), roles: array(role), accounts: array(account), attention: array(oneOf(['LEFT_BUT_OPEN', 'LOOKS_LEFT', 'NO_SECOND_FACTOR'])), sameAs: nullable(personSuggestion), uncertain: boolean });
 export type PersonSummary = Infer<typeof personSummary>;
 
-export const personDetail = /* @__PURE__ */ object({ summary: personSummary, owns: array(ownershipProposal), findings: array(finding), tasks: array(task), waiting: nullable(waiting), responsibilities: array(responsibility), computers: array(computer) });
+export const readComputer = /* @__PURE__ */ object({ id: string, computerId: nullable(string), model: string, serialNumber: string, person: nullable(owner), email: string, personWorksHere: boolean, assigned: nullable(boolean), named: boolean, readings: array(computerReading) });
+export type ReadComputer = Infer<typeof readComputer>;
+
+export const personDetail = /* @__PURE__ */ object({ summary: personSummary, owns: array(ownershipProposal), findings: array(finding), tasks: array(task), waiting: nullable(waiting), responsibilities: array(responsibility), computers: array(computer), readComputers: array(readComputer) });
 export type PersonDetail = Infer<typeof personDetail>;
 
 export const policyApproval = /* @__PURE__ */ object({ id: string, approver: string, mine: boolean, approvedAt: string, effectiveAt: string, secondsLeft: integer, policies: array(approvedPolicy) });
@@ -814,8 +826,6 @@ export type LinksInput = { readonly revision: number; readonly links: readonly (
 
 export type MethodChange = { readonly reason?: string | null; readonly revision: number; readonly importanceNames: readonly string[]; readonly likelihoods: readonly string[]; readonly impacts: readonly string[]; readonly levels: readonly string[]; readonly matrix: readonly (readonly number[])[]; readonly acceptable: number; readonly decider: OwnerInput | null; readonly classes: readonly DataClassInput[]; readonly replacedClasses: readonly Replacement[]; readonly downtime: DowntimeLimits; readonly dueDays: DueDays };
 
-export type NewComputer = { readonly model: string; readonly serialNumber: string; readonly issuedOn: string | null; readonly returnedOn: string | null; readonly wipedOn: string | null; readonly holderId: string | null };
-
 export type NewCorrection = { readonly title: string; readonly owner: OwnerInput; readonly dueBy: string };
 
 export type NewData = { readonly name: string; readonly description: string | null; readonly dataClass: string; readonly personal: boolean; readonly owner: OwnerInput | null };
@@ -826,7 +836,7 @@ export type NewHold = { readonly name: string; readonly incidentId: string | nul
 
 export type NewIncident = { readonly title: string; readonly description: string | null; readonly noticedAt: string; readonly systems: readonly string[]; readonly proofs: readonly ProofInput[] };
 
-export type NewInvitation = { readonly sourceId: string; readonly kind: 'aws' | 'azure' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci' };
+export type NewInvitation = { readonly sourceId: string; readonly kind: 'aws' | 'azure' | 'devices' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci' };
 
 export type NewPerson = { readonly name: string; readonly email: string };
 
@@ -884,7 +894,7 @@ export type ScopeChange = { readonly reason?: string | null; readonly revision: 
 
 export type SeverityRuleInput = { readonly id: string | null; readonly name: string; readonly description: string; readonly confirmClosing: boolean };
 
-export type SourceRegistration = { readonly id: string; readonly kind: 'aws' | 'azure' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci'; readonly publicKey: string };
+export type SourceRegistration = { readonly id: string; readonly kind: 'aws' | 'azure' | 'devices' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci'; readonly publicKey: string };
 
 export type SourceRemovalInput = { readonly reason: string };
 

@@ -21,6 +21,7 @@ export const REASON_FILES = [
     ['aws', 'ExplorerReason'],
     ['aws', 'GapReason'],
     ['azure', 'AzureReason'],
+    ['devices', 'DeviceReason'],
     ['directory', 'DirectoryReason'],
     ['directory', 'EntraConstants'],
     ['directory', 'GoogleConstants'],
@@ -37,7 +38,7 @@ const PROJECT_INPUTS = [
   ...REASON_FILES,
   'catalog/src/main/resources/catalog',
   ...['aws', 'azure', 'gcp', 'oci'].map((cloud) => `deploy/${cloud}/variables.tf`),
-  ...['aws', 'azure', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
+  ...['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
 ];
 const ENV_FILE = /(?:^|\/)\.env(?:\.|$)/;
 

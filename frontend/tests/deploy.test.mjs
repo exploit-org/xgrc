@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ENROLL_COMMANDS, guidePath, MODULE_SETUPS, SETTINGS_FILES, THING_SETUPS } from '../src/constant/collector.ts';
+import { DEVICE_SETUPS, ENROLL_COMMANDS, guidePath, kindOf, MODULE_SETUPS, SETTINGS_FILES, THING_SETUPS } from '../src/constant/collector.ts';
 
 const SERVER = 'https://xgrc.example.com';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -87,5 +87,23 @@ test('the settings of each sign-in have only names that its guide explains', () 
     assert.equal(name, `collector-${provider}.env`);
     assert.match(content(SERVER), new RegExp(`^XGRC_DIRECTORY_PROVIDER=${provider}$`, 'm'));
     assert.deepEqual(names.filter((key) => !guide.includes(key)), [], `${setup}: the guide does not know these`);
+  }
+});
+
+test('the commands and settings of each laptop tool are the ones of the guide, which shows them for Fleet', () => {
+  const guide = read('deploy/devices/README.md');
+  const shown = guide.replaceAll(/\\\n\s+/g, '');
+
+  for (const setup of DEVICE_SETUPS) {
+    const commands = ENROLL_COMMANDS[setup](SERVER);
+    const { name, content } = SETTINGS_FILES[setup];
+    const names = [...content(SERVER).matchAll(/^#?(XGRC_\w+)=/gm)].map(([, key]) => key);
+
+    for (const command of commands) assert.ok(shown.includes(command.replaceAll(`collector-${setup}`, 'collector-fleet')), command);
+    assert.equal(name, `collector-${setup}.env`);
+    assert.match(content(SERVER), new RegExp(`^XGRC_DEVICES_PROVIDER=${setup}$`, 'm'));
+    assert.deepEqual(names.filter((key) => !guide.includes(`\`${key}\``) && !guide.includes(`${key}=`)), [], `${setup}: the guide does not know these`);
+    assert.equal(guidePath(setup), 'deploy/devices/README.md');
+    assert.equal(kindOf(setup), 'devices');
   }
 });

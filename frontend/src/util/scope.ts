@@ -32,7 +32,8 @@ function placeOf(kind: string, scope: string): Place {
     case 'linux':
       return whole(words.linux(scope));
     case 'directory':
-      return whole(second && words.directory[second] ? `${words.directory[second]} ${first}` : scope);
+    case 'devices':
+      return whole(second && words[kind][second] ? `${words[kind][second]} ${first}` : scope);
     default:
       return whole(scope);
   }

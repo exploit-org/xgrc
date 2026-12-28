@@ -2,6 +2,7 @@ import type { PersonDetail } from '../../model/api.gen.ts';
 import { changePerson } from '../../service/people.ts';
 import { useLead } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
+import { laptopsOf } from '../../util/computer.ts';
 import { ComputerLines } from '../asset/ComputerLines.tsx';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
 import { Fact, Facts } from '../common/Facts.tsx';
@@ -19,7 +20,8 @@ import { ResponsibilityLines } from './ResponsibilityLines.tsx';
 export function PersonView({ person }: { readonly person: PersonDetail }) {
   const words = text.people;
   const lead = useLead();
-  const { summary, findings, tasks, waiting, computers } = person;
+  const { summary, findings, tasks, waiting } = person;
+  const laptops = laptopsOf(person.computers, person.readComputers);
   // What repeats has its own list with the next day.
   const owns = person.responsibilities.filter(({ kind }) => kind !== 'TASK');
   const busy = owns.length + tasks.length > 0;
@@ -32,9 +34,9 @@ export function PersonView({ person }: { readonly person: PersonDetail }) {
         <AccountList person={summary} locked={waiting !== null} />
       </Section>
       {lead && !waiting && <PersonActions person={person} busy={busy} />}
-      {computers.length > 0 && (
-        <Section title={text.assets.tabs.computers} count={computers.length}>
-          <ComputerLines computers={computers} label={text.assets.tabs.computers} own />
+      {laptops.length > 0 && (
+        <Section title={text.assets.tabs.computers} count={laptops.length}>
+          <ComputerLines laptops={laptops} label={text.assets.tabs.computers} own />
         </Section>
       )}
       {owns.length > 0 && (
