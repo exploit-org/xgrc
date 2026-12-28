@@ -49,7 +49,7 @@ after its end.
 - **The name of somebody who left:** open the person and select **Delete name**. XGRC deletes the name, the addresses, and the logins. A later answer of the
   directory doesn't bring them back. The auditor then sees a number. If your device management tool
   still has a laptop under the address of this person, XGRC deletes its model, serial number, and address too. The laptop has no person until you
-  change its user in the tool.
+  change its user in the tool. XGRC keeps a digest of the address, so that it doesn't store the address again. Only the server can calculate this digest.
 
 An approver confirms both.
 

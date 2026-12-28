@@ -5963,7 +5963,7 @@ components:
     ReadComputer:
       type: object
       additionalProperties: false
-      required: [id, computerId, model, serialNumber, person, email, personWorksHere, assigned, named, readings]
+      required: [id, computerId, model, serialNumber, person, email, personWorksHere, assigned, named, recordable, readings]
       properties:
         id: { type: string }
         computerId: { type: [string, 'null'], description: The record of the same computer. Null when nobody recorded it }
@@ -5974,6 +5974,7 @@ components:
         personWorksHere: { type: boolean, description: False when the tool names somebody who left. True while it names nobody }
         assigned: { type: [boolean, 'null'], description: 'Whether it is known who has it, or that it is in stock. Null while nobody can tell' }
         named: { type: boolean, description: 'False while the serial number and the address are missing, because they were deleted or never sent' }
+        recordable: { type: boolean, description: 'False when the serial number is missing or many computers share it, so no record could find this one' }
         readings: { type: array, items: { $ref: '#/components/schemas/ComputerReading' }, description: One for each tool }
     ComputerReading:
       type: object
