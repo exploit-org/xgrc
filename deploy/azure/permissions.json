@@ -1,0 +1,392 @@
+[
+  {
+    "action": "Microsoft.Resources/subscriptions/read",
+    "group": "settings",
+    "reason": "Lists the subscriptions with their tags"
+  },
+  {
+    "action": "Microsoft.Management/managementGroups/descendants/read",
+    "group": "settings",
+    "reason": "Lists the subscriptions of the whole tenant, so that one without a role is noticed"
+  },
+  {
+    "action": "Microsoft.Resources/subscriptions/providers/read",
+    "group": "settings",
+    "reason": "Shows which parts of Azure a subscription uses at all"
+  },
+  {
+    "action": "Microsoft.Authorization/roleAssignments/read",
+    "group": "settings",
+    "reason": "Shows whether the own role covers a whole subscription, and who has a role over the whole tenant"
+  },
+  {
+    "action": "Microsoft.Authorization/roleDefinitions/read",
+    "group": "settings",
+    "reason": "Shows what the own role allows"
+  },
+  {
+    "action": "Microsoft.Authorization/denyAssignments/read",
+    "group": "settings",
+    "reason": "Shows whether something takes a right away again"
+  },
+  {
+    "action": "Microsoft.Resources/subscriptions/resourceGroups/read",
+    "group": "settings",
+    "reason": "Gives the tags of resource groups"
+  },
+  {
+    "action": "Microsoft.Resources/subscriptions/resources/read",
+    "group": "settings",
+    "reason": "Lists the resources with their type, name, and tags. The answer has no settings"
+  },
+  {
+    "action": "Microsoft.Storage/storageAccounts/read",
+    "group": "settings",
+    "reason": "Lists the storage accounts with their public access and the age of their keys. The keys and the files need other rights"
+  },
+  {
+    "action": "Microsoft.DocumentDB/databaseAccounts/read",
+    "group": "settings",
+    "reason": "Lists the Cosmos DB accounts with their network, their backups, and the age of their keys"
+  },
+  {
+    "action": "Microsoft.Compute/disks/read",
+    "group": "settings",
+    "reason": "Lists the disks and names the kind of their encryption"
+  },
+  {
+    "action": "Microsoft.Compute/locations/vmSizes/read",
+    "group": "settings",
+    "reason": "Shows whether machines of a size have a temporary disk"
+  },
+  {
+    "action": "Microsoft.Compute/virtualMachines/read",
+    "group": "settings",
+    "reason": "Gives the number of each machine, so that XGRC recognizes a host with a Linux collector. This right also opens user data and settings of extensions. The collector never asks for user data"
+  },
+  {
+    "action": "Microsoft.Network/networkSecurityGroups/read",
+    "group": "settings",
+    "reason": "Lists the inbound rules"
+  },
+  {
+    "action": "Microsoft.Network/networkInterfaces/read",
+    "group": "settings",
+    "reason": "Shows which rules protect a machine"
+  },
+  {
+    "action": "Microsoft.Network/virtualNetworks/read",
+    "group": "settings",
+    "reason": "Shows which rules protect a subnet"
+  },
+  {
+    "action": "Microsoft.Network/publicIPAddresses/read",
+    "group": "settings",
+    "reason": "Finds old public addresses that are open without any rule"
+  },
+  {
+    "action": "Microsoft.Network/networkManagers/read",
+    "group": "settings",
+    "reason": "Shows whether rules from another place come first"
+  },
+  {
+    "action": "Microsoft.Sql/servers/read",
+    "group": "settings",
+    "reason": "Lists the servers of Azure SQL"
+  },
+  {
+    "action": "Microsoft.Sql/servers/firewallRules/read",
+    "group": "settings",
+    "reason": "Shows who can reach a server"
+  },
+  {
+    "action": "Microsoft.Sql/servers/ipv6FirewallRules/read",
+    "group": "settings",
+    "reason": "The same for IPv6"
+  },
+  {
+    "action": "Microsoft.Sql/servers/databases/read",
+    "group": "settings",
+    "reason": "Lists the databases of a server"
+  },
+  {
+    "action": "Microsoft.Sql/servers/databases/transparentDataEncryption/read",
+    "group": "settings",
+    "reason": "Shows whether a database is encrypted"
+  },
+  {
+    "action": "Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/read",
+    "group": "settings",
+    "reason": "Shows how long its backups are kept"
+  },
+  {
+    "action": "Microsoft.DBforPostgreSQL/flexibleServers/read",
+    "group": "settings",
+    "reason": "Lists the PostgreSQL servers with their backups"
+  },
+  {
+    "action": "Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/read",
+    "group": "settings",
+    "reason": "Shows who can reach them"
+  },
+  {
+    "action": "Microsoft.DBforPostgreSQL/flexibleServers/backups/read",
+    "group": "settings",
+    "reason": "Gives the time of each backup"
+  },
+  {
+    "action": "Microsoft.DBforMySQL/flexibleServers/read",
+    "group": "settings",
+    "reason": "Lists the MySQL servers with their backups"
+  },
+  {
+    "action": "Microsoft.DBforMySQL/flexibleServers/firewallRules/read",
+    "group": "settings",
+    "reason": "Shows who can reach them"
+  },
+  {
+    "action": "Microsoft.DBforMySQL/flexibleServers/backups/read",
+    "group": "settings",
+    "reason": "Gives the time of each backup"
+  },
+  {
+    "action": "Microsoft.Insights/diagnosticSettings/read",
+    "group": "settings",
+    "reason": "Shows where the activity log goes. It opens no log"
+  },
+  {
+    "action": "Microsoft.Cache/redis/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Cache/redisEnterprise/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.DBforMariaDB/servers/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.DocumentDB/cassandraClusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.DocumentDB/mongoClusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Kusto/clusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Search/searchServices/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Sql/managedInstances/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Synapse/workspaces/sqlPools/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.DataProtection/backupVaults/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.ElasticSan/elasticSans/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.NetApp/netAppAccounts/capacityPools/volumes/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.RecoveryServices/vaults/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.StorageCache/amlFilesystems/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.App/containerApps/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.App/jobs/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Automation/automationAccounts/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Batch/batchAccounts/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.CognitiveServices/accounts/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.ContainerInstance/containerGroups/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.ContainerService/managedClusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.DataFactory/factories/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Databricks/workspaces/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.HDInsight/clusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Logic/workflows/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.MachineLearningServices/workspaces/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.RedHatOpenShift/openShiftClusters/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Web/sites/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Web/sites/slots/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Web/staticSites/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.AVS/privateClouds/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Compute/virtualMachineScaleSets/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.HybridCompute/machines/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.ApiManagement/service/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Cdn/profiles/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/applicationGateways/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/azureFirewalls/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/bastionHosts/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/dnsZones/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/frontDoors/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/loadBalancers/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/trafficManagerProfiles/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/virtualNetworkGateways/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.Network/vpnGateways/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.SignalRService/signalR/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.SignalRService/webPubSub/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  },
+  {
+    "action": "Microsoft.ContainerRegistry/registries/read",
+    "group": "inventory",
+    "reason": "Without it Azure could leave these resources out of the list"
+  }
+]

@@ -1,0 +1,79 @@
+#cloud-config
+# Invitation ${invitation}
+
+package_update: true
+packages: [docker.io]
+
+write_files:
+  - path: /usr/local/lib/xgrc/start.sh
+    permissions: "0644"
+    content: |
+      set -euo pipefail
+
+      keys=/var/lib/xgrc
+      disk=/dev/disk/azure/scsi1/lun${lun}
+      image='${image}'
+      export HOME=/root
+      identity='http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&client_id=${client_id}'
+
+      token_for() {
+        curl -fsS -H 'Metadata: true' "$identity&resource=$1" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p'
+      }
+
+      # Only an empty disk gets a file system.
+      blkid "$disk" > /dev/null || mkfs.ext4 -q "$disk"
+      mkdir -p "$keys"
+      mountpoint -q "$keys" || mount -o nodev,nosuid,noexec "$disk" "$keys"
+      chown 185:0 "$keys"
+      chmod 700 "$keys"
+
+      %{ if registry != "" ~}
+      # The registry takes a token of the identity and gives one of its own. Both go through pipes.
+      token_for 'https%3A%2F%2Fmanagement.azure.com%2F' \
+        | curl -fsS --data-urlencode access_token@- --data 'grant_type=access_token&service=${registry}' \
+            'https://${registry}/oauth2/exchange' \
+        | sed -n 's/.*"refresh_token":"\([^"]*\)".*/\1/p' \
+        | docker login '${registry}' --username 00000000-0000-0000-0000-000000000000 --password-stdin
+      %{ endif ~}
+      docker pull --quiet "$image"
+
+      limits='--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges'
+
+      if [ ! -s "$keys/collector.key.enrollment.json" ]; then
+        printf 'header = "Authorization: Bearer %s"\n' "$(token_for 'https%3A%2F%2Fvault.azure.net')" \
+          | curl -fsS --config - '${vault}secrets/invitation?api-version=7.4' \
+          | sed -n 's/.*"value":"\([^"]*\)".*/\1/p' \
+          | docker run --rm -i $limits -v "$keys:/keys" -e XGRC_KEY_FILE=/keys/collector.key "$image" \
+              enroll '${server_url}'
+      fi
+
+      docker rm -f xgrc-collector > /dev/null 2>&1 || true
+      exec docker run --rm --name xgrc-collector $limits -v "$keys:/keys:ro" \
+        -e XGRC_KEY_FILE=/keys/collector.key \
+        -e XGRC_AZURE_TENANT_ID='${tenant}' \
+        -e XGRC_AZURE_SUBSCRIPTIONS='${subscriptions}' \
+        -e AZURE_CLIENT_ID='${client_id}' \
+        -e XGRC_INTERVAL='${interval}' \
+        "$image" run
+
+  - path: /etc/systemd/system/xgrc-collector.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=XGRC collector
+      Wants=network-online.target docker.service
+      After=network-online.target docker.service
+
+      [Service]
+      ExecStart=/bin/bash /usr/local/lib/xgrc/start.sh
+      ExecStop=/usr/bin/docker stop xgrc-collector
+      # The disk comes a moment later, and new roles need some minutes in Azure, so the first attempts can fail.
+      Restart=always
+      RestartSec=60
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now xgrc-collector.service
