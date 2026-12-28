@@ -1,0 +1,128 @@
+# One observation covers all subscriptions of the tenant that the collector reads. A subscription that somebody deletes then disappears from the next one.
+facts:
+  # Has no checks. It adds the subscriptions to the inventory with their names.
+  - id: azure.subscriptions
+    title: Subscriptions in Azure
+    asset: { type: account, by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      subscription: identity
+      name: string
+      tagOwner: string
+      tagApplication: string
+  # People and programs come from Microsoft Entra, so this fact only counts them.
+  - id: azure.access
+    title: Accounts with rights over every subscription of the tenant
+    asset: { type: account, by: item, names: [name] }
+    attributes:
+      subscription: identity
+      name: string
+      # Roles at the very top. A global administrator gets one by turning on elevated access.
+      elevatedAccounts: integer
+  - id: azure.keys
+    title: Keys of storage accounts and Cosmos DB
+    asset: { by: item, names: [name] }
+    attributes:
+      resource: identity
+      assetType: asset_type
+      name: string
+      # Such as key1 or primaryMasterKey
+      key: string
+      # What the command line calls it: key1, key2, primary, secondary, primaryReadonly, or secondaryReadonly
+      keyKind: string
+      # The start of 1970 when Azure does not know it. Then the key is from before 2022.
+      createdAt: timestamp
+  - id: azure.app-secrets
+    title: Secrets of applications in Microsoft Entra
+    asset: { type: account, by: scope }
+    attributes:
+      # The public ID of the application
+      application: string
+      createdAt: timestamp
+      # Empty when Entra does not tell it
+      expiresAt: string
+  - id: azure.storage-accounts
+    title: Storage accounts and their protection from public access
+    asset: { type: file_store, by: item, tag: tagApplication, owner: tagOwner }
+    attributes:
+      account: identity
+      tagOwner: string
+      tagApplication: string
+      publicAccessBlocked: boolean
+  # A disk in use belongs to its machine. The machine cannot see whether Azure encrypts the disk below it.
+  - id: azure.disks
+    title: Disks of machines and who has the key of their encryption
+    asset: { by: item, names: [name] }
+    attributes:
+      resource: identity
+      assetType: asset_type
+      name: string
+      # managed, temporary, or ephemeral-system. The last two are inside the physical server.
+      disk: string
+      # microsoft, customer-managed, or none. Azure encrypts every managed disk, and nobody can turn it off.
+      encryptionKey: string
+  - id: azure.inbound-rules
+    title: Inbound rules of network security groups that are in use
+    asset: { type: account, by: item, names: [subscriptionName] }
+    attributes:
+      subscription: identity
+      subscriptionName: string
+      # These three are empty for a public address of the old kind without any group
+      resourceGroup: string
+      group: string
+      rule: string
+      # tcp, udp, all, or another name of a protocol
+      protocol: string
+      fromPort: integer
+      toPort: integer
+      source: string
+      # False when a stronger rule denies the same
+      openToInternet: boolean
+  - id: azure.databases
+    title: Databases in Azure SQL, PostgreSQL, MySQL, and Cosmos DB
+    asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }
+    attributes:
+      database: identity
+      tagOwner: string
+      tagApplication: string
+      # sql, postgresql, mysql, or cosmos-db
+      engine: string
+      encrypted: boolean
+      openToInternet: boolean
+      # The switch for all Azure services also lets in the ones of other customers
+      openToAzure: boolean
+      backupRetentionDays: integer
+      replica: boolean
+  - id: azure.restore-points
+    title: Restore points of PostgreSQL and MySQL databases
+    asset: { type: database, by: item }
+    restorePoints: true
+    attributes:
+      database: identity
+      restorable: boolean
+      # The start of 1970 when nothing can be restored
+      latestRestorableAt: timestamp
+      # A stopped database gets no new restore points, because its data can't change
+      stopped: boolean
+  - id: azure.activity-log
+    title: Where the log of administrative changes goes
+    asset: { type: account, by: item, names: [subscriptionName] }
+    attributes:
+      subscription: identity
+      subscriptionName: string
+      # Azure itself deletes the log after 90 days
+      exported: boolean
+  # Has no checks. It adds the kinds of resources that the facts above do not report.
+  - id: azure.resources
+    title: Resources in Azure
+    asset: { by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      resource: identity
+      # The ID of a virtual machine, because the machine itself can report it too. It is empty for everything else.
+      instanceId: alias
+      type: string
+      assetType: asset_type
+      name: string
+      location: string
+      subscription: string
+      tagOwner: string
+      tagApplication: string

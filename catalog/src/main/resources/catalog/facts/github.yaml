@@ -1,0 +1,45 @@
+facts:
+  - id: github.organization
+    title: Security settings of the GitHub organization
+    asset: { type: account, by: scope }
+    attributes:
+      twoFactorRequired: boolean
+  # Has no checks. It keeps repositories in the inventory that the next fact leaves out. The identity is the numeric ID, so a renamed repository stays the same asset.
+  - id: github.inventory
+    title: Every repository of the organization, also archived and empty ones
+    asset: { type: code, by: item }
+    attributes:
+      repository: identity
+      visibility: string
+      archived: boolean
+  # The names behind the accounts travel separately and never enter the ledger.
+  - id: github.members
+    title: People and guests with an account in the GitHub organization
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+  # Has no checks and no asset. It suggests vendors. The item ID is the number of the app.
+  - id: github.apps
+    title: GitHub Apps that the organization lets in
+    attributes:
+      # Name and owner are empty when GitHub hides the app, because it is private.
+      name: string
+      slug: string
+      owner: string
+      # Only the permissions that allow changes.
+      permissions: string
+      installedAt: timestamp
+      suspended: boolean
+  - id: github.repositories
+    title: Active repositories and the protection of their default branch
+    asset: { type: code, by: item }
+    attributes:
+      repository: identity
+      defaultBranch: string
+      isPrivate: boolean
+      pullRequestRequired: boolean
+      requiredApprovals: integer
+      statusChecksRequired: boolean
+      forcePushAllowed: boolean
+      secretScanningEnabled: boolean
+      vulnerabilityAlertsEnabled: boolean

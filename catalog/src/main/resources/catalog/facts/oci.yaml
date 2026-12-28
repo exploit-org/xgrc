@@ -1,0 +1,133 @@
+# One observation covers all compartments and regions of the tenancy. A compartment that somebody deletes then disappears from the next one.
+facts:
+  # Has no checks. It adds the compartments to the inventory with their names.
+  - id: oci.compartments
+    title: Compartments in Oracle Cloud
+    asset: { type: account, by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      # The compartment at the top has the ID of the tenancy
+      compartment: identity
+      name: string
+      tagOwner: string
+      tagApplication: string
+  # The names behind the accounts travel separately and never enter the ledger.
+  - id: oci.iam.accounts
+    title: Users of Oracle Cloud as accounts of people and programs
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+  # The item IDs are OCIDs, because a login in Oracle Cloud is often an email address.
+  - id: oci.iam.users
+    title: Users of Oracle Cloud and their console sign-in
+    asset: { type: account, by: scope }
+    attributes:
+      consoleAccess: boolean
+      mfaEnabled: boolean
+  - id: oci.iam.keys
+    title: Keys and tokens of users in Oracle Cloud
+    asset: { type: account, by: scope }
+    attributes:
+      # The OCID of the user
+      account: string
+      # api-key, customer-secret-key, auth-token, smtp-credential, or oauth2-client-credential
+      kind: string
+      createdAt: timestamp
+  - id: oci.buckets
+    title: Object Storage buckets and who can read them
+    asset: { type: file_store, by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      bucket: identity
+      name: string
+      tagOwner: string
+      tagApplication: string
+      openToEverybody: boolean
+      # Links that open every file without a sign-in and still work. Oracle calls them pre-authenticated requests.
+      wholeBucketLinks: integer
+  # A volume in use belongs to its machine. The machine cannot see whether Oracle encrypts the disk below it.
+  - id: oci.volumes
+    title: Block and boot volumes and who has the key of their encryption
+    asset: { by: item, names: [name] }
+    attributes:
+      resource: identity
+      assetType: asset_type
+      name: string
+      # oracle or customer-managed. Oracle encrypts every volume, and nobody can turn it off.
+      encryptionKey: string
+  - id: oci.ingress-rules
+    title: Inbound rules of security lists and network security groups
+    asset: { type: account, by: item, names: [compartmentName] }
+    attributes:
+      compartment: identity
+      compartmentName: string
+      region: string
+      # A security list or a network security group
+      group: string
+      groupId: string
+      # The ID of the rule. Empty in a security list, whose rules have none
+      rule: string
+      # tcp, udp, icmp, all, or the number of another protocol
+      protocol: string
+      fromPort: integer
+      toPort: integer
+      source: string
+      # False for a security list that only private networks use
+      openToInternet: boolean
+  - id: oci.databases
+    title: Autonomous, Oracle, MySQL, and PostgreSQL databases
+    asset: { type: database, by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      database: identity
+      name: string
+      region: string
+      tagOwner: string
+      tagApplication: string
+      # autonomous, oracle, mysql, or postgresql
+      engine: string
+      # oracle or customer-managed
+      encryptionKey: string
+      openToInternet: boolean
+  # Apart from the fact above, because Oracle does not tell the retention of every database.
+  - id: oci.database-backups
+    title: Retention of automatic database backups
+    asset: { type: database, by: item, names: [name] }
+    attributes:
+      database: identity
+      name: string
+      region: string
+      # autonomous, oracle, mysql, or postgresql
+      engine: string
+      # 0 without automatic backups
+      backupRetentionDays: integer
+  - id: oci.restore-points
+    title: Restore points of databases in Oracle Cloud
+    asset: { type: database, by: item }
+    restorePoints: true
+    attributes:
+      database: identity
+      restorable: boolean
+      # The start of 1970 when nothing can be restored
+      latestRestorableAt: timestamp
+      # A stopped database gets no new restore points, because its data can't change
+      stopped: boolean
+  # Oracle promises the record for every tenancy. Only the list of regions is read.
+  - id: oci.audit-log
+    title: Regions with the audit log of Oracle Cloud
+    asset: { type: account, by: scope }
+    attributes:
+      region: string
+      auditLog: string
+  # Has no checks. It adds the kinds of resources that the facts above do not report.
+  - id: oci.resources
+    title: Resources in Oracle Cloud
+    asset: { by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      resource: identity
+      # The ID of a virtual machine, because the machine itself can report it too. It is empty for everything else.
+      instanceId: alias
+      type: string
+      assetType: asset_type
+      name: string
+      region: string
+      compartment: string
+      tagOwner: string
+      tagApplication: string

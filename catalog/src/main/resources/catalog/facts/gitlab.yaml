@@ -1,0 +1,64 @@
+facts:
+  - id: gitlab.group
+    title: Security settings of the GitLab group
+    asset: { type: account, by: scope }
+    attributes:
+      # The address of GitLab without https, such as gitlab.example.com:8443
+      server: string
+      twoFactorRequired: boolean
+  # Has no checks. It keeps projects in the inventory that the next facts leave out. The identity is the numeric ID, so a renamed project stays the same asset.
+  - id: gitlab.inventory
+    title: Every project of the GitLab group, also archived and empty ones
+    asset: { type: code, by: item }
+    attributes:
+      project: identity
+      visibility: string
+      archived: boolean
+  # The names behind the accounts travel separately and never enter the ledger.
+  - id: gitlab.members
+    title: People, guests, and programs with an account in the GitLab group
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+  - id: gitlab.access-tokens
+    title: Active access tokens of the group and its projects
+    asset: { type: account, by: scope }
+    attributes:
+      server: string
+      # The path of the group or project that the token opens
+      place: string
+      name: string
+      scopes: string
+      createdAt: timestamp
+      # Empty when the token never expires
+      expiresAt: string
+  # Protection, approvals, and scans need different rights and plans. As separate facts, one that is missing hides only itself.
+  - id: gitlab.projects
+    title: Active projects and the protection of their default branch
+    asset: { type: code, by: item }
+    attributes:
+      server: string
+      project: identity
+      defaultBranch: string
+      visibility: string
+      directPushAllowed: boolean
+      forcePushAllowed: boolean
+      pipelineRequired: boolean
+  - id: gitlab.approvals
+    title: Approvals that a merge into the default branch needs
+    asset: { type: code, by: item }
+    attributes:
+      server: string
+      project: identity
+      requiredApprovals: integer
+      authorCanApprove: boolean
+      # Whether an author can change the number in the own merge request
+      authorCanLower: boolean
+  - id: gitlab.scans
+    title: Security scans of the default branch
+    asset: { type: code, by: item }
+    attributes:
+      server: string
+      project: identity
+      secretDetection: boolean
+      dependencyScanning: boolean

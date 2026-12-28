@@ -1,0 +1,19 @@
+# What a directory knows about people, such as Keycloak, Entra, Google Workspace, or AWS IAM Identity Center. The names travel separately and never enter the ledger.
+facts:
+  - id: directory.accounts
+    title: Accounts of people, guests, and programs in a company directory
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+  # Only open accounts of people that can sign in here. An account that signs in through another directory has its second factor there.
+  - id: directory.second-factor
+    title: Second factor of the people who sign in through the directory
+    asset: { type: account, by: scope }
+    attributes:
+      enabled: boolean
+  # Apart from the people of the company: a guest often signs in at home, and the directory cannot see a second factor there.
+  - id: directory.guest-second-factor
+    title: Second factor of the guests in the directory
+    asset: { type: account, by: scope }
+    attributes:
+      enabled: boolean

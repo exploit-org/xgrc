@@ -1,0 +1,123 @@
+# One observation covers all projects below the configured organization, folder, or project. A project that somebody deletes then disappears from the next one.
+facts:
+  # Has no checks. It adds the projects to the inventory with their names.
+  - id: gcp.projects
+    title: Projects in Google Cloud
+    asset: { type: account, by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      project: identity
+      name: string
+      tagOwner: string
+      tagApplication: string
+  # Only program accounts. People come from the company directory, because Google Cloud knows them only by address.
+  # The names behind the accounts travel separately and never enter the ledger.
+  - id: gcp.iam.accounts
+    title: Service accounts in Google Cloud
+    accounts: true
+    asset: { type: account, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+  # One item for each project, folder, and organization with an access policy of its own. It has numbers and no names of people.
+  - id: gcp.iam.access
+    title: Who is let into Google Cloud from outside
+    asset: { type: account, by: item, names: [name] }
+    attributes:
+      resource: identity
+      name: string
+      openToEverybody: boolean
+      # People with a private Google account, such as gmail.com
+      privateAccounts: integer
+  - id: gcp.iam.keys
+    title: Active keys of service accounts
+    asset: { type: account, by: item, names: [projectName] }
+    attributes:
+      project: identity
+      projectName: string
+      # The address of the service account
+      account: string
+      # service-account-key or hmac-key
+      kind: string
+      createdAt: timestamp
+  - id: gcp.storage.buckets
+    title: Cloud Storage buckets and their protection from public access
+    asset: { type: file_store, by: item, tag: tagApplication, owner: tagOwner }
+    attributes:
+      bucket: identity
+      tagOwner: string
+      tagApplication: string
+      # Enforced on the bucket or by a policy of the organization
+      publicAccessPrevented: boolean
+  # A disk in use belongs to its machine. The machine cannot see whether Google encrypts the disk below it.
+  - id: gcp.compute.disks
+    title: Disks and who has the key of their encryption
+    asset: { by: item, names: [name] }
+    attributes:
+      resource: identity
+      assetType: asset_type
+      name: string
+      # google, customer-managed, or customer-supplied. Google encrypts every disk, and nobody can turn it off.
+      encryptionKey: string
+  - id: gcp.compute.ingress-rules
+    title: Inbound firewall rules that allow an address range
+    asset: { type: account, by: item, names: [projectName] }
+    attributes:
+      project: identity
+      projectName: string
+      network: string
+      # tcp, udp, all, or another name or number of a protocol
+      protocol: string
+      fromPort: integer
+      toPort: integer
+      source: string
+      # False when a stronger rule denies the same
+      openToInternet: boolean
+  - id: gcp.sql.instances
+    title: Cloud SQL databases
+    asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }
+    attributes:
+      instance: identity
+      tagOwner: string
+      tagApplication: string
+      engine: string
+      # google or customer-managed. Google encrypts every database, and nobody can turn it off.
+      encryptionKey: string
+      # A public address that accepts connections from a very large range
+      openToInternet: boolean
+      backupsEnabled: boolean
+      # A number of backups. Google makes one each day.
+      retainedBackups: integer
+      readReplica: boolean
+  - id: gcp.sql.restore-points
+    title: Restore points of Cloud SQL databases
+    asset: { type: database, by: item }
+    restorePoints: true
+    attributes:
+      instance: identity
+      restorable: boolean
+      # The start of 1970 when nothing can be restored
+      latestRestorableAt: timestamp
+      # A stopped database gets no new restore points, because its data can't change
+      stopped: boolean
+  - id: gcp.logging.audit
+    title: The log of administrative changes in each project
+    asset: { type: account, by: item, names: [projectName] }
+    attributes:
+      project: identity
+      projectName: string
+      active: boolean
+      locked: boolean
+      retentionDays: integer
+  # Has no checks. It adds the kinds of resources that the facts above do not report.
+  - id: gcp.resources
+    title: Resources from Cloud Asset Inventory
+    asset: { by: item, names: [name], tag: tagApplication, owner: tagOwner }
+    attributes:
+      resource: identity
+      # The ID of a virtual machine, because the machine itself can report it too. It is empty for everything else.
+      instanceId: alias
+      type: string
+      assetType: asset_type
+      name: string
+      location: string
+      project: string
+      tagOwner: string
+      tagApplication: string
