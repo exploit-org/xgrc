@@ -1,0 +1,123 @@
+import type { NewInvitation } from '../model/api.gen.ts';
+import type { IconName } from './icons.ts';
+
+/** Where the things of a company are. */
+export const THING_SETUPS = ['aws', 'azure', 'gcp', 'oci', 'github', 'gitlab', 'linux'] as const;
+/** What people sign in through. One program reads all of them. */
+export const PEOPLE_SETUPS = ['google', 'microsoft', 'keycloak', 'aws-people'] as const;
+export const SETUPS = [...THING_SETUPS, ...PEOPLE_SETUPS] as const;
+export type Setup = (typeof SETUPS)[number];
+type PeopleSetup = (typeof PEOPLE_SETUPS)[number];
+
+export const SETUP_ICONS: Readonly<Record<Setup, IconName>> = { aws: 'amazon', azure: 'microsoft', gcp: 'google', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'amazon' };
+
+/** The kind of all of these sources. */
+export const DIRECTORY = 'directory';
+
+export const SOURCE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}$/;
+export const INVITATION_FILE = 'invite.txt';
+
+/**
+ * The commands of deploy/{aws,azure,directory,gcp,github,gitlab,linux,oci}/README.md. The code comes from the file, because a code in the command
+ * line stays in the history of the shell and other processes can see it.
+ */
+export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonly string[]>> = {
+  aws: applyModule,
+  azure: applyModule,
+  gcp: applyModule,
+  github: (server) => [
+    `docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector-github.key xgrc-collector-github enroll ${server} < ${INVITATION_FILE}`
+  ],
+  gitlab: containerCommands('collector-gitlab', 'xgrc-collector-gitlab'),
+  linux: (server) => [
+    `sudo XGRC_KEY_FILE=/etc/xgrc/collector-linux.key jre/bin/java -cp 'lib/*' org.exploit.xgrc.collector.linux.Application enroll ${server} < ${INVITATION_FILE}`,
+    'sudo systemctl start xgrc-collector-linux.service',
+    'sudo systemctl enable --now xgrc-collector-linux.timer'
+  ],
+  oci: () => ['terraform apply', `oci os object put --bucket-name xgrc-collector-invitation --name code --force --file ${INVITATION_FILE}`],
+  google: directoryCommands('google'),
+  microsoft: directoryCommands('entra'),
+  keycloak: directoryCommands('keycloak'),
+  'aws-people': directoryCommands('aws')
+};
+
+/** In the directory with the module of the cloud. */
+function applyModule(): readonly string[] {
+  return [`TF_VAR_invitation_code="$(cat ${INVITATION_FILE})" terraform apply`];
+}
+
+/** The words of XGRC_DIRECTORY_PROVIDER. */
+type DirectoryProvider = 'google' | 'entra' | 'keycloak' | 'aws';
+
+/** Each provider has its own key, so two of them can run on one machine. */
+function directoryCommands(provider: DirectoryProvider): (server: string) => readonly string[] {
+  return containerCommands(`collector-${provider}`, 'xgrc-collector-directory');
+}
+
+/** Enrolls once, and then keeps reading. */
+function containerCommands(name: string, image: string): (server: string) => readonly string[] {
+  return (server) => [
+    `docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/${name}.key ${image} enroll ${server} < ${INVITATION_FILE}`,
+    `docker run -d --name xgrc-${name} --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v /etc/xgrc:/etc/xgrc:ro --env-file /etc/xgrc/${name}.env ${image}`
+  ];
+}
+
+const MODULE_SETTINGS_FILE = 'terraform.tfvars';
+/** The sources whose module takes the code from Terraform. */
+export const MODULE_SETUPS: readonly Setup[] = ['aws', 'azure', 'gcp'];
+/** AWS needs up to this time to find all resources of an account for the first time. */
+export const AWS_LIST_COMPLETE_MS = 36 * 3_600_000;
+
+/** Settings of deploy/<cloud>/variables.tf. The page knows the first one. The others are blanks that Terraform refuses. */
+function moduleSettings(cloud: string, blanks: readonly string[]): SettingsFile {
+  const image = ['', '# The collector image in your registry, with its digest', `image = "<registry>/xgrc/collector-${cloud}@sha256:<digest>"`];
+
+  return { name: MODULE_SETTINGS_FILE, place: `deploy/${cloud}`, content: (server) => [`server_url = "${server}"`, ...image, ...blanks, ''].join('\n') };
+}
+
+/** @property place where the commands expect the file */
+type SettingsFile = { readonly name: string; readonly place: string; content(server: string): string };
+
+/** Blanks look the same everywhere, and every program refuses them. */
+function directorySettings(provider: DirectoryProvider, settings: readonly string[]): SettingsFile {
+  return containerSettings(`collector-${provider}`, [`XGRC_DIRECTORY_PROVIDER=${provider}`, ...settings]);
+}
+
+function containerSettings(name: string, settings: readonly string[]): SettingsFile {
+  return { name: `${name}.env`, place: '/etc/xgrc', content: () => [`XGRC_KEY_FILE=/etc/xgrc/${name}.key`, ...settings, ''].join('\n') };
+}
+
+/** Only the person knows some values, so the file has clear blanks for them. */
+export const SETTINGS_FILES: Partial<Record<Setup, SettingsFile>> = {
+  aws: moduleSettings('aws', ['', '# Every region that you use', 'regions = ["<region>"]']),
+  azure: moduleSettings('azure', ['', '# The subscription for the collector itself', 'subscription_id = "<subscription>"', '', '# Azure creates no machine without one. The network of the machine denies SSH', 'ssh_public_key = "<public key>"']),
+  gcp: moduleSettings('gcp', ['', '# The project for the collector itself', 'project = "<project>"', '', '# What to read, with everything below it', 'scope = "organizations/<number>"']),
+  oci: moduleSettings('oci', ['', '# The tenancy to read, and its home region', 'tenancy_id = "<tenancy>"', 'home_region = "<region>"', '', '# The compartment for the collector itself', 'compartment_id = "<compartment>"']),
+  gitlab: containerSettings('collector-gitlab', ['XGRC_GITLAB_URL=https://gitlab.com', 'XGRC_GITLAB_GROUPS=<group>', 'XGRC_GITLAB_TOKEN_FILE=/etc/xgrc/gitlab-token']),
+  google: directorySettings('google', ['XGRC_GOOGLE_CUSTOMER_ID=<customer>', 'XGRC_GOOGLE_KEY_FILE=/etc/xgrc/google.json']),
+  microsoft: directorySettings('entra', ['XGRC_ENTRA_TENANT_ID=<tenant>', 'XGRC_ENTRA_CLIENT_ID=<application>', 'XGRC_ENTRA_CERTIFICATE_FILE=/etc/xgrc/entra.crt', 'XGRC_ENTRA_KEY_FILE=/etc/xgrc/entra.key']),
+  keycloak: directorySettings('keycloak', ['XGRC_KEYCLOAK_URL=<https://your-keycloak>', 'XGRC_KEYCLOAK_REALM=<realm>', 'XGRC_KEYCLOAK_CLIENT_ID=xgrc-directory', 'XGRC_KEYCLOAK_CLIENT_SECRET_FILE=/etc/xgrc/keycloak-secret']),
+  'aws-people': directorySettings('aws', ['XGRC_AWS_REGION=<region>'])
+};
+
+export function isPeopleSetup(setup: Setup): setup is PeopleSetup {
+  return PEOPLE_SETUPS.some((item) => item === setup);
+}
+
+/** The kind of source that the server knows. */
+export function kindOf(setup: Setup): NewInvitation['kind'] {
+  return isPeopleSetup(setup) ? DIRECTORY : setup;
+}
+
+export function guidePath(setup: Setup): string {
+  return `deploy/${kindOf(setup)}/README.md`;
+}
+
+export const EXAMPLE_SOURCE_IDS: Readonly<Record<Setup, string>> = { aws: 'aws', azure: 'azure', gcp: 'google-cloud', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle-cloud', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'aws-people' };
+
+/** The options of VerifyCommand.java. */
+export const VERIFY_COMMAND = {
+  base: 'xgrc verify package.zip',
+  serverKey: (keyId: string) => `--server-key ${keyId}`,
+  sourceKey: (id: string, keyId: string) => `--source-key ${id}=${keyId}`
+} as const;
