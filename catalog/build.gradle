@@ -1,0 +1,7 @@
+dependencies {
+    api project(':contract')
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    testImplementation testFixtures(project(':contract'))
+}
