@@ -1,0 +1,14 @@
+{
+  "resources": {
+    "preact": {
+      "globals": {
+        "cancelAnimationFrame": true,
+        "clearTimeout": true,
+        "document": true,
+        "queueMicrotask": true,
+        "requestAnimationFrame": true,
+        "setTimeout": true
+      }
+    }
+  }
+}
