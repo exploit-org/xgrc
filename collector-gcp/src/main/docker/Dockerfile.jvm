@@ -1,0 +1,26 @@
+# Build from the repository root after ./gradlew :collector-gcp:installDist
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
+
+ARG XGRC_VERSION=dev
+ARG XGRC_REVISION=unknown
+
+LABEL name="xgrc-collector-gcp" \
+      version="${XGRC_VERSION}" \
+      summary="XGRC collector for Google Cloud" \
+      description="Reads security settings of Google Cloud projects and sends signed facts to an XGRC server." \
+      io.k8s.display-name="XGRC collector for Google Cloud" \
+      io.k8s.description="Reads security settings of Google Cloud projects and sends signed facts to an XGRC server." \
+      vcs-ref="${XGRC_REVISION}" \
+      org.opencontainers.image.title="xgrc-collector-gcp" \
+      org.opencontainers.image.version="${XGRC_VERSION}" \
+      org.opencontainers.image.revision="${XGRC_REVISION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+COPY collector-gcp/build/install/collector-gcp/lib/ /deployments/lib/
+
+WORKDIR /deployments
+USER 185
+
+ENTRYPOINT ["java", "-Dslf4j.internal.verbosity=ERROR", "-cp", "/deployments/lib/*", "org.exploit.xgrc.collector.gcp.Application"]
+CMD ["run"]
