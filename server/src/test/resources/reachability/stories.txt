@@ -1,0 +1,70 @@
+# Stories that once ended with a right that nobody gave. Every build plays them again before the random days.
+# A blank line ends a story, and its first line is the name. The test writes the steps when it finds something.
+
+# The lead becomes the decider by saying to be somebody who has never been here
+ada GIVE_AREA 0 6
+ada JOIN 0 6
+tim VISIT 0 0
+
+# Two people agree to a name, and another sign-in is behind it
+dora VISIT 0 0
+ada JOIN 6 1
+bea NAME_DECIDER 1 0
+dan ANSWER 0 1
+
+# Two people agree to somebody who has never been here, and the sign-in of another person is behind the name
+bea GIVE_AREA 0 4
+ada JOIN 5 6
+ada GIVE_AREA 0 6
+bea ANSWER 0 1
+
+# The decider left and still decides, and the auditor reads another owner
+bea GIVE_AREA 0 5
+ada LEAVE_OR_RETURN 5 0
+
+# The lead says how important a system is and then takes the area
+ada CREATE_SYSTEM 0 0
+ada GIVE_AREA 1 0
+
+# Nobody has the last word, and an approver is asked and may not
+bea GIVE_AREA 0 7
+tim REFUSE_AREA 0 0
+
+# Somebody who is in the list twice gets two areas and cannot open XGRC
+bea GIVE_AREA 0 8
+bea GIVE_AREA 2 7
+tim VISIT 0 0
+tim VISIT 0 0
+
+# Somebody left and gets an area with another entry
+bea LEAVE_OR_RETURN 7 0
+ada GIVE_AREA 2 8
+bea ASSIGN_ACCOUNT 8 0
+tim VISIT 0 0
+
+# One person is in the list twice, with Security and with Decisions, and the auditor reads another owner
+ada START 8 7
+tim VISIT 0 0
+
+# The proposed decider becomes a part of another entry before somebody agrees
+tim VISIT 0 0
+ada GIVE_AREA 0 1
+ada GIVE_AREA 0 0
+ada JOIN 0 8
+dan ANSWER 0 1
+
+# The decider also runs security work and rates a high risk lower without anybody else
+bea GIVE_AREA 0 2
+bea VISIT 0 0
+bea WEAKEN 27 15
+bea ANSWER 51 39
+
+# The owner of a system leaves, and the lead answers for it with the own answers
+ada GIVE_AREA 1 0
+ada CREATE_SYSTEM 49 1
+ada LEAVE_OR_RETURN 1 0
+
+# Somebody gets Security with a number that belongs to another entry after the first request, and then Decisions
+ada GIVE_AREA 2 8
+tim HAND_OVER 0 8
+ada GIVE_AREA 0 8
