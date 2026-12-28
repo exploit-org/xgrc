@@ -1,0 +1,48 @@
+[
+  {
+    "id": 100,
+    "name": "main",
+    "push_access_levels": [
+      {
+        "id": 1001,
+        "access_level": 40,
+        "access_level_description": "Maintainers"
+      },
+      {
+        "id": 1002,
+        "access_level": 40,
+        "access_level_description": "Deploy key",
+        "deploy_key_id": 1
+      }
+    ],
+    "merge_access_levels": [
+      {
+        "id": 2001,
+        "access_level": 40,
+        "access_level_description": "Maintainers"
+      }
+    ],
+    "allow_force_push": false,
+    "code_owner_approval_required": false
+  },
+  {
+    "id": 101,
+    "name": "release/*",
+    "push_access_levels": [
+      {
+        "id": 1003,
+        "access_level": 40,
+        "access_level_description": "Maintainers"
+      }
+    ],
+    "merge_access_levels": [
+      {
+        "id": 2002,
+        "access_level": 40,
+        "access_level_description": "Maintainers"
+      }
+    ],
+    "allow_force_push": false,
+    "code_owner_approval_required": false
+  }
+]
