@@ -1,0 +1,31 @@
+plugins {
+    id 'application'
+}
+
+// The test authority of the timestamp module signs real tokens for the package tests.
+def timestampTestClasses = files(project(':timestamp').layout.buildDirectory.dir('classes/java/test')) {
+    builtBy ':timestamp:testClasses'
+}
+
+dependencies {
+    implementation project(':assessment')
+    implementation project(':register')
+    implementation project(':timestamp')
+
+    testImplementation testFixtures(project(':contract'))
+    testImplementation testFixtures(project(':register'))
+    testImplementation timestampTestClasses
+    testImplementation "org.bouncycastle:bcpkix-jdk18on:${bouncyCastleVersion}"
+}
+
+application {
+    applicationName = 'xgrc'
+    mainClass = 'org.exploit.xgrc.cli.Application'
+}
+
+// Keeps the install directory named after the module, while the command is xgrc.
+distributions {
+    main {
+        distributionBaseName = 'cli'
+    }
+}
