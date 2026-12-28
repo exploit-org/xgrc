@@ -1,0 +1,77 @@
+# One machine, in a cloud or on-prem. See docs/installation.md.
+name: xgrc
+
+services:
+  database:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/database-owner-password
+    secrets: [database-owner-password, database-password]
+    volumes:
+      - database:/var/lib/postgresql
+      - ./create-application-role.sh:/docker-entrypoint-initdb.d/create-application-role.sh:ro
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=xgrc, --dbname=xgrc]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  server:
+    image: ${XGRC_SERVER_IMAGE:-xgrc/server:0.1.0}
+    user: ${XGRC_USER:-185:0}
+    depends_on:
+      database: { condition: service_healthy }
+    environment:
+      XGRC_ORGANIZATION: ${XGRC_ORGANIZATION:?Set the company name in .env}
+      XGRC_DATABASE_URL: jdbc:postgresql://database:5432/xgrc
+      XGRC_DATABASE_USER: xgrc
+      XGRC_DATABASE_PASSWORD_FILE: /run/secrets/database-password
+      XGRC_OIDC_ISSUER: ${XGRC_OIDC_ISSUER:?Set the identity provider in .env}
+      XGRC_OIDC_CLIENT_ID: ${XGRC_OIDC_CLIENT_ID:-xgrc}
+      XGRC_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc-client-secret
+      XGRC_OIDC_ROLE_CLAIM: ${XGRC_OIDC_ROLE_CLAIM:-groups}
+      XGRC_ADMIN_ROLE: ${XGRC_ADMIN_ROLE:-xgrc-admin}
+      XGRC_LEAD_ROLE: ${XGRC_LEAD_ROLE:-xgrc-lead}
+      XGRC_APPROVER_ROLE: ${XGRC_APPROVER_ROLE:-xgrc-approver}
+      XGRC_AUDITOR_ROLE: ${XGRC_AUDITOR_ROLE:-xgrc-auditor}
+      XGRC_EMPLOYEE_ROLE: ${XGRC_EMPLOYEE_ROLE:-xgrc-employee}
+      XGRC_TICKETS_ROLE: ${XGRC_TICKETS_ROLE:-xgrc-tickets}
+      XGRC_SIGNING_KEY_FILE: /run/keys/server.key
+      XGRC_ARCHIVE_DIRECTORY: /archive
+      XGRC_TSA_URL: ${XGRC_TSA_URL:-}
+      XGRC_PROXY_ADDRESS_FORWARDING: ${XGRC_PROXY_ADDRESS_FORWARDING:-false}
+      XGRC_TRUSTED_PROXIES: ${XGRC_TRUSTED_PROXIES:-}
+    secrets: [database-password, oidc-client-secret]
+    volumes:
+      - ./keys:/run/keys:ro
+      - ${XGRC_ARCHIVE_PATH:-./archive}:/archive
+      # An audit package is written here before it is sent.
+      - temporary:/tmp
+    ports:
+      - ${XGRC_LISTEN:-127.0.0.1:8080}:8080
+    networks: [data, access]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  data:
+    internal: true
+  access:
+
+volumes:
+  database:
+  temporary:
+
+secrets:
+  database-owner-password:
+    file: ./secrets/database-owner-password
+  database-password:
+    file: ./secrets/database-password
+  oidc-client-secret:
+    file: ./secrets/oidc-client-secret
