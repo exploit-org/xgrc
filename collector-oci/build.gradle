@@ -1,0 +1,39 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation project(':rest')
+    // Only the sign-in and the signature come from Oracle. Everything else is JSON over HTTP, so an answer is read field by field.
+    implementation "com.oracle.oci.sdk:oci-java-sdk-common:${ociSdkVersion}"
+    // The sign-in of a machine makes two requests, and Oracle's library has no HTTP client of its own.
+    implementation "com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey3:${ociSdkVersion}"
+    // Its HTTP client logs through Commons Logging, which the platform leaves out. This one passes the log on to SLF4J.
+    runtimeOnly "org.slf4j:jcl-over-slf4j:${slf4jVersion}"
+
+    testImplementation project(':assessment')
+    testImplementation testFixtures(project(':rest'))
+    testImplementation testFixtures(project(':contract'))
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation 'org.testcontainers:testcontainers'
+}
+
+application {
+    applicationName = 'collector-oci'
+    mainClass = 'org.exploit.xgrc.collector.oci.Application'
+    // The sign-in library logs through SLF4J. Without a provider its log goes nowhere, and only the notice is hidden.
+    applicationDefaultJvmArgs = ['-Dslf4j.internal.verbosity=ERROR']
+}
+
+apply from: rootProject.file('gradle/floci.gradle')
+
+flociTest {
+    description = 'Reads the HTTP API of the Floci emulator for Oracle Cloud. Needs Docker.'
+}
+
+tasks.withType(Test).configureEach {
+    def deployment = rootProject.layout.projectDirectory.dir('deploy/oci')
+    inputs.dir(deployment).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'xgrc.oci.deployment', deployment.asFile.path
+}
