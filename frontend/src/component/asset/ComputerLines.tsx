@@ -13,7 +13,7 @@ import { Mark } from '../common/Square.tsx';
 import { EditForm, StepForm } from './ComputerForms.tsx';
 import { ComputerReadings } from './ComputerReadings.tsx';
 
-type Open = { readonly id: string; readonly form: 'step' | 'edit' };
+type Open = { readonly id: string; readonly form: 'step' | 'wipe' | 'edit' };
 type ComputerLinesProps = { readonly laptops: readonly Laptop[]; readonly label: string; /** The page of a person does not repeat their name. */ readonly own?: boolean };
 
 /** Laptops, each with the one thing that comes next: it returns, it is wiped, or somebody gets it. */
@@ -56,7 +56,7 @@ export function ComputerLines({ laptops, label, own = false }: ComputerLinesProp
                 }
               />
             </ul>
-            {open?.id === id && <Box>{open.form === 'edit' && record ? <EditForm computer={record} onClose={close} /> : <StepForm laptop={laptop} state={state} onClose={close} />}</Box>}
+            {open?.id === id && <Box>{open.form === 'edit' && record ? <EditForm computer={record} onClose={close} /> : <StepForm laptop={laptop} state={open.form === 'wipe' ? 'toWipe' : state} onClose={close} />}</Box>}
           </li>
         );
       })}
@@ -80,6 +80,13 @@ function Actions({ laptop: { record, read }, state, serial, open, onToggle }: Ac
       {record && runsPeople && (
         <button type="button" class="link quiet" aria-expanded={open === 'edit'} onClick={() => onToggle('edit')}>
           {text.common.change}
+          <span class="visually-hidden"> {serial}</span>
+        </button>
+      )}
+      {/* Somebody turned it on to wipe it, and the tool still has the old name. */}
+      {state === 'holderLeft' && runsPeople && record?.returnedOn && !record.wipedOn && (
+        <button type="button" class="button small" aria-expanded={open === 'wipe'} onClick={() => onToggle('wipe')}>
+          {text.assets.computers.steps.toWipe}
           <span class="visually-hidden"> {serial}</span>
         </button>
       )}
