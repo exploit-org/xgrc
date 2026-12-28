@@ -1,0 +1,26 @@
+# Build from the repository root after ./gradlew :collector-devices:installDist
+FROM registry.access.redhat.com/ubi9/openjdk-25-runtime:1.24@sha256:1db3895f42eecbabea53523a25da537901b7ce599c404e179c5e6e4cdf1cedef
+
+ARG XGRC_VERSION=dev
+ARG XGRC_REVISION=unknown
+
+LABEL name="xgrc-collector-devices" \
+      version="${XGRC_VERSION}" \
+      summary="XGRC collector for device management tools" \
+      description="Reads the laptops in one device management tool and sends signed facts to an XGRC server." \
+      io.k8s.display-name="XGRC collector for device management tools" \
+      io.k8s.description="Reads the laptops in one device management tool and sends signed facts to an XGRC server." \
+      vcs-ref="${XGRC_REVISION}" \
+      org.opencontainers.image.title="xgrc-collector-devices" \
+      org.opencontainers.image.version="${XGRC_VERSION}" \
+      org.opencontainers.image.revision="${XGRC_REVISION}" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY LICENSE.md /licenses/LICENSE.md
+COPY collector-devices/build/install/collector-devices/lib/ /deployments/lib/
+
+WORKDIR /deployments
+USER 185
+
+ENTRYPOINT ["java", "-cp", "/deployments/lib/*", "org.exploit.xgrc.collector.devices.Application"]
+CMD ["run"]
