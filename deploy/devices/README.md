@@ -6,7 +6,7 @@ Run one collector for each tool. If the same laptop is in two tools, XGRC shows 
 
 | Tool | Tested against |
 | --- | --- |
-| Fleet | A real Fleet 5.0.1 server in a container, with simulated laptops |
+| Fleet | A real Fleet 5.0.1 server in a container, with five simulated laptops and two policies. Labels, long lists, and Fleet 4 only against stand-ins |
 | Microsoft Intune | Stand-ins that follow Microsoft's documentation. **Not yet tested on a real tenant** |
 | Jamf Pro | Stand-ins that follow Jamf's documentation. **Not yet tested on a real server** |
 
@@ -36,7 +36,7 @@ If a tool doesn't tell something, the value is `unknown`. XGRC never counts it a
 3. If Fleet also manages servers, create a label for the laptops. The collector leaves out Windows Server by itself, but Fleet doesn't tell a Linux laptop from a Linux server.
 4. To check the screen lock, add a policy for it under **Policies**, such as **Screen lock enabled (macOS)** from Fleet's library. For the version of the system, write a policy with the lowest version that you allow.
 
-Fleet Premium can limit the user to single addresses. The collector needs `GET /api/latest/fleet/hosts`, and with a label also `GET /api/latest/fleet/labels/:id/hosts`.
+Fleet Premium can limit the user to single addresses. The collector needs `GET /api/v1/fleet/hosts`, and with a label also `GET /api/v1/fleet/labels/:id/hosts`.
 
 | Variable | Value |
 | --- | --- |
@@ -97,7 +97,7 @@ Good to know:
 
 ## Jamf Pro
 
-The collector needs Jamf Pro 11.30 or later. With an older server, it uses the version of the API before that.
+The collector uses the API of Jamf Pro 11.30. On an older server, it uses the version before that.
 
 1. In Jamf Pro, open **Settings > System > API roles and clients**.
 2. Create a role with only the privilege **Read Computers**.
@@ -184,10 +184,11 @@ The log has the reason. It never has a serial number, an address, or a token.
 | --- | --- |
 | `SIGN_IN_FAILED` | Check the token, or the client ID and the secret, certificate, or key |
 | `HTTP_403` | The role or permission is missing, or its consent |
-| `HTTP_400` | Intune: the tenant has no license for Intune |
+| `HTTP_400` | Intune: usually, the tenant has no license for Intune |
 | `NO_COMPUTERS` | The tool doesn't list any laptop. Check what the collector may see, and the label |
 | `OWNER_UNKNOWN` | Intune: set the ownership of some computers to **Corporate** or **Personal** |
 | `DISK_ENCRYPTION_UNKNOWN`, `LAST_CONTACT_UNKNOWN` | The tool doesn't tell it for some laptops. Check them by hand |
 | `SCREEN_LOCK_UNKNOWN`, `OS_RULE_UNKNOWN` | Fleet: your policy has no result for some laptops. Check that it covers their system |
 | `CERTIFICATE_EXPIRED`, `CERTIFICATE_INVALID` | Intune: upload a new certificate, or use the key that belongs to it |
 | `LIST_CUT_OFF`, `LIST_KEEPS_CHANGING`, `READ_TIMEOUT` | The next read usually works |
+| Any other | The tool didn't answer as expected. `HTTP_` has the status of its answer, and a name such as `ConnectException` means that the connection failed |
