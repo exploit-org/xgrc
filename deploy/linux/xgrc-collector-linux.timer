@@ -1,0 +1,10 @@
+[Unit]
+Description=Runs the XGRC collector for this host
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

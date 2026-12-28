@@ -1,0 +1,51 @@
+[Unit]
+Description=XGRC collector for this host
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/xgrc/collector-linux.env
+ExecStart=/opt/xgrc/collector-linux/jre/bin/java -Xmx128m -XX:+UseSerialGC -XX:-UsePerfData -cp /opt/xgrc/collector-linux/lib/* org.exploit.xgrc.collector.linux.Application once
+TimeoutStartSec=15min
+
+# A user without files, a home directory or a password. DynamicUser= would need libnss-systemd for timedatectl.
+User=xgrc-collector
+RemoveIPC=yes
+UMask=0077
+
+# "sshd -T" reads the host keys and sshd_config, which often belong to root alone. This capability reads any file,
+# and it cannot write, start or signal anything.
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+
+# The files that this capability would open and the collector never needs.
+ProtectHome=yes
+InaccessiblePaths=-/etc/shadow -/etc/shadow- -/etc/gshadow -/etc/gshadow- -/etc/sudoers -/etc/sudoers.d
+
+# sshd refuses to start without this directory. It is missing while a socket-activated sshd is idle.
+TemporaryFileSystem=/run/sshd:ro
+
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+MemoryMax=512M
+TasksMax=128
