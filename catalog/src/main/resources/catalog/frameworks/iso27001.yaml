@@ -1,0 +1,460 @@
+# Summaries are our own wording. The official text belongs to the publisher of the standard.
+# A failing control in "needs" breaks the requirement. One in "helps" does not.
+frameworks:
+  - id: iso27001
+    name: ISO/IEC 27001
+    version: "2022"
+    auditModel: certification
+    startsInUse: true
+    applicabilityStatement: true
+    sections:
+      - id: clauses
+        title: Management system (clauses 4 to 10)
+        optional: false
+        excludable: false
+        requirements:
+          - id: "4.1"
+            summary: "Internal and external issues that affect security are understood."
+            needs: [task.scope-description]
+          - id: "4.2"
+            summary: "Interested parties and their requirements are known."
+            needs: [task.scope-description]
+            helps: [task.laws-and-contracts]
+          - id: "4.3"
+            summary: "The scope of the management system is defined and documented."
+            needs: [task.scope-description]
+          - id: "4.4"
+            summary: "The management system is established, maintained and improved."
+            helps: [task.management-review, task.independent-check]
+          - id: "5.1"
+            summary: "Top management leads and supports information security."
+            needs: [task.management-review]
+            helps: [task.security-goals, policy.information-security]
+          - id: "5.2"
+            summary: "An information security policy is approved and communicated."
+            needs: [policy.information-security]
+          - id: "5.3"
+            summary: "Security roles and authorities are assigned."
+            needs: [policy.information-security]
+          - id: "6.1.1"
+            summary: "Risks and opportunities of the management system are planned for."
+            needs: [governance.risk-register]
+            helps: [governance.risk-method, policy.risk-management]
+          - id: "6.1.2"
+            summary: "A repeatable risk assessment process is defined and used."
+            needs: [governance.risk-method, governance.risk-register]
+            helps: [policy.risk-management, governance.asset-inventory]
+          - id: "6.1.3"
+            summary: "Risks are treated, and a statement of applicability explains each control choice."
+            needs: [governance.applicability, governance.risk-register]
+            helps: [governance.risk-plan]
+          - id: "6.2"
+            summary: "Measurable security objectives are set and planned."
+            needs: [task.security-goals]
+            helps: [task.management-review]
+          - id: "6.3"
+            summary: "Changes to the management system are planned."
+            helps: [task.management-review]
+          - id: "7.1"
+            summary: "The needed resources are provided."
+            needs: [task.management-review]
+          - id: "7.2"
+            summary: "People doing security work are competent, with records to show it."
+            needs: [task.security-training]
+            helps: [task.people-checklist]
+          - id: "7.3"
+            summary: "People know the policy and their part in it."
+            needs: [task.security-training]
+            helps: [policy.information-security, task.code-of-conduct]
+          - id: "7.4"
+            summary: "It is decided what is communicated, when, to whom and how."
+            helps: [task.outside-contacts, policy.information-security]
+          - id: "7.5"
+            summary: "Required documents are created, updated and controlled."
+            helps: [governance.independent-approval]
+          - id: "8.1"
+            summary: "Security processes are planned, run and controlled."
+            helps: [task.instructions-check, policy.change-management, governance.vendor-register]
+          - id: "8.2"
+            summary: "Risk assessments are repeated at planned intervals and after big changes."
+            needs: [task.management-review]
+            helps: [governance.risk-register, governance.asset-inventory]
+          - id: "8.3"
+            summary: "The risk treatment plan is carried out."
+            needs: [governance.risk-register, governance.risk-plan]
+            helps: [governance.exceptions]
+          - id: "9.1"
+            summary: "Security performance is measured and evaluated."
+            needs: [task.security-goals]
+            helps: [task.management-review, task.alert-check]
+          - id: "9.2"
+            summary: "Internal audits are planned and performed."
+            needs: [task.independent-check]
+          - id: "9.3"
+            summary: "Top management reviews the management system regularly."
+            needs: [task.management-review]
+          - id: "10.1"
+            summary: "The management system is continually improved."
+            needs: [task.problem-fixes]
+            helps: [task.management-review, task.independent-check]
+          - id: "10.2"
+            summary: "Nonconformities are corrected, and their causes are removed."
+            needs: [task.problem-fixes]
+            helps: [incidents.corrected]
+      - id: organizational
+        title: Organizational controls (Annex A.5)
+        optional: false
+        excludable: true
+        requirements:
+          - id: "A.5.1"
+            summary: "Security policies are approved, shared and reviewed."
+            needs: [policy.information-security]
+            helps: [governance.independent-approval]
+          - id: "A.5.2"
+            summary: "Security roles and responsibilities are assigned."
+            needs: [policy.information-security]
+          - id: "A.5.3"
+            summary: "Conflicting duties are separated."
+            needs: [development.peer-review]
+            helps: [governance.independent-approval, task.access-review]
+          - id: "A.5.4"
+            summary: "Managers require people to follow security rules."
+            needs: [task.code-of-conduct]
+            helps: [task.security-training, policy.information-security]
+          - id: "A.5.5"
+            summary: "Contacts with authorities are kept ready."
+            needs: [task.outside-contacts]
+          - id: "A.5.6"
+            summary: "Contacts with security communities are maintained."
+            needs: [task.outside-contacts]
+            helps: [task.threat-news]
+          - id: "A.5.7"
+            summary: "Information about threats is collected and analyzed."
+            needs: [task.threat-news]
+          - id: "A.5.8"
+            summary: "Security is part of project management."
+            helps: [policy.secure-development]
+          - id: "A.5.9"
+            summary: "Information and related assets are listed with their owners."
+            needs: [governance.asset-inventory]
+            helps: [policy.asset-management, governance.returned-computers]
+          - id: "A.5.10"
+            summary: "Rules for using information and assets are defined."
+            needs: [policy.acceptable-use]
+          - id: "A.5.11"
+            summary: "People return company assets when they leave."
+            needs: [task.people-checklist, governance.computer-returns]
+            helps: [policy.asset-management, governance.returned-computers]
+          - id: "A.5.12"
+            summary: "Information is classified by its protection needs."
+            needs: [policy.data-protection]
+            helps: [governance.asset-inventory]
+          - id: "A.5.13"
+            summary: "Information is labeled by its classification."
+            needs: [policy.data-protection]
+          - id: "A.5.14"
+            summary: "Information transfer follows agreed rules."
+            needs: [policy.data-protection]
+            helps: [policy.cryptography]
+          - id: "A.5.15"
+            summary: "Rules for physical and logical access are defined."
+            needs: [policy.access-control]
+          - id: "A.5.16"
+            summary: "Identities are managed through their whole life."
+            needs: [access.account-owners, task.people-checklist, task.access-review]
+            helps: [access.leavers, policy.access-control, access.review]
+          - id: "A.5.17"
+            summary: "Passwords, keys and other authentication secrets are managed."
+            needs: [policy.access-control]
+            helps: [access.key-rotation, development.leaked-secrets]
+          - id: "A.5.18"
+            summary: "Access rights are granted, reviewed and removed."
+            needs: [access.leavers, task.access-review, access.review]
+            helps: [task.people-checklist, policy.access-control]
+          - id: "A.5.19"
+            summary: "Security risks of using suppliers are managed."
+            needs: [governance.vendor-register]
+            helps: [policy.vendor-management]
+          - id: "A.5.20"
+            summary: "Security requirements are agreed with each supplier."
+            needs: [governance.vendor-register]
+            helps: [policy.vendor-management]
+          - id: "A.5.21"
+            summary: "Risks of the technology supply chain are managed."
+            needs: [governance.vendor-register]
+            helps: [development.vulnerable-dependencies, policy.vendor-management]
+          - id: "A.5.22"
+            summary: "Supplier services and their changes are monitored."
+            needs: [governance.vendor-register]
+            helps: [task.vendor-list-check, policy.vendor-management]
+          - id: "A.5.23"
+            summary: "Cloud services are chosen, used and left securely."
+            needs: [governance.vendor-register]
+            helps: [governance.vendor-exit, policy.vendor-management]
+          - id: "A.5.24"
+            summary: "Incident management is planned and prepared."
+            needs: [policy.incident-response]
+            helps: [task.incident-drill, task.outside-contacts]
+          - id: "A.5.25"
+            summary: "Security events are assessed and classified."
+            needs: [policy.incident-response, incidents.assessed]
+            helps: [task.alert-check, incidents.confirmed]
+          - id: "A.5.26"
+            summary: "Incidents are handled by documented procedures."
+            needs: [policy.incident-response, incidents.closed]
+            helps: [task.incident-drill, incidents.notified]
+          - id: "A.5.27"
+            summary: "Lessons from incidents improve security."
+            needs: [task.problem-fixes, incidents.corrected]
+            helps: [policy.incident-response, task.incident-drill, incidents.closed]
+          - id: "A.5.28"
+            summary: "Evidence of security events is collected and preserved."
+            needs: [policy.incident-response]
+            helps: [operations.audit-trail]
+          - id: "A.5.29"
+            summary: "Security is maintained during disruption."
+            needs: [policy.business-continuity]
+            helps: [task.incident-drill]
+          - id: "A.5.30"
+            summary: "Technology is ready to support business continuity."
+            needs: [task.restore-test, policy.business-continuity, continuity.targets, continuity.restore]
+            helps: [task.capacity-check, operations.backups, continuity.dependencies]
+          - id: "A.5.31"
+            summary: "Legal and contractual security requirements are known."
+            needs: [task.laws-and-contracts]
+          - id: "A.5.32"
+            summary: "Intellectual property is protected."
+            needs: [task.laws-and-contracts]
+          - id: "A.5.33"
+            summary: "Records are protected from loss and tampering."
+            helps: [operations.audit-trail, operations.backups, policy.data-protection]
+          - id: "A.5.34"
+            summary: "Personal data is protected as the law requires."
+            needs: [policy.data-protection, task.laws-and-contracts]
+            helps: [governance.vendor-register]
+          - id: "A.5.35"
+            summary: "Security is reviewed independently."
+            needs: [task.independent-check]
+          - id: "A.5.36"
+            summary: "Compliance with security policies is reviewed."
+            needs: [task.independent-check]
+            helps: [governance.exceptions]
+          - id: "A.5.37"
+            summary: "Operating procedures are documented."
+            needs: [task.instructions-check]
+      - id: people
+        title: People controls (Annex A.6)
+        optional: false
+        excludable: true
+        requirements:
+          - id: "A.6.1"
+            summary: "Candidates are screened before they join."
+            needs: [task.people-checklist]
+          - id: "A.6.2"
+            summary: "Employment contracts state security duties."
+            needs: [task.people-checklist]
+          - id: "A.6.3"
+            summary: "People get security awareness and training."
+            needs: [task.security-training]
+          - id: "A.6.4"
+            summary: "A disciplinary process covers security violations."
+            needs: [policy.information-security]
+            helps: [task.code-of-conduct]
+          - id: "A.6.5"
+            summary: "Security duties that outlast employment are defined."
+            needs: [task.people-checklist]
+            helps: [access.leavers]
+          - id: "A.6.6"
+            summary: "Confidentiality agreements are signed."
+            needs: [task.people-checklist]
+          - id: "A.6.7"
+            summary: "Remote work is protected."
+            needs: [policy.acceptable-use]
+            helps: [task.laptop-check, access.mfa]
+          - id: "A.6.8"
+            summary: "People can report security events quickly."
+            needs: [policy.incident-response]
+            helps: [task.security-training, incidents.assessed]
+      - id: physical
+        title: Physical controls (Annex A.7)
+        optional: false
+        excludable: true
+        requirements:
+          - id: "A.7.1"
+            summary: "Security perimeters protect areas with information."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "A.7.2"
+            summary: "Entry to secure areas is controlled."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "A.7.3"
+            summary: "Offices and facilities are secured."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "A.7.4"
+            summary: "Premises are monitored for unauthorized entry."
+            helps: [governance.vendor-register]
+          - id: "A.7.5"
+            summary: "Physical and environmental threats are planned for."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "A.7.6"
+            summary: "Work in secure areas follows rules."
+            helps: [policy.physical-security, governance.vendor-register]
+          - id: "A.7.7"
+            summary: "Desks and screens are kept clear."
+            needs: [policy.acceptable-use]
+          - id: "A.7.8"
+            summary: "Equipment is placed safely."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "A.7.9"
+            summary: "Assets outside the premises are protected."
+            needs: [policy.acceptable-use]
+            helps: [task.laptop-check]
+          - id: "A.7.10"
+            summary: "Storage media are managed through their whole life."
+            needs: [policy.asset-management]
+            helps: [task.data-deletion, governance.returned-computers]
+          - id: "A.7.11"
+            summary: "Equipment is protected from utility failures."
+            helps: [policy.physical-security, governance.vendor-register]
+          - id: "A.7.12"
+            summary: "Power and network cables are protected."
+            helps: [governance.vendor-register]
+          - id: "A.7.13"
+            summary: "Equipment is maintained."
+            helps: [governance.vendor-register]
+          - id: "A.7.14"
+            summary: "Data is removed before equipment is reused or discarded."
+            needs: [governance.returned-computers]
+            helps: [policy.asset-management, task.data-deletion]
+      - id: technological
+        title: Technological controls (Annex A.8)
+        optional: false
+        excludable: true
+        requirements:
+          - id: "A.8.1"
+            summary: "Information on user devices is protected."
+            needs: [task.laptop-check]
+            helps: [policy.acceptable-use]
+          - id: "A.8.2"
+            summary: "Privileged access is restricted and managed."
+            needs: [access.root-account, task.access-review, access.review]
+            helps: [access.remote-admin, policy.access-control]
+          - id: "A.8.3"
+            summary: "Access to information follows the access rules."
+            needs: [data.no-public-exposure, task.access-review]
+            helps: [policy.access-control]
+          - id: "A.8.4"
+            summary: "Access to source code and development tools is managed."
+            needs: [development.peer-review, task.access-review]
+            helps: [access.mfa, access.leavers]
+          - id: "A.8.5"
+            summary: "Sign-in is secure and fits the sensitivity of the data."
+            needs: [access.mfa]
+            helps: [access.remote-admin, access.guest-mfa, policy.access-control]
+          - id: "A.8.6"
+            summary: "Capacity is monitored and adjusted."
+            needs: [task.capacity-check]
+          - id: "A.8.7"
+            summary: "Systems are protected against malware."
+            needs: [task.laptop-check]
+            helps: [policy.acceptable-use, task.security-training]
+          - id: "A.8.8"
+            summary: "Technical vulnerabilities are found and handled."
+            needs: [development.vulnerable-dependencies]
+            helps: [policy.vulnerability-management, task.threat-news, task.independent-check]
+          - id: "A.8.9"
+            summary: "Secure configurations are defined, applied and monitored."
+            needs: [operations.network-ingress]
+            helps: [access.remote-admin, data.encryption-at-rest, policy.vulnerability-management]
+          - id: "A.8.10"
+            summary: "Information is deleted when it is no longer needed."
+            needs: [task.data-deletion]
+            helps: [policy.data-protection, governance.vendor-exit, governance.returned-computers]
+          - id: "A.8.11"
+            summary: "Data is masked where the rules require it."
+            needs: [task.test-data-check]
+            helps: [policy.data-protection]
+          - id: "A.8.12"
+            summary: "Data leaks are prevented and detected."
+            needs: [data.no-public-exposure]
+            helps: [development.leaked-secrets]
+          - id: "A.8.13"
+            summary: "Backups are made and tested."
+            needs: [operations.backups, task.restore-test]
+            helps: [policy.business-continuity, continuity.restore]
+          - id: "A.8.14"
+            summary: "Systems have enough redundancy."
+            helps: [task.capacity-check, policy.business-continuity, continuity.targets]
+          - id: "A.8.15"
+            summary: "Activity logs are produced, protected and analyzed."
+            needs: [operations.audit-trail]
+            helps: [policy.logging-monitoring]
+          - id: "A.8.16"
+            summary: "Networks, systems and applications are monitored for anomalies."
+            needs: [task.alert-check]
+            helps: [operations.audit-trail, policy.logging-monitoring]
+          - id: "A.8.17"
+            summary: "Clocks are synchronized."
+            needs: [operations.time-sync]
+          - id: "A.8.18"
+            summary: "Powerful utility programs are restricted."
+            helps: [access.root-account, task.access-review]
+          - id: "A.8.19"
+            summary: "Software installation on production systems is controlled."
+            needs: [policy.change-management]
+            helps: [development.peer-review]
+          - id: "A.8.20"
+            summary: "Networks are secured and managed."
+            needs: [operations.network-ingress]
+            helps: [task.network-check]
+          - id: "A.8.21"
+            summary: "Security of network services is defined and monitored."
+            needs: [task.network-check]
+          - id: "A.8.22"
+            summary: "Networks are separated by purpose."
+            needs: [task.network-check]
+          - id: "A.8.23"
+            summary: "Access to external websites is managed."
+          - id: "A.8.24"
+            summary: "Rules for cryptography and key management are followed."
+            needs: [data.encryption-at-rest, policy.cryptography]
+          - id: "A.8.25"
+            summary: "Software is developed by secure rules."
+            needs: [policy.secure-development]
+            helps: [development.peer-review, development.tested-changes]
+          - id: "A.8.26"
+            summary: "Application security requirements are defined."
+            needs: [policy.secure-development]
+          - id: "A.8.27"
+            summary: "Systems are built on secure design principles."
+            needs: [policy.secure-development]
+          - id: "A.8.28"
+            summary: "Code is written by secure coding principles."
+            needs: [development.peer-review]
+            helps: [policy.secure-development, development.leaked-secrets]
+          - id: "A.8.29"
+            summary: "Security is tested during development and acceptance."
+            needs: [development.tested-changes]
+            helps: [task.independent-check, policy.secure-development]
+          - id: "A.8.30"
+            summary: "Outsourced development is directed and reviewed."
+            needs: [policy.secure-development]
+            helps: [development.peer-review]
+          - id: "A.8.31"
+            summary: "Development, test and production environments are separate."
+            needs: [task.test-data-check]
+            helps: [policy.secure-development, task.network-check]
+          - id: "A.8.32"
+            summary: "Changes follow a change management process."
+            needs: [development.peer-review, development.tested-changes, policy.change-management]
+          - id: "A.8.33"
+            summary: "Test data is chosen and protected."
+            needs: [task.test-data-check]
+            helps: [policy.data-protection]
+          - id: "A.8.34"
+            summary: "Audit tests are planned to avoid disrupting systems."
+            helps: [task.independent-check]

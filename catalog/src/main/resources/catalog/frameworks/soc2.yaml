@@ -1,0 +1,253 @@
+# Summaries are our own wording. The official text belongs to the publisher of the standard.
+# A failing control in "needs" breaks the requirement. One in "helps" does not.
+frameworks:
+  - id: soc2
+    name: SOC 2
+    version: "2017 criteria, 2022 points of focus"
+    auditModel: attestation
+    startsInUse: true
+    applicabilityStatement: false
+    sections:
+      - id: security
+        title: Security (common criteria)
+        optional: false
+        excludable: true
+        requirements:
+          - id: "CC1.1"
+            summary: "Leaders act with integrity and expect the same from everyone."
+            needs: [task.code-of-conduct]
+          - id: "CC1.2"
+            summary: "A board or an equivalent body oversees security independently of management."
+          - id: "CC1.3"
+            summary: "Reporting lines and responsibilities are defined."
+            needs: [policy.information-security]
+          - id: "CC1.4"
+            summary: "The company hires, trains and keeps competent people."
+            needs: [task.people-checklist, task.security-training]
+          - id: "CC1.5"
+            summary: "People answer for their security duties."
+            needs: [task.code-of-conduct]
+            helps: [policy.information-security, task.people-checklist]
+          - id: "CC2.1"
+            summary: "Controls run on relevant and reliable information."
+            needs: [governance.asset-inventory]
+            helps: [operations.audit-trail]
+          - id: "CC2.2"
+            summary: "Security goals and duties are communicated inside the company."
+            needs: [policy.information-security, task.security-training]
+            helps: [policy.acceptable-use, policy.incident-response, incidents.assessed]
+          - id: "CC2.3"
+            summary: "Security matters are communicated to customers, vendors and others outside."
+            needs: [task.outside-contacts]
+            helps: [policy.incident-response, task.laws-and-contracts, task.scope-description, incidents.notified]
+          - id: "CC3.1"
+            summary: "Objectives are clear enough to find the risks to them."
+            needs: [task.security-goals]
+            helps: [governance.risk-method, task.management-review, policy.risk-management]
+          - id: "CC3.2"
+            summary: "Risks are identified and analyzed."
+            needs: [governance.risk-register]
+            helps: [governance.risk-method, governance.asset-inventory, task.threat-news, policy.risk-management]
+          - id: "CC3.3"
+            summary: "Fraud is considered when risks are assessed."
+            needs: [policy.risk-management]
+            helps: [governance.risk-register]
+          - id: "CC3.4"
+            summary: "Changes that could weaken controls are assessed."
+            needs: [policy.risk-management]
+            helps: [task.management-review, task.threat-news]
+          - id: "CC4.1"
+            summary: "Controls are evaluated regularly."
+            needs: [task.independent-check]
+          - id: "CC4.2"
+            summary: "Weaknesses are reported to the people who can fix them."
+            needs: [task.problem-fixes]
+            helps: [governance.exceptions, task.management-review, task.independent-check]
+          - id: "CC5.1"
+            summary: "Controls are chosen to reduce the risks found."
+            needs: [governance.risk-register]
+            helps: [governance.risk-method, development.peer-review, governance.risk-plan]
+          - id: "CC5.2"
+            summary: "Technology itself is covered by general controls."
+            helps: [access.mfa, development.peer-review, development.tested-changes, operations.audit-trail]
+          - id: "CC5.3"
+            summary: "Policies say what is expected, and procedures put them into action."
+            needs: [policy.information-security, task.instructions-check]
+            helps: [governance.independent-approval, governance.exceptions]
+          - id: "CC6.1"
+            summary: "Systems and data are protected by logical access controls."
+            needs:
+              - access.mfa
+              - access.root-account
+              - data.no-public-exposure
+              - data.encryption-at-rest
+              - policy.access-control
+            helps:
+              - access.key-rotation
+              - access.remote-admin
+              - policy.cryptography
+              - governance.asset-inventory
+              - access.account-owners
+              - access.guest-mfa
+          - id: "CC6.2"
+            summary: "Accounts are created only for approved people and removed when no longer needed."
+            needs: [access.leavers, task.access-review, task.people-checklist, access.review]
+            helps: [access.account-owners, policy.access-control]
+          - id: "CC6.3"
+            summary: "Access follows roles, least privilege and separation of duties."
+            needs: [task.access-review, access.review]
+            helps: [policy.access-control, access.root-account, development.peer-review]
+          - id: "CC6.4"
+            summary: "Physical access to facilities and equipment is restricted."
+            needs: [policy.physical-security]
+            helps: [governance.vendor-register]
+          - id: "CC6.5"
+            summary: "Data is made unreadable before equipment is given up."
+            needs: [governance.returned-computers, task.data-deletion]
+            helps: [policy.asset-management, governance.vendor-exit, governance.computer-returns]
+          - id: "CC6.6"
+            summary: "Systems are protected against threats from outside their boundary."
+            needs: [operations.network-ingress, access.mfa]
+            helps: [access.guest-mfa, data.no-public-exposure, access.remote-admin, task.network-check]
+          - id: "CC6.7"
+            summary: "Data is protected while it is moved or transmitted."
+            needs: [policy.cryptography, task.laptop-check]
+          - id: "CC6.8"
+            summary: "Unauthorized and malicious software is prevented or found."
+            needs: [task.laptop-check]
+            helps: [development.peer-review, development.tested-changes, development.vulnerable-dependencies]
+          - id: "CC7.1"
+            summary: "Configuration changes and new vulnerabilities are detected."
+            needs: [development.vulnerable-dependencies]
+            helps:
+              - development.leaked-secrets
+              - policy.vulnerability-management
+              - task.threat-news
+              - task.independent-check
+              - operations.audit-trail
+          - id: "CC7.2"
+            summary: "Systems are monitored for signs of attacks and failures."
+            needs: [task.alert-check, operations.audit-trail]
+            helps: [policy.logging-monitoring, operations.time-sync]
+          - id: "CC7.3"
+            summary: "Security events are assessed to decide whether they are incidents."
+            needs: [policy.incident-response, incidents.assessed]
+            helps: [task.alert-check, operations.audit-trail, task.incident-drill, incidents.confirmed]
+          - id: "CC7.4"
+            summary: "Incidents are handled by a defined response process."
+            needs: [policy.incident-response, task.incident-drill, incidents.closed, incidents.notified]
+            helps: [task.outside-contacts, incidents.confirmed]
+          - id: "CC7.5"
+            summary: "The company recovers from incidents and learns from them."
+            needs: [task.restore-test, incidents.corrected]
+            helps: [task.problem-fixes, policy.business-continuity, policy.incident-response, task.incident-drill, incidents.closed, continuity.restore]
+          - id: "CC8.1"
+            summary: "Changes are approved, tested and documented before release."
+            needs: [development.peer-review, development.tested-changes, policy.change-management]
+            helps: [policy.secure-development]
+          - id: "CC9.1"
+            summary: "Risks of business disruption are reduced."
+            needs: [policy.business-continuity]
+            helps: [governance.risk-register, task.restore-test, task.capacity-check, governance.risk-plan, continuity.targets, continuity.dependencies]
+          - id: "CC9.2"
+            summary: "Vendor and partner risks are managed."
+            needs: [governance.vendor-register]
+            helps: [governance.vendor-exit, policy.vendor-management, task.vendor-list-check]
+      - id: availability
+        title: Availability
+        optional: true
+        excludable: true
+        requirements:
+          - id: "A1.1"
+            summary: "Capacity is monitored and planned."
+            needs: [task.capacity-check]
+          - id: "A1.2"
+            summary: "Backups, recovery infrastructure and environmental protection are in place."
+            needs: [operations.backups]
+            helps: [task.restore-test, policy.business-continuity, policy.physical-security, governance.vendor-register, continuity.restore, continuity.targets]
+          - id: "A1.3"
+            summary: "Recovery plans are tested."
+            needs: [task.restore-test, continuity.restore]
+            helps: [task.incident-drill, policy.business-continuity]
+      - id: confidentiality
+        title: Confidentiality
+        optional: true
+        excludable: true
+        requirements:
+          - id: "C1.1"
+            summary: "Confidential information is identified and protected."
+            needs: [policy.data-protection, data.no-public-exposure, governance.asset-inventory]
+            helps: [data.encryption-at-rest, task.test-data-check]
+          - id: "C1.2"
+            summary: "Confidential information is destroyed when it is no longer needed."
+            needs: [task.data-deletion]
+            helps: [policy.data-protection, governance.vendor-exit, governance.returned-computers]
+      - id: processing-integrity
+        title: Processing integrity
+        optional: true
+        excludable: true
+        requirements:
+          - id: "PI1.1"
+            summary: "The meaning and quality requirements of processed data are defined."
+          - id: "PI1.2"
+            summary: "Inputs are complete and accurate."
+          - id: "PI1.3"
+            summary: "Processing gives the intended result."
+          - id: "PI1.4"
+            summary: "Outputs are complete, accurate and delivered to the right people on time."
+          - id: "PI1.5"
+            summary: "Stored data stays complete and accurate."
+      - id: privacy
+        title: Privacy
+        optional: true
+        excludable: true
+        requirements:
+          - id: "P1.1"
+            summary: "People are told how their personal information is used."
+          - id: "P2.1"
+            summary: "People get choices, and consent is obtained where needed."
+          - id: "P3.1"
+            summary: "Personal information is collected only for the stated purposes."
+            helps: [policy.data-protection]
+          - id: "P3.2"
+            summary: "Explicit consent is obtained before collection where it is required."
+          - id: "P4.1"
+            summary: "Personal information is used only for the stated purposes."
+            helps: [policy.data-protection]
+          - id: "P4.2"
+            summary: "Personal information is kept only as long as needed."
+            needs: [task.data-deletion]
+            helps: [policy.data-protection]
+          - id: "P4.3"
+            summary: "Personal information is disposed of securely."
+            needs: [task.data-deletion]
+            helps: [policy.data-protection, governance.returned-computers]
+          - id: "P5.1"
+            summary: "People can see and get a copy of their personal information."
+            helps: [policy.data-protection]
+          - id: "P5.2"
+            summary: "People can have their personal information corrected."
+            helps: [policy.data-protection]
+          - id: "P6.1"
+            summary: "Personal information is disclosed to third parties only for stated purposes and with consent."
+          - id: "P6.2"
+            summary: "Authorized disclosures are recorded."
+          - id: "P6.3"
+            summary: "Unauthorized disclosures are recorded."
+            helps: [incidents.assessed]
+          - id: "P6.4"
+            summary: "Third parties commit to protecting personal information."
+            needs: [governance.vendor-register]
+          - id: "P6.5"
+            summary: "Third parties commit to reporting unauthorized disclosures."
+            helps: [governance.vendor-register]
+          - id: "P6.6"
+            summary: "Breaches are reported to the people affected and to regulators."
+            needs: [policy.incident-response, incidents.notified]
+            helps: [task.outside-contacts]
+          - id: "P6.7"
+            summary: "People can get an account of who received their personal information."
+          - id: "P7.1"
+            summary: "Personal information is kept accurate, complete and current."
+          - id: "P8.1"
+            summary: "Privacy complaints are handled, and compliance is monitored."
