@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit package: {page.organization}</title>
+<style>
+body { margin: 0 auto; max-width: 72rem; padding: 3rem 1.5rem 6rem; background: #fff; color: #141414; font: 1rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 1.5rem; }
+h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; margin: 4rem 0 1rem; }
+h3 { font-size: 1.125rem; margin: 2.5rem 0 0.25rem; }
+h4 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+p { margin: 0.5rem 0; max-width: 46rem; }
+a { color: inherit; text-decoration-color: #ff5838; text-underline-offset: 0.2em; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+th { font-weight: 600; }
+code { font: 0.875rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+.status { font-weight: 600; white-space: nowrap; }
+.BROKEN { color: #c42b0b; }
+.text { white-space: pre-line; }
+ol.statements { list-style: none; margin: 1rem 0; padding: 0; max-width: 46rem; }
+ol.statements li { margin: 0 0 1rem; }
+@media print {
+body { max-width: none; padding: 0; font-size: 10pt; }
+.policy { break-before: page; }
+h2, h3, h4 { break-after: avoid; }
+tr, li { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<h1>{page.organization}: evidence for an audit</h1>
+<p>This page is for reading. Run <code>xgrc verify</code> to check the package, as README.txt explains.</p>
+<table>
+<tr><th scope="row">Statuses are for</th><td>{page.scope.assessedAt}</td></tr>
+<tr><th scope="row">Evidence since</th><td>{#if page.partial}{page.scope.range.from}{#else}The first ledger entry{/if}</td></tr>
+<tr><th scope="row">Last ledger entry</th><td>{page.scope.head.sequence}</td></tr>
+<tr><th scope="row">Server key ID</th><td><code>{page.serverKeyId}</code></td></tr>
+</table>
+{#if page.partial}
+<p>Observations recorded earlier do not count here. A control can be UNKNOWN in this package and proven on the live server.</p>
+{/if}
+
+<h2>What the statuses mean</h2>
+<table>
+<tr><th scope="row" class="status">PROVEN</th><td>Recent evidence shows that every connected check holds.</td></tr>
+<tr><th scope="row" class="status">STALE</th><td>The last proof is older than the check allows.</td></tr>
+<tr><th scope="row" class="status">UNKNOWN</th><td>There is no evidence, or the answer was incomplete.</td></tr>
+<tr><th scope="row" class="status BROKEN">BROKEN</th><td>Evidence shows that a check does not hold.</td></tr>
+<tr><th scope="row" class="status">NOTHING_TO_CHECK</th><td>A source answered, and the company has nothing that the check looks at. This is no proof.</td></tr>
+<tr><th scope="row" class="status">NOT_APPLICABLE</th><td>The company left it out and says why.</td></tr>
+</table>
+
+{#for framework in page.frameworks}
+<h2>{framework.name}</h2>
+<p>Version: {framework.version}. A status here comes only from the linked controls. A requirement can still need evidence that they do not give.</p>
+<p>{#if framework.scope.periodFrom}Period: {framework.scope.periodFrom} to {framework.scope.periodTo ?: 'open'}. {/if}In scope: {#for section in framework.scope.sections}{#if section.chosen}{section.title}{#else}not {section.title}{/if}{#if section_hasNext}, {/if}{/for}.</p>
+{#if framework.statement}
+<p>Statement of applicability: {#if framework.statement.approvedBy}approved by {framework.statement.approvedBy.name}, {framework.statement.approvedAt}{#if framework.statement.changedSinceApproval}. Something changed after the approval{/if}{#else}not approved{/if}.</p>
+{/if}
+{#if framework.scope.exclusions}
+<h3>Left out by the company</h3>
+<table>
+<thead><tr><th scope="col">Requirement</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+{#for exclusion in framework.scope.exclusions}
+<tr><td>{exclusion.requirementId}</td><td class="text">{exclusion.reason}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+<h3>Requirements</h3>
+<table>
+<thead><tr><th scope="col">Requirement</th><th scope="col">Summary</th><th scope="col">Status</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+{#for requirement in framework.requirements}
+<tr><td>{requirement.id}</td><td>{requirement.summary}<br>{requirement.section}</td><td class="status {requirement.status}">{requirement.status}</td><td>{#for control in requirement.controls}<a href="#control-{control.controlId}">{control.title}</a>{#if control_hasNext}, {/if}{#else}No linked control{/for}{#if requirement.ownLinks}<br>The company chose these links itself{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+{/for}
+
+<h2>Controls</h2>
+{#for control in page.controls}
+<h3 id="control-{control.summary.id}">{control.summary.title}</h3>
+<p>{control.objective}</p>
+<p>Status: <span class="status {control.summary.status}">{control.summary.status}</span></p>
+{#for check in control.checks}
+<h4>{check.check.title}</h4>
+<p>{#switch check.check.quantifier}{#case ANY}At least one item{#case EVERY}Every item{/switch} of <code>{check.check.fact}</code> must satisfy <code>{check.check.expression}</code>. A proof is valid for {check.check.maxAge}.</p>
+{#if check.check.appliesTo}<p>Only items with <code>{check.check.appliesTo}</code> count.</p>{/if}
+{#if check.readings}
+<table>
+<thead><tr><th scope="col">Source</th><th scope="col">Scope</th><th scope="col">Asset</th><th scope="col">Status</th><th scope="col">Observed</th><th scope="col">Result</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+{#for result in check.readings}
+<tr><td>{result.sourceId}</td>{#if result.reading}<td>{result.reading.scope}</td><td>{#if result.reading.asset}<code>{result.reading.asset.identity}</code>{#else}-{/if}</td><td class="status {result.status}">{result.status}</td><td>{result.reading.finishedAt}</td><td>{result.reading.failedCount} of {result.reading.totalItems} items failed.{#if result.reading.reason} {result.reading.reason}.{/if}{#for item in result.reading.failedItems}<br><code>{item}</code>{/for}</td>{#else}<td>-</td><td>-</td><td class="status {result.status}">{result.status}</td><td>-</td><td>The source has not answered in this period.</td>{/if}<td>{#let evidence=page.evidenceOf(result)}{#if check.sourceKind == 'register'}The records of the company in this package{#else if evidence}Ledger entry {evidence.sequence}<br><code>{evidence.observation.id}</code><br>Ask again: <code>{evidence.observation.query.repeatCommand}</code>{#else}-{/if}{/let}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No source that counts reports this fact, so the check does not count.</p>
+{/if}
+{/for}
+{/for}
+
+<h2>Decisions about single controls</h2>
+{#if page.decisions}
+<table>
+<thead><tr><th scope="col">Control</th><th scope="col">Where</th><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col">Until</th><th scope="col">Recorded by</th><th scope="col">Confirmed by</th></tr></thead>
+<tbody>
+{#for decision in page.decisions}
+<tr><td><a href="#control-{decision.controlId}">{decision.controlTitle}</a></td><td>{decision.targetName}</td><td>{decision.kind}{#if decision.closed}, ended{#else if decision.overdue}, over{/if}</td><td class="text">{decision.reason}</td><td>{decision.until ?: '-'}</td><td>{decision.recordedBy.name}, {decision.recordedAt}</td><td>{decision.confirmedBy ?: 'Nobody, because it only ended earlier'}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>The company made none.</p>
+{/if}
+
+<h2>Data</h2>
+<table>
+<thead><tr><th scope="col">Data</th><th scope="col">Class</th><th scope="col">Personal</th><th scope="col">Owner</th><th scope="col">Systems</th><th scope="col">Vendors</th></tr></thead>
+<tbody>
+{#for data in page.data}
+<tr><td><strong>{data.name}</strong><br><code>{data.id}</code>{#if data.description}<br><span class="text">{data.description}</span>{/if}</td><td>{data.className}</td><td>{#if data.personal}Yes{#else}No{/if}</td><td>{#if data.owner}{data.owner.name}{#else}-{/if}</td><td>{#for system in data.systems}{system.name}{#if system_hasNext}, {/if}{#else}-{/for}</td><td>{#for vendor in data.vendors}{vendor.name}{#if vendor_hasNext}, {/if}{#else}-{/for}</td></tr>
+{/for}
+</tbody>
+</table>
+
+<h2>Responsibilities</h2>
+<table>
+<thead><tr><th scope="col">What</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Done by</th></tr></thead>
+<tbody>
+{#for line in page.responsibilities}
+<tr><td>{line.name}</td><td>{line.kind}</td><td>{#if line.owner}{line.owner.name}{#else}No owner{/if}</td><td>{#if line.doneBy}{line.doneBy.name}{#else if line.machine}Automated{#else}-{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+
+<h2>Systems</h2>
+{#if page.inventory.systems}
+<table>
+<thead><tr><th scope="col">System</th><th scope="col">Owner</th><th scope="col">Importance</th><th scope="col">In the audit</th><th scope="col">Assets</th><th scope="col">Controls that fail</th></tr></thead>
+<tbody>
+{#for system in page.inventory.systems}
+<tr><td><strong>{system.name}</strong><br><code>{system.id}</code>{#for data in system.data}<br>{data.name}, {data.className}{/for}</td><td>{#if system.owner}{system.owner.name}{#else}No owner{/if}{#if system.operator}<br>Operated by {system.operator.name}{/if}</td><td>{system.importance}</td><td>{#if system.audited}Yes{#else}No{/if}</td><td>{system.assetCount}</td><td>{system.controls.fails}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No system is recorded.</p>
+{/if}
+
+<h2>Assets</h2>
+{#if page.inventory.assets}
+<table>
+<thead><tr><th scope="col">Asset</th><th scope="col">Type</th><th scope="col">Place</th><th scope="col">State</th><th scope="col">System</th><th scope="col">Controls</th></tr></thead>
+<tbody>
+{#for asset in page.inventory.assets}
+<tr><td>{asset.name}</td><td>{#for type in asset.types}{type}{#if type_hasNext}, {/if}{/for}</td><td>{asset.place}</td><td>{asset.state}</td><td>{asset.systemId ?: '-'}</td><td>{#for control in asset.controls}{control.title}: <span class="status {control.status}">{control.status}</span>{#if control_hasNext}<br>{/if}{#else}No check looks at it{/for}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No asset is known.</p>
+{/if}
+
+<h2>Repeated work</h2>
+{#if page.tasks}
+<table>
+<thead><tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">Every</th><th scope="col">Next by</th><th scope="col">Last completion</th><th scope="col">Proof</th></tr></thead>
+<tbody>
+{#for task in page.tasks}
+<tr><td><strong>{task.title}</strong><br><code>{task.id}</code>, {task.topic}</td><td>{#if task.owner}{task.owner.name}{#else}No owner{/if}</td><td>{#if task.intervalMonths}{task.intervalMonths} months{#else}Once{/if}</td><td>{#if task.closed}Closed{#else}{task.dueBy}{/if}</td><td>{#if task.completion}{task.completion.doneAt}, {task.completion.doneBy.name}: {#if task.completion.result.text}<span class="text">{task.completion.result.text}</span>{#else}Deleted on {task.completion.result.erased.at??}{/if}{#if task.completion.checkOn}<br>{#if task.completion.checked}{#if task.completion.checked.worked}It worked{#else}It did not work{/if}, {task.completion.checked.checkedBy.name}, {task.completion.checked.checkedAt}{#else}To check on {task.completion.checkOn}{/if}{/if}{#else}Never{/if}</td><td>{#if task.completion}{#for proof in task.completion.proofs}{#if proof.file}{#if proof.file.erased}Deleted on {proof.file.erased.at}, SHA-256 <code>{proof.file.hash}</code>{#else}{proof.file.name}<br><code>files/{proof.file.hash}</code>{/if}{#else}{proof.location}{/if}{#if proof_hasNext}<br>{/if}{#else}None{/for}{#else}None{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No repeated work is planned.</p>
+{/if}
+
+<h2>Access reviews</h2>
+{#for item in page.reviews}
+<h3 id="{item.review.summary.id}">{item.review.summary.id}</h3>
+<p>{item.review.summary.state}. Started by {item.review.summary.startedBy.name}, {item.review.summary.startedAt}. Due by {item.review.summary.dueBy}.{#if item.review.summary.closedBy} Closed by {item.review.summary.closedBy.name}, {item.review.summary.closedAt}.{/if}{#if item.review.summary.notCovered}<br>Systems whose accounts nobody looked at: {#for system in item.review.summary.notCovered}{system.name}{#if system_hasNext}, {/if}{/for}{/if}</p>
+<table>
+<thead><tr><th scope="col">Place</th><th scope="col">Reviewer</th><th scope="col">List from</th><th scope="col">Accounts</th><th scope="col">Decided</th><th scope="col">Kept</th><th scope="col">To remove</th><th scope="col">Administrator unknown</th></tr></thead>
+<tbody>
+{#for place in item.review.places}
+<tr><td>{place.provider} {place.place}</td><td>{place.reviewer.name}</td><td>{place.readAt}</td><td>{place.accounts}</td><td>{place.decided}</td><td>{place.kept}</td><td>{place.removed}</td><td>{place.unknownRights}</td></tr>
+{/for}
+</tbody>
+</table>
+{#if item.review.others}
+<table>
+<thead><tr><th scope="col">Without a source</th><th scope="col">Reviewer</th><th scope="col">Result</th><th scope="col">Proof</th></tr></thead>
+<tbody>
+{#for other in item.review.others}
+<tr><td>{other.name}</td><td>{other.reviewer.name}</td><td>{#if other.result}{#if other.result.text}<span class="text">{other.result.text}</span>{#else}Deleted on {other.result.erased.at??}{/if}, {other.doneBy.name}, {other.doneAt}{#else}Open{/if}</td><td>{#for proof in other.proofs}{#if proof.file}{#if proof.file.erased}Deleted on {proof.file.erased.at}, SHA-256 <code>{proof.file.hash}</code>{#else}{proof.file.name}<br><code>files/{proof.file.hash}</code>{/if}{#else}{proof.location}{/if}{#if proof_hasNext}<br>{/if}{#else}-{/for}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+{#if item.flagged}
+<h4>Accounts with a flag</h4>
+<table>
+<thead><tr><th scope="col">Account</th><th scope="col">Flags</th><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col">Decided by</th></tr></thead>
+<tbody>
+{#for line in item.flagged}
+<tr><td>{line.account}</td><td>{#for flag in line.flags}{flag}{#if flag_hasNext}, {/if}{#else}-{/for}</td><td>{line.decision ?: 'Open'}</td><td class="text">{line.reason ?: '-'}</td><td>{#if line.decidedBy}{line.decidedBy}, {line.decidedAt}{#else}-{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+{#if item.removed}
+<h4>Accounts to remove</h4>
+<table>
+<thead><tr><th scope="col">Account</th><th scope="col">Flags</th><th scope="col">Decision</th><th scope="col">Reason</th><th scope="col">Decided by</th><th scope="col">Due</th><th scope="col">Gone</th></tr></thead>
+<tbody>
+{#for line in item.removed}
+<tr><td>{line.account}</td><td>{#for flag in line.flags}{flag}{#if flag_hasNext}, {/if}{#else}-{/for}</td><td>{line.decision ?: 'Open'}</td><td class="text">{line.reason ?: '-'}</td><td>{#if line.decidedBy}{line.decidedBy}, {line.decidedAt}{#else}-{/if}</td><td>{line.dueBy ?: '-'}</td><td>{line.goneAt ?: 'Not yet'}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+{#else}
+<p>Nobody has reviewed the accounts yet.</p>
+{/for}
+
+<h2>Incidents</h2>
+{#if page.statements}
+<table>
+<thead><tr><th scope="col">Period</th><th scope="col">Reports</th><th scope="col">False alarms</th><th scope="col">Incidents</th><th scope="col">Sources</th><th scope="col">Days without an answer</th><th scope="col">Confirmed by</th></tr></thead>
+<tbody>
+{#for statement in page.statements}
+<tr><td>{statement.from} to {statement.to}</td><td>{statement.reports}</td><td>{statement.dismissed}</td><td>{statement.incidents}</td><td>{statement.sourcesWatched}</td><td>{statement.gapDays}</td><td>{statement.confirmedBy.name}, {statement.confirmedAt}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+{#if page.delays}
+<h3>Done late, or late and still open</h3>
+<table>
+<thead><tr><th scope="col">What</th><th scope="col">Incident</th><th scope="col">Due</th><th scope="col">Done</th></tr></thead>
+<tbody>
+{#for delay in page.delays}
+<tr><td>{#switch delay.kind}{#case ASSESSMENT}Assessment{#case PERSONAL_DATA}Whether personal data is affected{#case NOTIFICATION}Decision about who is told{#case CLOSING}End of the work{#case CORRECTION}Correction{#case CORRECTION_CHECK}Whether the correction worked{/switch}{#if delay.name}: {delay.name}{/if}</td><td>{#if delay.incidentId}<a href="#{delay.incidentId}">{delay.incidentId}</a>{#else}-{/if}</td><td>{delay.dueAt}</td><td>{delay.doneAt ?: 'Still open'}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+{#for incident in page.incidents}
+<h3 id="{incident.summary.id}">{incident.summary.id}: {#if incident.summary.title.text}{incident.summary.title.text}{#else}Deleted{/if}</h3>
+<p>{incident.summary.state}{#if incident.summary.severity}, {incident.summary.severity.name}{/if}{#if incident.summary.lead}. Lead: {incident.summary.lead.name}{/if}. Reported by {incident.summary.reportedBy.name}, {incident.summary.reportedAt}{#if incident.closedBy}. Closed by {incident.closedBy.name}, {incident.summary.closedAt}{/if}.
+{#if incident.assessment}<br>{#if incident.assessment.incident}An incident{#else}Not an incident{/if}, {incident.assessment.decidedBy.name}, {incident.assessment.decidedAt}: {#if incident.assessment.reason.text}<span class="text">{incident.assessment.reason.text}</span>{#else}Deleted on {incident.assessment.reason.erased.at??}{/if}{/if}
+{#if incident.description}<br>Description: {#if incident.description.text}<span class="text">{incident.description.text}</span>{#else}Deleted on {incident.description.erased.at??}{/if}{/if}{#if incident.cause}<br>Cause: {#if incident.cause.text}<span class="text">{incident.cause.text}</span>{#else}Deleted on {incident.cause.erased.at??}{/if}{/if}{#if incident.causeUnknown}<br>The cause is unknown{/if}{#if incident.lessons}<br>Lessons: {#if incident.lessons.text}<span class="text">{incident.lessons.text}</span>{#else}Deleted on {incident.lessons.erased.at??}{/if}{/if}{#if incident.noCorrections}<br>No correction: {#if incident.noCorrections.text}<span class="text">{incident.noCorrections.text}</span>{#else}Deleted on {incident.noCorrections.erased.at??}{/if}{/if}
+<br>Personal data: {incident.personalData}{#if incident.awareAt}, known since {incident.awareAt}{/if}
+{#if incident.summary.systems}<br>Systems: {#for system in incident.summary.systems}{system.name}{#if system_hasNext}, {/if}{/for}{/if}
+{#if incident.data}<br>Data: {#for data in incident.data}{data.name}{#if data_hasNext}, {/if}{/for}{/if}
+<br>{#if incident.times.began}Began {incident.times.began}. {/if}Noticed {incident.times.noticed}.{#if incident.times.contained} Contained {incident.times.contained}.{/if}{#if incident.times.stopped} Stopped {incident.times.stopped}.{/if}{#if incident.times.restored} Restored {incident.times.restored}.{/if}{#if incident.times.dataLostSince} Data lost since {incident.times.dataLostSince}.{/if}
+{#for task in incident.corrections}<br>Correction: {task.title}, {task.state}, by {task.dueBy}{/for}</p>
+{#if incident.duties}
+<table>
+<thead><tr><th scope="col">Who has to be told</th><th scope="col">Deadline</th><th scope="col">State</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+{#for duty in incident.duties}
+<tr><td>{duty.name}<br>{duty.whom}</td><td>{duty.deadline ?: '-'}</td><td>{duty.state}</td><td>{#if duty.decision}{#if duty.decision.at}Told {duty.decision.at}. {/if}{duty.decision.decidedBy.name}, {duty.decision.decidedAt}{#if duty.decision.reason}<br>Reason: {#if duty.decision.reason.text}<span class="text">{duty.decision.reason.text}</span>{#else}Deleted on {duty.decision.reason.erased.at??}{/if}{/if}{#for proof in duty.decision.proofs}<br>{#if proof.file}{#if proof.file.erased}Deleted on {proof.file.erased.at}, SHA-256 <code>{proof.file.hash}</code>{#else}{proof.file.name}<br><code>files/{proof.file.hash}</code>{/if}{#else}{proof.location}{/if}{/for}{#else}-{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+{/if}
+<table>
+<thead><tr><th scope="col">Time</th><th scope="col">Person</th><th scope="col">What</th></tr></thead>
+<tbody>
+{#for event in incident.timeline}
+<tr><td>{event.at}</td><td>{event.by}</td><td>{#switch event.kind}{#case REPORTED}Reported{#case NOTE}{#if event.text}{#if event.text.text}<span class="text">{event.text.text}</span>{#else}Deleted on {event.text.erased.at??}{/if}{/if}{#case CHANGE}{#for change in event.changes}{change.field}: {change.from ?: '-'} → {change.to ?: '-'}{#if change_hasNext}<br>{/if}{/for}{/switch}{#for proof in event.proofs}<br>{#if proof.file}{#if proof.file.erased}Deleted on {proof.file.erased.at}, SHA-256 <code>{proof.file.hash}</code>{#else}{proof.file.name}<br><code>files/{proof.file.hash}</code>{/if}{#else}{proof.location}{/if}{/for}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>Nobody reported an incident.</p>
+{/for}
+
+<h2>Policies in effect</h2>
+{#for policy in page.policies}
+<article class="policy" id="policy-{policy.version.policyId}">
+<h3>{policy.version.text.title}</h3>
+<table>
+<tr><th scope="row">Policy</th><td><code>{policy.version.policyId}</code>, version {policy.version.version}, ledger entry {policy.version.sequence}</td></tr>
+<tr><th scope="row">In effect since</th><td>{policy.version.effectiveFrom}</td></tr>
+<tr><th scope="row">Next review by</th><td>{policy.version.reviewBy}</td></tr>
+<tr><th scope="row">Owner</th><td>{policy.version.owner.name}</td></tr>
+<tr><th scope="row">Authors</th><td>{#for author in policy.version.authors}{author.name}{#if author_hasNext}, {/if}{/for}</td></tr>
+<tr><th scope="row">Approved by</th><td>{policy.version.approver.name}, {policy.version.approvedAt}{#if policy.version.selfApprovalReason}<br>The approver is also an author. Reason: {policy.version.selfApprovalReason}{/if}</td></tr>
+<tr><th scope="row">Change</th><td class="text">{policy.version.changeSummary}</td></tr>
+<tr><th scope="row">Read by</th><td>{policy.confirmations} people</td></tr>
+</table>
+{#if policy.version.text.purpose}<h4>Purpose</h4>
+<p class="text">{policy.version.text.purpose}</p>{/if}
+{#if policy.version.text.scope}<h4>Scope</h4>
+<p class="text">{policy.version.text.scope}</p>{/if}
+{#if policy.markdown}<h4>Text</h4>
+<p class="text">{policy.markdown}</p>{/if}
+{#if policy.file}<h4>File</h4>
+<p>{policy.file.name}<br><code>files/{policy.file.documentHash}</code></p>{/if}
+{#for section in policy.sections}
+<h4>{section.title}</h4>
+{#if section.why}<p class="text">Why: {section.why}</p>{/if}
+<ol class="statements">
+{#for statement in section.statements}
+<li id="{policy.version.policyId}-{statement.id}"><strong>{statement.id}</strong> <span class="text">{statement.text}</span>{#if statement.howTo}<br>How: {statement.howTo.title}, {statement.howTo.location}{#if statement.howTo.version}, version {statement.howTo.version}{/if}, checked on {statement.howTo.checkedOn}{/if}{#let position=policy.statementOf(statement.id)}{#if statement.controls}<br>Shown by {#for control in statement.controls}<a href="#control-{control}"><code>{control}</code></a>{#if control_hasNext}, {/if}{/for}: <span class="status {position.status}">{position.status}</span>{#if position.intervalMonths}<br>The task behind it repeats every {position.intervalMonths} months. Last done: {position.lastDoneAt ?: 'never'}. Compare this with the statement.{/if}{#else}<br>Nobody checks this statement.{/if}{/let}</li>
+{/for}
+</ol>
+{/for}
+</article>
+{#else}
+<p>No policy is in effect.</p>
+{/for}
+
+<h2>Risks</h2>
+{#if page.risks}
+<p>The level counts as lower only while every key protection holds and at least one of them looks at reality. The company accepts levels up to {page.method.levels.get(page.method.acceptable)}.</p>
+<table>
+<thead><tr><th scope="col">Risk</th><th scope="col">Treatment</th><th scope="col">Without protection</th><th scope="col">Expected</th><th scope="col">Now</th><th scope="col">Protections</th><th scope="col">Decision</th></tr></thead>
+<tbody>
+{#for risk in page.risks}
+<tr><td><strong>{risk.state.title}</strong><br><code>{risk.summary.id}</code>{#if risk.state.closed}, closed{/if}<br><span class="text">{risk.state.description}</span><br>Owner: {#if risk.state.owner}{risk.state.owner.name}{#else}No owner{/if}{#if risk.yearly}<br>Expected loss per year without protection: {page.amount(risk.yearly.unprotected.low)} to {page.amount(risk.yearly.unprotected.high)} {risk.yearly.currency}, most likely {page.amount(risk.yearly.unprotected.likely)}{#if risk.yearly.protectedCounts}. With protection: {page.amount(risk.yearly.protectedLoss.low)} to {page.amount(risk.yearly.protectedLoss.high)}{#else}. The protection is not proven, so its lower estimate does not count{/if}{/if}</td><td>{risk.state.treatment}{#if risk.state.dueBy}<br>By {risk.state.dueBy}{/if}{#if risk.state.doneOn}<br>Done on {risk.state.doneOn}{/if}{#if risk.state.transfer}<br>To {risk.state.transfer.name}{#if risk.state.transfer.reference}, {risk.state.transfer.reference}{/if}{/if}{#if risk.state.avoidance}<br><span class="text">{risk.state.avoidance}</span>{/if}{#if risk.summary.lacking}<br>{risk.summary.lacking} of {risk.summary.systemCount} systems lack a key control{/if}{#if risk.state.reason}<br><span class="text">{risk.state.reason}</span>{/if}</td><td>{risk.summary.position.original}</td><td>{risk.summary.position.expected}</td><td>{risk.summary.position.now}</td><td>{#for protection in risk.summary.position.protections}{protection.title}{#if protection.key}, key{/if}: <span class="status {protection.status}">{protection.status}</span>{#if protection.vouched}, a person vouches for it{/if}{#if protection_hasNext}<br>{/if}{#else}-{/for}{#if risk.state.statements}<br>Policies: {#for statement in risk.state.statements}<code>{statement}</code>{#if statement_hasNext}, {/if}{/for}{/if}</td><td>{#if risk.state.acceptance}Accepted by {risk.state.acceptance.acceptedBy.name} until {risk.state.acceptance.until}: {risk.state.acceptance.reason}{#if risk.state.acceptance.exceptionReason}<br>Instead of the person who usually decides: {risk.state.acceptance.exceptionReason}{/if}<br>{/if}Recorded by {risk.state.recordedBy.name}, ledger entry {risk.state.sequence}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No risk is recorded.</p>
+{/if}
+
+<h2>Vendors</h2>
+{#if page.vendors}
+<table>
+<thead><tr><th scope="col">Vendor</th><th scope="col">Importance</th><th scope="col">Agreement</th><th scope="col">Security reports</th><th scope="col">Review</th><th scope="col">What the company needs</th></tr></thead>
+<tbody>
+{#for vendor in page.vendors}
+<tr><td><strong>{vendor.state.name}</strong><br><code>{vendor.summary.id}</code>, ledger entry {vendor.state.sequence}<br><span class="text">{vendor.state.purpose}</span><br>Owner: {#if vendor.state.owner}{vendor.state.owner.name}{#else}No owner{/if}{#if vendor.state.subservice}<br>The controls of the company rely on it{/if}{#if vendor.state.exit}<br>Ended on {vendor.state.exit.endedOn}: access {#if vendor.state.exit.accessRemoved}removed{#else}not removed{/if}, data {#if vendor.state.exit.dataDeleted}deleted{#else}not deleted{/if}. {vendor.state.exit.notes}{/if}</td><td>{vendor.importance.importance}{#if vendor.importance.override}<br>Changed by {vendor.importance.changedBy}: {vendor.importance.override.reason}{/if}<br>{#for data in vendor.state.data}{data}{#if data_hasNext}, {/if}{/for}</td><td>{#if vendor.state.agreement}Signed on {vendor.state.agreement.signedOn}, {#if vendor.state.agreement.coversDataProtection}covers{#else}does not cover{/if} data protection. {vendor.state.agreement.location ?: ''}{#if vendor.state.agreement.file}{#if vendor.state.agreement.file.erased} File deleted on {vendor.state.agreement.file.erased.at}, SHA-256 <code>{vendor.state.agreement.file.hash}</code>{#else} {vendor.state.agreement.file.name}, <code>files/{vendor.state.agreement.file.hash}</code>{/if}{/if}{#else}None{/if}</td><td>{#for report in vendor.state.assurances}{report.kind} by {report.issuer}, covers the time until {report.coversUntil}. {report.proof.location ?: ''}{#if report.proof.file}{#if report.proof.file.erased} File deleted on {report.proof.file.erased.at}, SHA-256 <code>{report.proof.file.hash}</code>{#else} {report.proof.file.name}, <code>files/{report.proof.file.hash}</code>{/if}{/if}{#if report.proof.documentHash}<br>SHA-256 <code>{report.proof.documentHash}</code>{/if}{#if report.reading}{#if report.reading.failures}<br>Failed tests: <span class="text">{report.reading.failures}</span>{/if}{#for duty in report.reading.duties}<br>Our duty: {duty.text} ({#if duty.controlId}<code>{duty.controlId}</code>{#else if duty.taskId}<code>{duty.taskId}</code>{#else if duty.notForUs}not for us: {duty.notForUs}{#else}not decided{/if}){/for}{#else}<br>Nobody has read it{/if}{#if report.acceptedReason}<br>Accepted because: {report.acceptedReason}{/if}{#if report_hasNext}<br>{/if}{#else}None{/for}</td><td>{#if vendor.state.review}{vendor.state.review.reviewedBy.name}, {vendor.state.review.reviewedAt}: {vendor.state.review.conclusion}<br>Next by {vendor.state.review.nextBy}{#else}None{/if}</td><td>{#for need in vendor.summary.needs}{need.kind}: <span class="status {need.status}">{need.status}</span>{#if need_hasNext}<br>{/if}{#else}-{/for}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>No vendor is recorded.</p>
+{/if}
+
+<h2>Who may do what</h2>
+<p>The identity provider of the company gives these roles. The server records every change that it sees at a sign-in.</p>
+{#if page.access.people}
+<table>
+<thead><tr><th scope="col">Person</th><th scope="col">Roles</th><th scope="col">Since</th></tr></thead>
+<tbody>
+{#for person in page.access.people}
+<tr><td>{person.name}</td><td>{#for role in person.roles}{role}{#if role_hasNext}, {/if}{/for}</td><td>{person.since}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>Nobody has a role.</p>
+{/if}
+
+<h2>Changes that a second person confirmed</h2>
+<p>One person can make protection stronger. To make it weaker, or to change what it is measured by, takes two. The program that verifies this package repeats the rule for every change.</p>
+{#if page.confirmed}
+<table>
+<thead><tr><th scope="col">Change</th><th scope="col">Why two people</th><th scope="col">Proposed by</th><th scope="col">Confirmed by</th></tr></thead>
+<tbody>
+{#for proposal in page.confirmed}
+<tr><td>{#for item in proposal.items}<strong>{item.name}</strong>{#if item.why}<br><span class="text">{item.why}</span>{/if}{#for change in item.changes}<br>{change.field}: {change.from ?: '-'} to {change.to ?: '-'}{/for}{#if item_hasNext}<br>{/if}{/for}</td><td>{#for item in proposal.items}{#for reason in item.reasons}{reason}<br>{/for}{/for}</td><td>{proposal.author}, {proposal.proposedAt}</td><td>{proposal.decidedBy}, {proposal.decidedAt}{#if proposal.comment}<br><span class="text">{proposal.comment}</span>{/if}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>There were none.</p>
+{/if}
+
+<h2>Confirmed by the same person</h2>
+<p>These had no second person, because nobody else could confirm them.</p>
+{#if page.access.ownConfirmations}
+<table>
+<thead><tr><th scope="col">Date</th><th scope="col">Person</th><th scope="col">About</th><th scope="col">Reason</th></tr></thead>
+<tbody>
+{#for own in page.access.ownConfirmations}
+<tr><td>{own.at}</td><td>{own.person}</td><td>{own.title}</td><td class="text">{own.reason}</td></tr>
+{/for}
+</tbody>
+</table>
+{#else}
+<p>There were none.</p>
+{/if}
+
+<h2>Sources</h2>
+<p>Compare each key ID with the value that the company gives you through another channel. Only a source with the state COUNTS or REVOKED counts here. A revoked source can send nothing any more, and its last answers grow old.</p>
+<table>
+<thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Key ID</th><th scope="col">Registered</th><th scope="col">Revoked</th><th scope="col">State</th></tr></thead>
+<tbody>
+{#for source in page.sources}
+<tr><td>{source.id}</td><td>{source.kind}</td><td><code>{source.keyId}</code></td><td>{source.registeredAt} by {source.registeredBy}</td><td>{source.revokedAt ?: '-'}</td><td>{page.sourceStatuses.get(source.id)}</td></tr>
+{/for}
+</tbody>
+</table>
+</body>
+</html>
