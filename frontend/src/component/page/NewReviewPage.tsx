@@ -161,7 +161,7 @@ function PlaceHead({ place }: { readonly place: AccessReviewDraft['places'][numb
 
   return (
     <div>
-      <AccountMark account={{ ...place, state: 'ACTIVE' }} silent /> {text.people.providers[place.provider]} <span class="dim">{place.place}</span>
+      <AccountMark account={{ ...place, state: 'ACTIVE' }} silent /> {place.product} <span class="dim">{place.place}</span>
       <p class="dim">{[words.accounts(place.accounts), place.flagged > 0 && words.flagged(place.flagged)].filter(Boolean).join(', ')}</p>
       {place.systems.length > 0 && <p class="dim">{place.systems.map(({ name }) => name).join(', ')}</p>}
       {place.unknownRights > 0 && <p class="open-question">{words.unknownRights(place.unknownRights)}</p>}

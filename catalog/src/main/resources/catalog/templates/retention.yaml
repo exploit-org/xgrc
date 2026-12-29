@@ -1,5 +1,6 @@
 # Months that XGRC keeps content which can hold personal data. null keeps it for good. The company can change them.
 # Hashes, times and decisions stay in the ledger for good.
+format: 1
 retention:
   # Three years cover the cycle of an ISO 27001 certificate and at least two SOC 2 periods. We know of no fixed
   # period in these standards.

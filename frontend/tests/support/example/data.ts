@@ -13,7 +13,7 @@ export type ExampleSource = {
   readonly sees: readonly string[];
   /** Nobody has agreed yet that its answers count. */
   readonly waits?: boolean;
-  readonly scopes: Source['scopes'];
+  readonly scopes: readonly Pick<Source['scopes'][number], 'name' | 'complete' | 'problem'>[];
 };
 export type ControlAnswer = {
   readonly status: ProofStatus;

@@ -1,5 +1,6 @@
 # "rejected" lists evidence that auditors often do not accept. Auditors differ, so neither list is a promise.
 # Tasks of one session fit into one meeting, so they have the same interval.
+format: 1
 taskTemplates:
   - topic: access-review
     title: Access review

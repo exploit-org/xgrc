@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { AreaId, Finding, Owner, Severity, Target, Work, WorkAction, WorkCall, WorkItem, WorkWait } from '../../../src/model/api.gen.ts';
 import { addDays, toDay } from '../../../src/util/calendar.ts';
 import { shortName } from '../../../src/util/name.ts';
@@ -7,7 +8,7 @@ import type { ExamplePerson } from './people.ts';
 import { blankNamesIn } from './PolicyBook.ts';
 import { PolicyViews } from './policyViews.ts';
 import { isPresent } from './states.ts';
-import { NEEDS, PLACE_NAMES, type Views } from './views.ts';
+import { NEEDS, type Views } from './views.ts';
 
 const MOST_UPCOMING = 3;
 const MOST_OTHERS = 100;
@@ -130,7 +131,7 @@ export class WorkViews {
     const owner = this.ownerIn('people');
 
     return [
-      ...leavers.map(({ id, name, accounts }) => this.item('technology', `leaver-${id}`, 'LEAVER', `Close the accounts of ${name}`, this.ownerIn('technology'), open('Open', 'PERSON', id), { detail: [...new Set(accounts.filter(({ state }) => state === 'ACTIVE').map(({ provider }) => PLACE_NAMES[provider]))].join(' and '), severity: 'CRITICAL', broken: true })),
+      ...leavers.map(({ id, name, accounts }) => this.item('technology', `leaver-${id}`, 'LEAVER', `Close the accounts of ${name}`, this.ownerIn('technology'), open('Open', 'PERSON', id), { detail: [...new Set(accounts.filter(({ state }) => state === 'ACTIVE').map(({ provider }) => productOf(provider)))].join(' and '), severity: 'CRITICAL', broken: true })),
       ...(strays.length > 0 ? [this.item('people', 'accounts', 'ACCOUNTS', `Assign ${count(strays.length, 'account')} to people`, owner, open('Assign', 'ACCOUNTS'), { detail: suggested > 0 ? count(suggested, 'suggestion') : '', count: strays.length, severity: 'HIGH', broken: true })] : []),
       ...[...this.company.computers.values()].flatMap((computer) => {
         const { id, revision, model, serialNumber, holder, holderWorksHere, issuedOn, returnedOn, wipedOn } = computer;

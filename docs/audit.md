@@ -42,9 +42,10 @@ Read these parts of the report yourself:
 - **Who answers for what** counts what has no owner. Add `--json` to see each owner, and "done by" when it is somebody else.
 - **Incidents** lists every report, also those that somebody dismissed. It shows who wasn't told and the days of the audit period that nobody confirmed. It also lists erased files and texts.
 - **Access reviews** shows who decided about administrators and people who left, and whether accounts to remove are gone. Systems whose accounts nobody looked at have a list of their own.
+- **Decisions of the company** has every link between a requirement and a control that the company added or turned off, with the reason and the people who recorded and confirmed it. The ready links come with XGRC and aren't in this list.
 - **Late** lists each step that came too late, with its last moment. A status is good again as soon as the work is done, so only this list shows it.
 - **Second person** lists who decided together and who decided alone. The next section explains it.
-- **Not established** lists what the check can't show. A signature proves who sent a fact and that nobody changed it later. It doesn't prove that the company's collector saw the real system. To test a fact, run the `repeatCommand` stored in its observation.
+- **Not established** lists what the check can't show. A signature proves who sent a fact and that nobody changed it later. It doesn't prove that the company's collector saw the real system. To test a fact, look at the same thing yourself. For each check, `index.html` says how. The text comes from the packaged catalog and never from the source, and parts in angle brackets need a value.
 
 Statuses describe the moment shown at the top of the report. For an audit period, the report also counts the days on which each control worked or failed. Add `--json` to get the report for another program.
 

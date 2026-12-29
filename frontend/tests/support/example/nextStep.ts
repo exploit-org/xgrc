@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { ControlDetail, NextStep, PolicySummary, Source, StepItem, Task } from '../../../src/model/api.gen.ts';
 import { CHECKS, controlOf, fixesFor, POLICY_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import type { States } from './states.ts';
@@ -83,13 +84,13 @@ function machineStep(id: string, { states, sources }: Behind): NextStep {
     const known = sources.filter((source) => source.kind === kind);
 
     if (known.length === 0 && ALTERNATIVES.some((kinds) => kinds.includes(kind) && sources.some((source) => kinds.includes(source.kind)))) return [];
-    if (known.length === 0) return [{ kind, sourceId: null, problem: 'NOT_CONNECTED' as const }];
+    if (known.length === 0) return [{ kind, kindName: productOf(kind), sourceId: null, problem: 'NOT_CONNECTED' as const }];
 
     return known.flatMap((source): NextStep['sources'] => {
-      if (source.state === 'WAITING') return [{ kind, sourceId: source.id, problem: 'NOT_ADMITTED' as const }];
-      if (source.silent) return [{ kind, sourceId: source.id, problem: 'SILENT' as const }];
+      if (source.state === 'WAITING') return [{ kind, kindName: productOf(kind), sourceId: source.id, problem: 'NOT_ADMITTED' as const }];
+      if (source.silent) return [{ kind, kindName: productOf(kind), sourceId: source.id, problem: 'SILENT' as const }];
 
-      return source.problems.length > 0 ? [{ kind, sourceId: source.id, problem: 'INCOMPLETE' as const }] : [];
+      return source.problems.length > 0 ? [{ kind, kindName: productOf(kind), sourceId: source.id, problem: 'INCOMPLETE' as const }] : [];
     });
   });
 

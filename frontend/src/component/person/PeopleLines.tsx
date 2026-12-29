@@ -31,7 +31,7 @@ export function PeopleLines({ people, label, shared, calm = false, fold }: Peopl
     if (person.leftOn) return words.leftOn(formatDay(person.leftOn));
     if (!isAdministrator(person)) return null;
 
-    return words.administratorOf(placesOf(person.accounts.filter((account) => isOpen(account) && account.administrator === 'YES'), words.providers).join(', '));
+    return words.administratorOf(placesOf(person.accounts.filter((account) => isOpen(account) && account.administrator === 'YES')).join(', '));
   }
 
   return (

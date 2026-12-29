@@ -122,7 +122,14 @@ test('changes of the example take and give the shapes of the contract', () => {
   kaan('POST', '/v1/invitations', '/v1/invitations', { sourceId: 'aws-2', kind: 'aws' }, '201');
   dana('POST', '/v1/people/jonas/handover', '/v1/people/{id}/handover', { to: 'theo' });
   dana('POST', '/v1/systems/shop/assets', '/v1/systems/{id}/assets', { revision: 1, assetIds: ['a-hackathon'], keepAdding: false });
-  dana('PUT', '/v1/requirements/soc2/CC1.2/links', '/v1/requirements/{framework}/{id}/links', { revision: 0, links: [{ controlId: 'task.management-review', needed: true }], reason: 'The board takes part' }, '202');
+  const link = { ready: false, revision: 0, linked: true, needed: true, reason: 'The board takes part' };
+  const linkPath = '/v1/requirements/{framework}/{id}/links/{control}';
+  const draftPath = '/v1/requirements/{framework}/{id}/drafts/{control}';
+
+  assert.equal(dana('PUT', '/v1/requirements/soc2/CC1.2/drafts/task.security-goals', draftPath, { revision: 0, needed: true, reason: 'The board sets them', closed: false }).drafts.length, 1);
+  assert.equal(dana('PUT', '/v1/requirements/soc2/CC1.2/drafts/task.security-goals', draftPath, { revision: 1, needed: true, reason: 'Not now', closed: true }).drafts.length, 0);
+  assert.equal(dana('PUT', '/v1/requirements/soc2/CC1.2/links/task.security-goals', linkPath, { ...link, needed: false }).requirement.ownLinks, true);
+  dana('PUT', '/v1/requirements/soc2/CC1.2/links/operations.backups', linkPath, link, '202');
   dana('POST', '/v1/control-decisions', '/v1/control-decisions', { controlId: 'operations.time-sync', target: 'COMPANY', targetId: '', kind: 'VOUCHED', reason: 'NTP is on', until: '2027-06-01' }, '202');
   dana('POST', '/v1/people', '/v1/people', { name: 'Nora Field', email: 'nora@tinybarge.example' }, '201');
   kaan('POST', '/v1/sources/edge-1/revocation', '/v1/sources/{id}/revocation', undefined);

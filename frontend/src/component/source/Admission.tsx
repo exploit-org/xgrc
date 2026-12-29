@@ -84,21 +84,22 @@ export function Admissions({ sources }: { readonly sources: readonly Source[] })
 }
 
 /** What it reads, and what it could not. The second part is what somebody would like to hide. */
-export function Scopes({ source: { kind, scopes } }: { readonly source: Pick<Source, 'kind' | 'scopes'> }) {
+export function Scopes({ source }: { readonly source: Pick<Source, 'kind' | 'kindName' | 'scopes'> }) {
   const { admit: words, reasons } = text.sources;
+  const { scopes } = source;
   const missed = Map.groupBy(scopes.filter(({ complete }) => !complete), ({ problem }) => problem);
 
   if (scopes.length === 0) return <p class="dim">{words.nothing}</p>;
 
   return (
     <>
-      <p>{words.reads(namesOfScopes(kind, scopes.map(({ name }) => name)))}.</p>
+      <p>{words.reads(namesOfScopes(source, scopes))}.</p>
       {missed.size > 0 && (
         <div class="open-question">
           {words.misses}:
           <ul class="bullets">
             {[...missed].map(([problem, own]) => (
-              <li key={problem}>{[namesOfScopes(kind, own.map(({ name }) => name)).join(', '), problem && explainProblem(problem, reasons)].filter(Boolean).join('. ')}</li>
+              <li key={problem}>{[namesOfScopes(source, own).join(', '), problem && explainProblem(problem, reasons)].filter(Boolean).join('. ')}</li>
             ))}
           </ul>
         </div>

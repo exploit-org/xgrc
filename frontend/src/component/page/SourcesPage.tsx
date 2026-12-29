@@ -58,14 +58,14 @@ export function SourcesPage() {
             ))}
             {sources
               .filter(({ problems, revokedAt }) => problems.length > 0 && !revokedAt)
-              .map(({ id, kind, problems }) => (
-                <Box key={id} tone="ask">
+              .map((source) => (
+                <Box key={source.id} tone="ask">
                   <b>
-                    {id}: {words.problems}
+                    {source.id}: {words.problems}
                   </b>
                   <ul class="plain">
-                    {problems.map((problem) => (
-                      <li key={problem}>{explainProblem(problem, words.reasons, (scope) => nameOfScope(kind, scope))}</li>
+                    {source.problems.map((problem) => (
+                      <li key={problem}>{explainProblem(problem, words.reasons, (scope) => nameOfScope(source, scope))}</li>
                     ))}
                   </ul>
                 </Box>
@@ -116,7 +116,7 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
           start={<Mark color={colorOf(source)} />}
           title={
             <>
-              {text.assets.sourceNames[source.kind] ?? source.kind} <span class="dim">{source.id}</span>
+              {source.kindName} <span class="dim">{source.id}</span>
             </>
           }
           detail={source.sees.length > 0 && words.sees(source.sees.slice(0, FIRST_FACTS), source.sees.length - FIRST_FACTS)}
@@ -127,14 +127,14 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
   );
 }
 
-function SilentBox({ source: { id, kind, blindControls } }: { readonly source: Source }) {
+function SilentBox({ source: { id, kind, kindName, blindControls } }: { readonly source: Source }) {
   const administrator = useHasRole('ADMINISTRATOR');
   const { silentSteps, again } = text.source;
 
   return (
     <Box tone="bad">
       <p>
-        <b>{text.sources.silentTitle(text.assets.sourceNames[kind] ?? kind, id)}</b>
+        <b>{text.sources.silentTitle(kindName, id)}</b>
       </p>
       <ol class="step-list">
         <li>{silentSteps.first}</li>

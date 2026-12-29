@@ -9,7 +9,7 @@ import { Link } from '../common/Link.tsx';
 import { Line, Lines, useFold } from '../common/Lines.tsx';
 import { Ago } from '../common/Names.tsx';
 import { Mark } from '../common/Square.tsx';
-import { Fixes } from '../finding/Fixes.tsx';
+import { Instructions } from '../finding/Instructions.tsx';
 import { RestoreStep } from './RestoreStep.tsx';
 
 type FixItemsProps = {
@@ -36,7 +36,7 @@ export function FixItems({ step: { items, itemCount, fixes, care, task, taskTemp
           <b>{total === null ? words.toFix(itemCount - lists.length) : words.failing(itemCount - lists.length, total)}</b>
         </p>
       )}
-      {single.length > 0 && <Fixes fixes={fixes} care={care} />}
+      {single.length > 0 && <Instructions ways={fixes} care={care} />}
       {groups.map(([key, group]) => (
         <FixGroup key={key} items={group} named={groups.length > 1 || group[0]!.fixes.length > 0} />
       ))}
@@ -72,7 +72,7 @@ function EmptyList({ item: { target, action, fixes, care } }: { readonly item: S
       <p>
         <b>{action}</b>
       </p>
-      <Fixes fixes={fixes} care={care} />
+      <Instructions ways={fixes} care={care} />
       {path && (
         <Link class="button button-main" to={path}>
           {isFirstReview && lead ? text.reviews.start : text.common.open}
@@ -99,7 +99,7 @@ function FixGroup({ items, named }: { readonly items: readonly StepItem[]; reado
   return (
     <div class="fix-group">
       {named && <h3>{action}</h3>}
-      <Fixes fixes={fixes} care={care} />
+      <Instructions ways={fixes} care={care} />
       <Lines label={action}>
         {shown.map((item) => (
           <Line

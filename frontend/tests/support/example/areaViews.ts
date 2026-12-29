@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { Area, AreaCounts, AreaId, AreaSuggestion, Start, StartArea } from '../../../src/model/api.gen.ts';
 import { AREAS, BLANKS, CONTROLS, POLICY_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import { isReader, type ExamplePerson } from './people.ts';
@@ -7,9 +8,8 @@ import type { States } from './states.ts';
 const NEEDED_ROLES = { security: { role: 'LEAD', group: 'xgrc-leads' }, decisions: { role: 'APPROVER', group: 'xgrc-approvers' } } as const;
 const NOT_SEEN: readonly string[] = ['NO_SOURCE', 'SOURCE_SILENT'];
 const WORST_FIRST = ['BROKEN', 'STALE', 'UNKNOWN', 'PROVEN', 'NOTHING_TO_CHECK', 'NOT_APPLICABLE'];
-const PLACES = { AWS: 'AWS', AWS_IDENTITY_CENTER: 'AWS', GITHUB: 'GitHub', GOOGLE: 'Google', GITLAB: 'GitLab', KEYCLOAK: 'Keycloak', ENTRA: 'Microsoft', GOOGLE_CLOUD: 'Google Cloud', ORACLE_CLOUD: 'Oracle Cloud' } as const;
 /** Whoever runs these runs the technology. */
-const TECHNICAL: readonly string[] = ['AWS', 'GitHub', 'GitLab', 'Google Cloud', 'Oracle Cloud'];
+const TECHNICAL: readonly string[] = ['AWS', 'AWS IAM Identity Center', 'GitHub', 'GitLab', 'Google Cloud', 'Oracle Cloud'];
 
 /** The five areas, and what a new company starts with. */
 export class AreaViews {
@@ -108,7 +108,7 @@ export class AreaViews {
   private placesOf(personId: string): readonly string[] {
     const own = this.company.book.accountsOf(personId).filter(({ administrator, state = 'ACTIVE' }) => administrator === 'YES' && state === 'ACTIVE');
 
-    return [...new Set(own.map(({ provider }) => PLACES[provider]))].filter((place) => TECHNICAL.includes(place));
+    return [...new Set(own.map(({ provider }) => productOf(provider)))].filter((place) => TECHNICAL.includes(place));
   }
 }
 

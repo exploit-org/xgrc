@@ -1,5 +1,6 @@
 # What belongs into the places of the policy templates, in the order that people see.
 # "fill" needs no question. "area" without "fill" only suggests its owner. {domain} is the domain of the company.
+format: 1
 policyBlanks:
   - { name: company, fill: company_name }
   - { name: security lead, fill: owner_name, area: security }

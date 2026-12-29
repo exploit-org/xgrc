@@ -18,10 +18,12 @@ type ControlLinesProps = {
   readonly peek?: boolean;
   /** What stands before the way a control is proven. */
   noteOf?(control: ControlSummary): string;
+  /** A sentence about it, so it stands at the end. */
+  reasonOf?(control: ControlSummary): string;
   endOf?(control: ControlSummary): ComponentChildren;
 };
 
-export function ControlLines({ controls, label, peek = false, noteOf, endOf }: ControlLinesProps) {
+export function ControlLines({ controls, label, peek = false, noteOf, reasonOf, endOf }: ControlLinesProps) {
   const ahead = useAhead(API.controls, controlDetail);
 
   return (
@@ -35,7 +37,7 @@ export function ControlLines({ controls, label, peek = false, noteOf, endOf }: C
           ahead={ahead(control.id)}
           start={<Mark color={COLOR_OF[control.status]} />}
           title={control.title}
-          detail={[noteOf?.(control), detailOf(control)].filter(Boolean).join(', ')}
+          detail={[noteOf?.(control), detailOf(control), reasonOf?.(control)].filter(Boolean).join(', ')}
           end={
             endOf?.(control) ?? (
               <>

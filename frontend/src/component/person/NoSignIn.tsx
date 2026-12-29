@@ -1,4 +1,4 @@
-import { SIGN_IN_PLACES } from '../../constant/accounts.ts';
+import { isSignInPlace } from '../../constant/accounts.ts';
 import type { AccountPlace } from '../../model/api.gen.ts';
 import { useHasRole } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
@@ -11,7 +11,7 @@ export function NoSignIn({ places }: { readonly places: readonly AccountPlace[] 
   const words = text.people.empty;
   const administrator = useHasRole('ADMINISTRATOR');
 
-  if (places.some(({ provider }) => SIGN_IN_PLACES.includes(provider))) return null;
+  if (places.some(({ provider }) => isSignInPlace(provider))) return null;
 
   return (
     <Box tone="ask">

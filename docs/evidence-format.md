@@ -12,7 +12,7 @@ An observation is one answer from one source. The collector builds this JSON doc
 | `source` | `id` of the registered source, its `kind`, and `collectorVersion` |
 | `fact` | Fact ID from the catalog, such as `aws.iam.users` |
 | `scope` | The part of the source that was read, such as `123456789012/eu-west-1` |
-| `query` | `operations` called, `parameters`, and `repeatCommand`, which an auditor can run to ask again |
+| `query` | `operations` called and their `parameters`. How a person can look at the same thing is in `recheck` of the [catalog](catalog.md#say-how-to-see-it-yourself). A source can't send such a text |
 | `startedAt`, `finishedAt` | ISO 8601 times in UTC |
 | `completeness` | `complete`, the number of `pages` read, and a `reason` when the answer is incomplete |
 | `items` | Objects found. Each has an `id` and `attributes` |
@@ -31,7 +31,7 @@ An attribute is a string, an integer, or a boolean. These limits apply to one ob
 | Attributes of an item | 32, with 1,024 characters each |
 | `scope` | 256 characters |
 | `operations`, `parameters` | 32 each |
-| `repeatCommand`, `reason`, and each parameter | 2,048 characters |
+| `reason` and each parameter | 2,048 characters |
 
 ## Signed envelope
 
@@ -59,7 +59,7 @@ The envelope text is stored and passed on unchanged. A reader checks the signatu
 | `application/vnd.xgrc.system.v1+json`, `application/vnd.xgrc.task.v1+json` | The server |
 | `application/vnd.xgrc.scope.v1+json`, `application/vnd.xgrc.policy-acknowledgement.v1+json` | The server |
 | `application/vnd.xgrc.method.v1+json`, `application/vnd.xgrc.asset.v1+json` | The server |
-| `application/vnd.xgrc.control-decision.v1+json`, `application/vnd.xgrc.mapping.v1+json` | The server |
+| `application/vnd.xgrc.control-decision.v1+json`, `application/vnd.xgrc.link.v1+json`, `application/vnd.xgrc.link-draft.v1+json` | The server |
 | `application/vnd.xgrc.applicability-approval.v1+json`, `application/vnd.xgrc.policy-review.v1+json` | The server |
 | `application/vnd.xgrc.computer.v1+json` | The server |
 | `application/vnd.xgrc.proposal.v1+json`, `application/vnd.xgrc.proposal-decision.v1+json` | The server |
@@ -139,7 +139,7 @@ The server adds each accepted envelope to one append-only ledger. Entries are nu
 | 12 | `METHOD_RECORDED` | `application/vnd.xgrc.method.v1+json` |
 | 13 | `ASSET_RECORDED` | `application/vnd.xgrc.asset.v1+json` |
 | 14 | `CONTROL_DECIDED` | `application/vnd.xgrc.control-decision.v1+json` |
-| 15 | `MAPPING_RECORDED` | `application/vnd.xgrc.mapping.v1+json` |
+| 15 | `LINK_RECORDED` | `application/vnd.xgrc.link.v1+json` |
 | 16 | `APPLICABILITY_APPROVED` | `application/vnd.xgrc.applicability-approval.v1+json` |
 | 17 | `POLICY_REVIEWED` | `application/vnd.xgrc.policy-review.v1+json` |
 | 18 | `COMPUTER_RECORDED` | `application/vnd.xgrc.computer.v1+json` |
@@ -164,6 +164,7 @@ The server adds each accepted envelope to one append-only ledger. Entries are nu
 | 37 | `ACCESS_REVIEW_CLOSED` | `application/vnd.xgrc.access-review-closing.v1+json` |
 | 38 | `ACCESS_REMOVED` | `application/vnd.xgrc.access-removal.v1+json` |
 | 39 | `AREA_RECORDED` | `application/vnd.xgrc.area.v1+json` |
+| 40 | `LINK_DRAFTED` | `application/vnd.xgrc.link-draft.v1+json` |
 
 Source registrations are in the same ledger. A key can sign observations only between its registration and its revocation. Whether the answers of a source count is a separate decision, described in [Second person](#second-person).
 
@@ -182,7 +183,8 @@ The server signs these documents in the name of the signed-in person. Each docum
 - **Control owner.** Who answers for a control.
 - **Area.** The person who answers for one of the five areas in `areaId`. This counts at once, without the consent of the person. A record without `owner` says that the person refused. The same person can't have the areas `security` and `decisions`. After the first record of `decisions`, another owner needs a proposal and an approver who didn't propose it. That can be the new owner. Before the owner has signed in, a new account for this number needs the same. Somebody whose person record has `leftOn` can't accept a risk. A system, vendor, risk, or task without `owner` belongs to the owner of its area.
 - **Control decision.** A control that doesn't apply, an exception, or a person who vouches for something that no source sees.
-- **Mapping.** The company's own links between a requirement and controls, with the reason.
+- **Link.** What the company decided about one link between a requirement and a control. See [Links](#links).
+- **Link draft.** A link that somebody suggests. It never changes a status.
 - **Applicability approval.** The digest of the statement of applicability that somebody approved.
 - **Policy review.** Somebody found a version still right.
 - **Computer.** The number of the person who has it, or when it came back and was wiped. It goes to another person only after both.
@@ -434,6 +436,31 @@ The digest has the same form as that of a name, with these bytes:
 | 32 | Salt |
 | 4 + n, five times | The length in bytes and the UTF-8 text of the scope, device ID, model, serial number, and email address |
 
+### Links
+
+The packaged catalog has ready links in `needs` and `helps`. The company changes them one at a time. A link record has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `frameworkId`, `requirementId`, `controlId` | What the link connects. All of them are permanent IDs |
+| `origin` | `XGRC` for a record about a ready link. `NIST`, `PERSON`, or `AI` for a link of the company, by who suggested it |
+| `revision` | Counts from 1. A ready link and a link of the company between the same two have separate revisions |
+| `linked` | `false` when the link is off |
+| `needed` | Whether the requirement can't do without the control. A record that turns a ready link off says here how strong this link was |
+| `reason` | Why. The auditor sees it |
+| `recordedBy`, `recordedAt` | Who recorded it and when. Whoever confirmed it is in the [decision about the proposal](#second-person) |
+
+These links count for a requirement, in this order:
+
+1. The ready links, first `needs` and then `helps`. A ready link is left out when its newest record has `linked: false`. This record doesn't cover a link that the catalog made stronger later: with `needed: false`, it turns off only a link in `helps`.
+2. The links of the company whose newest record has `linked: true`, in the order of their first records.
+
+When both lists have the same control, only the stronger link counts, at the place of the ready one. A needed link to a control that the catalog doesn't have makes the requirement `UNKNOWN` at best. A record about an unknown requirement has no effect.
+
+A link record needs a second person when it has `needed: true`, or when the revision before it had.
+
+A link draft has the same fields without `linked`. `closed: true` says that nobody wants it any more. A draft also ends when the company records the link itself.
+
 ### Digest of the statement of applicability
 
 The statement has one row for each requirement that its framework allows to leave out, in the order of the packaged catalog. A row consists of these texts:
@@ -441,7 +468,7 @@ The statement has one row for each requirement that its framework allows to leav
 - the requirement ID
 - `true` when it applies, or `false`
 - the reason to leave it out, or `null`
-- `controls`, then the ID of each linked control in the order of the links. In the catalog, `needs` come before `helps`
+- `controls`, then the ID of each linked control in the order of the [links](#links)
 - `risks`, then the ID of each open risk with a protection among these controls, in the order of their first records
 
 Each text has its length in UTF-16 code units and a colon in front of it. The text `A.7.1` becomes `5:A.7.1`. The digest is the SHA-256 of all of them in UTF-8, without separators, as lower-case hex.

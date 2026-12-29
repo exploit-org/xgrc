@@ -34,7 +34,7 @@ export type AccessReviewSummary = Infer<typeof accessReviewSummary>;
 export const owner = /* @__PURE__ */ object({ personId: nullable(string), subject: nullable(string), name: string });
 export type Owner = Infer<typeof owner>;
 
-export const reviewedPlace = /* @__PURE__ */ object({ provider: oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD']), place: string, readAt: string, unknownRights: integer, systems: array(namedLink), reviewer: owner, accounts: integer, decided: integer, kept: integer, removed: integer, flaggedLeft: integer, plainLeft: integer, mayDecide: boolean });
+export const reviewedPlace = /* @__PURE__ */ object({ provider: string, product: string, place: string, readAt: string, unknownRights: integer, systems: array(namedLink), reviewer: owner, accounts: integer, decided: integer, kept: integer, removed: integer, flaggedLeft: integer, plainLeft: integer, mayDecide: boolean });
 export type ReviewedPlace = Infer<typeof reviewedPlace>;
 
 export const erasure = /* @__PURE__ */ object({ at: string, cause: oneOf(['REQUESTED', 'RETENTION']), months: nullable(integer) });
@@ -55,7 +55,7 @@ export type OtherAccess = Infer<typeof otherAccess>;
 export const accessReviewDetail = /* @__PURE__ */ object({ summary: accessReviewSummary, limited: boolean, places: array(reviewedPlace), others: array(otherAccess), missingToClose: array(oneOf(['ACCOUNTS', 'OTHERS'])), mayClose: boolean });
 export type AccessReviewDetail = Infer<typeof accessReviewDetail>;
 
-export const reviewPlaceDraft = /* @__PURE__ */ object({ provider: oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD']), place: string, readAt: string, accounts: integer, flagged: integer, unknownRights: integer, systems: array(namedLink), reviewer: owner });
+export const reviewPlaceDraft = /* @__PURE__ */ object({ provider: string, product: string, place: string, readAt: string, accounts: integer, flagged: integer, unknownRights: integer, systems: array(namedLink), reviewer: owner });
 export type ReviewPlaceDraft = Infer<typeof reviewPlaceDraft>;
 
 export const otherAccessDraft = /* @__PURE__ */ object({ name: string, systemId: nullable(string), reviewer: owner });
@@ -67,7 +67,7 @@ export type AccessReviewDraft = Infer<typeof accessReviewDraft>;
 export const joinedBy = /* @__PURE__ */ object({ name: string, at: string });
 export type JoinedBy = Infer<typeof joinedBy>;
 
-export const account = /* @__PURE__ */ object({ id: string, provider: oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD']), place: string, name: string, login: string, email: string, kind: oneOf(['PERSON', 'GUEST', 'SERVICE', 'UNKNOWN']), state: oneOf(['ACTIVE', 'SUSPENDED', 'DELETED', 'GONE']), administrator: oneOf(['YES', 'NO', 'UNKNOWN']), secondFactor: oneOf(['ON', 'OFF', 'ELSEWHERE', 'UNKNOWN']), createdAt: nullable(string), lastSignInAt: nullable(string), joined: oneOf(['BY_NUMBER', 'BY_PERSON', 'FIRST', 'NOT_JOINED']), joinedBy: nullable(joinedBy) });
+export const account = /* @__PURE__ */ object({ id: string, provider: string, product: string, place: string, name: string, login: string, email: string, kind: oneOf(['PERSON', 'GUEST', 'SERVICE', 'UNKNOWN']), state: oneOf(['ACTIVE', 'SUSPENDED', 'DELETED', 'GONE']), administrator: oneOf(['YES', 'NO', 'UNKNOWN']), secondFactor: oneOf(['ON', 'OFF', 'ELSEWHERE', 'UNKNOWN']), createdAt: nullable(string), lastSignInAt: nullable(string), joined: oneOf(['BY_NUMBER', 'BY_PERSON', 'FIRST', 'NOT_JOINED']), joinedBy: nullable(joinedBy) });
 export type Account = Infer<typeof account>;
 
 export const accountToAssign = /* @__PURE__ */ object({ id: string, personId: nullable(string), purpose: nullable(string), responsibleId: nullable(string) }, { reason: nullable(string) });
@@ -79,7 +79,7 @@ export type AccountAssignments = Infer<typeof accountAssignments>;
 export const accountDecision = /* @__PURE__ */ object({ keep: boolean, reason: nullable(privateText), decidedBy: person, decidedAt: string });
 export type AccountDecision = Infer<typeof accountDecision>;
 
-export const accountPlace = /* @__PURE__ */ object({ provider: oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD']), place: string, sourceId: string, readAt: string, problem: nullable(string), hidden: array(oneOf(['SECOND_FACTOR', 'LAST_SIGN_IN', 'ADMINISTRATOR'])) });
+export const accountPlace = /* @__PURE__ */ object({ provider: string, product: string, place: string, sourceId: string, readAt: string, problem: nullable(string), hidden: array(oneOf(['SECOND_FACTOR', 'LAST_SIGN_IN', 'ADMINISTRATOR'])) });
 export type AccountPlace = Infer<typeof accountPlace>;
 
 export const accountRemoval = /* @__PURE__ */ object({ account: account, person: nullable(namedLink), decidedBy: person, decidedAt: string, dueBy: string, state: oneOf(['WAITING', 'LATE', 'REMOVED']), removedAt: nullable(string) });
@@ -160,22 +160,22 @@ export type CheckAnswer = Infer<typeof checkAnswer>;
 export const assetControl = /* @__PURE__ */ object({ controlId: string, title: string, status: proofStatus, note: nullable(string), checkedAt: nullable(string), findingId: nullable(string), decision: nullable(decision), checks: array(checkAnswer) });
 export type AssetControl = Infer<typeof assetControl>;
 
-export const assetLocation = /* @__PURE__ */ object({ kind: string, account: string, accountName: nullable(string), region: nullable(string) });
+export const assetLocation = /* @__PURE__ */ object({ kind: string, kindName: string, account: string, accountName: nullable(string), region: nullable(string) });
 export type AssetLocation = Infer<typeof assetLocation>;
 
-export const sourceView = /* @__PURE__ */ object({ sourceId: string, kind: string });
+export const sourceView = /* @__PURE__ */ object({ sourceId: string, kind: string, kindName: string });
 export type SourceView = Infer<typeof sourceView>;
 
 export const assetSuggestion = /* @__PURE__ */ object({ systemId: nullable(string), systemName: string, reason: string, similar: integer });
 export type AssetSuggestion = Infer<typeof assetSuggestion>;
 
-export const assetSummary = /* @__PURE__ */ object({ id: string, name: string, detail: nullable(string), types: array(oneOf(['DATABASE', 'FILE_STORE', 'SERVICE', 'SERVER', 'ENTRY_POINT', 'CODE', 'ACCOUNT'])), place: string, location: assetLocation, state: oneOf(['NEW', 'IN_USE', 'NOT_SEEN', 'GONE', 'RETIRED']), sources: array(sourceView), systemId: nullable(string), owner: nullable(owner), importance: oneOf(['NOT_RATED', 'BASIC', 'IMPORTANT', 'CRITICAL']), controls: array(controlState), suggestion: nullable(assetSuggestion), ownOwner: nullable(owner) });
+export const assetSummary = /* @__PURE__ */ object({ id: string, name: string, detail: nullable(string), types: array(oneOf(['DATABASE', 'FILE_STORE', 'SERVICE', 'SERVER', 'ENTRY_POINT', 'CODE', 'ACCOUNT', 'OTHER'])), place: string, location: assetLocation, state: oneOf(['NEW', 'IN_USE', 'NOT_SEEN', 'GONE', 'RETIRED']), sources: array(sourceView), systemId: nullable(string), owner: nullable(owner), importance: oneOf(['NOT_RATED', 'BASIC', 'IMPORTANT', 'CRITICAL']), controls: array(controlState), suggestion: nullable(assetSuggestion), ownOwner: nullable(owner) });
 export type AssetSummary = Infer<typeof assetSummary>;
 
 export const assetRule = /* @__PURE__ */ object({ kind: oneOf(['ASSET', 'APPLICATION_TAG', 'NAME_PREFIX', 'SOURCE']), sourceId: nullable(string), value: string });
 export type AssetRule = Infer<typeof assetRule>;
 
-export const seenBy = /* @__PURE__ */ object({ sourceId: string, kind: string, name: string, identity: string, sees: array(string), lastSeenAt: string, silent: boolean });
+export const seenBy = /* @__PURE__ */ object({ sourceId: string, kind: string, kindName: string, name: string, identity: string, sees: array(string), lastSeenAt: string, silent: boolean });
 export type SeenBy = Infer<typeof seenBy>;
 
 export const assetEvent = /* @__PURE__ */ object({ at: string, kind: oneOf(['FOUND', 'SORTED', 'MOVED', 'NOT_SEEN', 'GONE', 'BACK', 'SEPARATED', 'RETIRED']), detail: nullable(string), by: nullable(string) });
@@ -241,10 +241,16 @@ export type RequirementReference = Infer<typeof requirementReference>;
 export const linkedStatement = /* @__PURE__ */ object({ policyId: string, policyTitle: string, statementId: string, text: string });
 export type LinkedStatement = Infer<typeof linkedStatement>;
 
-export const fix = /* @__PURE__ */ object({ name: string, kind: oneOf(['CODE', 'STEPS']), language: nullable(oneOf(['SHELL', 'TERRAFORM'])), text: string });
-export type Fix = Infer<typeof fix>;
+export const linkOrigin = /* @__PURE__ */ oneOf(['XGRC', 'NIST', 'PERSON', 'AI']);
+export type LinkOrigin = Infer<typeof linkOrigin>;
 
-export const stepItem = /* @__PURE__ */ object({ target: target, name: string, action: string, detail: nullable(string), fixes: array(fix), care: nullable(string), owner: nullable(owner), ownOwner: nullable(owner), since: nullable(string), waiting: boolean });
+export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: string, controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer });
+export type LinkDraft = Infer<typeof linkDraft>;
+
+export const instruction = /* @__PURE__ */ object({ name: string, kind: oneOf(['CODE', 'STEPS']), language: nullable(oneOf(['SHELL', 'TERRAFORM'])), text: string });
+export type Instruction = Infer<typeof instruction>;
+
+export const stepItem = /* @__PURE__ */ object({ target: target, name: string, action: string, detail: nullable(string), fixes: array(instruction), care: nullable(string), owner: nullable(owner), ownOwner: nullable(owner), since: nullable(string), waiting: boolean });
 export type StepItem = Infer<typeof stepItem>;
 
 export const taskCheck = /* @__PURE__ */ object({ worked: boolean, checkedBy: person, checkedAt: string });
@@ -265,13 +271,13 @@ export type TaskTemplate = Infer<typeof taskTemplate>;
 export const policySummary = /* @__PURE__ */ object({ id: string, topics: array(string), audience: oneOf(['EVERYBODY', 'ENGINEERS', 'OWNERS']), title: string, summary: nullable(string), format: oneOf(['RULES', 'DOCUMENT', 'FILE']), owner: nullable(owner), ownOwner: nullable(owner), areaId: areaId, rules: integer, blanks: integer, draftRevision: nullable(integer), state: oneOf(['DRAFT', 'SCHEDULED', 'IN_EFFECT', 'REVIEW_OVERDUE', 'RETIRED']), openQuestions: integer, version: nullable(integer), reviewBy: nullable(string), draftState: nullable(oneOf(['EDITING', 'WAITING_FOR_APPROVAL', 'APPROVED'])), contradictions: integer, confirmations: integer, waiting: nullable(waiting) });
 export type PolicySummary = Infer<typeof policySummary>;
 
-export const stepSource = /* @__PURE__ */ object({ kind: oneOf(['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci']), sourceId: nullable(string), problem: oneOf(['NOT_CONNECTED', 'NOT_ADMITTED', 'SILENT', 'INCOMPLETE', 'NOT_TOLD']) });
+export const stepSource = /* @__PURE__ */ object({ kind: string, kindName: string, sourceId: nullable(string), problem: oneOf(['NOT_CONNECTED', 'NOT_ADMITTED', 'SILENT', 'INCOMPLETE', 'NOT_TOLD']) });
 export type StepSource = Infer<typeof stepSource>;
 
-export const nextStep = /* @__PURE__ */ object({ kind: oneOf(['SCHEDULE_TASK', 'DO_TASK', 'POLICY', 'FIX_PLACES', 'FIX_RECORDS', 'CONNECT_SOURCE', 'DECIDED', 'WORKS', 'NOTHING_TO_CHECK']), fixes: array(fix), care: nullable(string), items: array(stepItem), itemCount: integer, task: nullable(task), taskTemplate: nullable(taskTemplate), policy: nullable(policySummary), policyTemplateId: nullable(string), policyTopic: nullable(string), sources: array(stepSource) });
+export const nextStep = /* @__PURE__ */ object({ kind: oneOf(['SCHEDULE_TASK', 'DO_TASK', 'POLICY', 'FIX_PLACES', 'FIX_RECORDS', 'CONNECT_SOURCE', 'DECIDED', 'WORKS', 'NOTHING_TO_CHECK']), fixes: array(instruction), care: nullable(string), items: array(stepItem), itemCount: integer, task: nullable(task), taskTemplate: nullable(taskTemplate), policy: nullable(policySummary), policyTemplateId: nullable(string), policyTopic: nullable(string), sources: array(stepSource) });
 export type NextStep = Infer<typeof nextStep>;
 
-export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
+export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), drafts: array(linkDraft), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
 export type ControlDetail = Infer<typeof controlDetail>;
 
 export const newComputer = /* @__PURE__ */ object({ model: string, serialNumber: string, issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), holderId: nullable(string) });
@@ -313,7 +319,7 @@ export type ProposalDecisions = Infer<typeof proposalDecisions>;
 export const decideProposalsCall = /* @__PURE__ */ object({ operation: oneOf(['decideProposals']), body: proposalDecisions });
 export type DecideProposalsCall = Infer<typeof decideProposalsCall>;
 
-export const proposalItem = /* @__PURE__ */ object({ kind: oneOf(['ACCOUNT', 'AREA', 'ASSET', 'CONTROL_DECISION', 'CONTROL_OWNER', 'DATA', 'MAPPING', 'METHOD', 'PERSON', 'POLICY_RETIREMENT', 'POLICY_REVIEW', 'RISK', 'SCOPE', 'SOURCE_ADMISSION', 'SOURCE_REMOVAL', 'SYSTEM', 'TASK', 'VENDOR', 'CONTENT_ERASURE', 'HOLD', 'INCIDENT', 'INCIDENT_RULES', 'RETENTION']), target: nullable(target), name: string, reasons: array(oneOf(['SOURCE_ADMITTED', 'SOURCE_REMOVED', 'LEFT_OUT_OF_AUDIT', 'IMPORTANCE_LOWERED', 'SYSTEM_CLOSED', 'OWN_ANSWERS', 'ASSET_RETIRED', 'ASSET_LESS_STRICT', 'CONTROL_DECIDED', 'VENDOR_ENDED', 'RISK_LOWERED', 'RISK_CLOSED', 'TASK_LESS_OFTEN', 'TASK_POSTPONED', 'TASK_STOPPED', 'LINKS_CHANGED', 'METHOD_CHANGED', 'SCOPE_CHANGED', 'POLICY_EXTENDED', 'POLICY_RETIRED', 'ACCOUNT_RELEASED', 'ACCOUNT_NOT_PERSONAL', 'PERSON_RETURNED', 'PERSON_STAYS', 'PERSON_ERASED', 'DATA_CLASS_LOWERED', 'DATA_NOT_PERSONAL', 'DATA_CLOSED', 'FRAMEWORK_STOPPED', 'RISK_POSTPONED', 'RISK_TREATED', 'INCIDENT_DISMISSED', 'INCIDENT_LOWERED', 'INCIDENT_CLOSED', 'INCIDENT_NOT_PERSONAL', 'INCIDENT_NARROWED', 'INCIDENT_CLOCK_MOVED', 'NOTIFICATION_SKIPPED', 'INCIDENT_RULES_WEAKENED', 'CONTENT_ERASED', 'RETENTION_SHORTENED', 'HOLD_ENDED', 'TARGET_LOWERED', 'DECIDER_CHANGED'])), why: nullable(string), changes: array(fieldChange) });
+export const proposalItem = /* @__PURE__ */ object({ kind: oneOf(['ACCOUNT', 'AREA', 'ASSET', 'CONTROL_DECISION', 'CONTROL_OWNER', 'DATA', 'LINK', 'METHOD', 'PERSON', 'POLICY_RETIREMENT', 'POLICY_REVIEW', 'RISK', 'SCOPE', 'SOURCE_ADMISSION', 'SOURCE_REMOVAL', 'SYSTEM', 'TASK', 'VENDOR', 'CONTENT_ERASURE', 'HOLD', 'INCIDENT', 'INCIDENT_RULES', 'RETENTION']), target: nullable(target), name: string, reasons: array(oneOf(['SOURCE_ADMITTED', 'SOURCE_REMOVED', 'LEFT_OUT_OF_AUDIT', 'IMPORTANCE_LOWERED', 'SYSTEM_CLOSED', 'OWN_ANSWERS', 'ASSET_RETIRED', 'ASSET_LESS_STRICT', 'CONTROL_DECIDED', 'VENDOR_ENDED', 'RISK_LOWERED', 'RISK_CLOSED', 'TASK_LESS_OFTEN', 'TASK_POSTPONED', 'TASK_STOPPED', 'LINK_CHANGED', 'METHOD_CHANGED', 'SCOPE_CHANGED', 'POLICY_EXTENDED', 'POLICY_RETIRED', 'ACCOUNT_RELEASED', 'ACCOUNT_NOT_PERSONAL', 'PERSON_RETURNED', 'PERSON_STAYS', 'PERSON_ERASED', 'DATA_CLASS_LOWERED', 'DATA_NOT_PERSONAL', 'DATA_CLOSED', 'FRAMEWORK_STOPPED', 'RISK_POSTPONED', 'RISK_TREATED', 'INCIDENT_DISMISSED', 'INCIDENT_LOWERED', 'INCIDENT_CLOSED', 'INCIDENT_NOT_PERSONAL', 'INCIDENT_NARROWED', 'INCIDENT_CLOCK_MOVED', 'NOTIFICATION_SKIPPED', 'INCIDENT_RULES_WEAKENED', 'CONTENT_ERASED', 'RETENTION_SHORTENED', 'HOLD_ENDED', 'TARGET_LOWERED', 'DECIDER_CHANGED'])), why: nullable(string), changes: array(fieldChange) });
 export type ProposalItem = Infer<typeof proposalItem>;
 
 export const decidedProposal = /* @__PURE__ */ object({ id: string, author: string, proposedAt: string, items: array(proposalItem), confirmed: boolean, decidedBy: string, decidedAt: string, comment: nullable(string), ownReason: nullable(string) });
@@ -364,10 +370,10 @@ export type MoreTimeOption = Infer<typeof moreTimeOption>;
 export const moreTime = /* @__PURE__ */ object({ from: string, until: string, options: array(moreTimeOption) });
 export type MoreTime = Infer<typeof moreTime>;
 
-export const repair = /* @__PURE__ */ object({ seenAt: string, sourceId: string, kind: string, gone: boolean });
+export const repair = /* @__PURE__ */ object({ seenAt: string, sourceId: string, kind: string, kindName: string, gone: boolean });
 export type Repair = Infer<typeof repair>;
 
-export const findingDetail = /* @__PURE__ */ object({ finding: finding, title: string, fixes: array(fix), care: nullable(string), fixesFor: nullable(string), failedItems: array(string), seenBy: array(seenBy), exception: nullable(decision), requirements: nullable(array(requirementReference)), waiting: nullable(waiting), mayAct: boolean, moreTime: nullable(moreTime), fixed: nullable(repair) });
+export const findingDetail = /* @__PURE__ */ object({ finding: finding, title: string, fixes: array(instruction), care: nullable(string), fixesFor: nullable(string), failedItems: array(string), seenBy: array(seenBy), exception: nullable(decision), requirements: nullable(array(requirementReference)), waiting: nullable(waiting), mayAct: boolean, moreTime: nullable(moreTime), fixed: nullable(repair) });
 export type FindingDetail = Infer<typeof findingDetail>;
 
 export const findingPage = /* @__PURE__ */ object({ total: integer, findings: array(finding) });
@@ -421,7 +427,7 @@ export type WriteUsualPoliciesCall = Infer<typeof writeUsualPoliciesCall>;
 export const ownerInput = /* @__PURE__ */ object({ personId: nullable(string), name: string });
 export type OwnerInput = Infer<typeof ownerInput>;
 
-export const reviewPlaceInput = /* @__PURE__ */ object({ provider: oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD']), place: string, reviewer: ownerInput });
+export const reviewPlaceInput = /* @__PURE__ */ object({ provider: string, place: string, reviewer: ownerInput });
 export type ReviewPlaceInput = Infer<typeof reviewPlaceInput>;
 
 export const otherAccessPlace = /* @__PURE__ */ object({ name: string, systemId: nullable(string), reviewer: ownerInput });
@@ -439,7 +445,7 @@ export type WorkCall = Infer<typeof workCall>;
 export const workAction = /* @__PURE__ */ object({ kind: oneOf(['OPEN', 'DO']), label: string, target: target, call: nullable(workCall) });
 export type WorkAction = Infer<typeof workAction>;
 
-export const reviewPlaceReference = /* @__PURE__ */ object({ provider: nullable(oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD'])), place: nullable(string), number: nullable(integer) });
+export const reviewPlaceReference = /* @__PURE__ */ object({ provider: nullable(string), place: nullable(string), number: nullable(integer) });
 export type ReviewPlaceReference = Infer<typeof reviewPlaceReference>;
 
 export const workItem = /* @__PURE__ */ object({ id: string, kind: oneOf(['CLOCK', 'REPORT', 'INCIDENT', 'FINDING', 'PROPOSAL', 'RISK', 'RISKS', 'POLICY', 'POLICY_BLANKS', 'POLICY_APPROVAL', 'POLICY_CONFIRMATION', 'TASK', 'TASKS', 'VENDOR', 'ACCOUNTS', 'LEAVER', 'COMPUTER', 'ASSETS', 'SYSTEM', 'SOURCE', 'METHOD', 'EXCEPTION', 'STATEMENT', 'ACCESS_REVIEW', 'OWNERSHIP', 'AREA', 'ROLE', 'CONTROL']), title: string, detail: string, why: nullable(string), count: integer, severity: nullable(severity), broken: boolean, dueBy: nullable(string), dueAt: nullable(string), owner: nullable(owner), waiting: nullable(workWait), action: workAction, place: nullable(reviewPlaceReference) });
@@ -547,7 +553,7 @@ export type OwnershipProposal = Infer<typeof ownershipProposal>;
 export const responsibility = /* @__PURE__ */ object({ kind: oneOf(['AREA', 'DATA', 'SYSTEM', 'ASSET', 'CONTROL', 'RISK', 'VENDOR', 'POLICY', 'TASK']), id: string, name: string, owner: nullable(owner), ownOwner: nullable(owner), doneBy: nullable(owner), machine: boolean });
 export type Responsibility = Infer<typeof responsibility>;
 
-export const reviewWork = /* @__PURE__ */ object({ reviewId: string, provider: nullable(oneOf(['KEYCLOAK', 'ENTRA', 'GOOGLE', 'AWS_IDENTITY_CENTER', 'GITHUB', 'GITLAB', 'AWS', 'GOOGLE_CLOUD', 'ORACLE_CLOUD'])), place: nullable(string), number: nullable(integer), name: string, left: integer, flagged: integer, dueBy: string });
+export const reviewWork = /* @__PURE__ */ object({ reviewId: string, provider: nullable(string), place: nullable(string), number: nullable(integer), name: string, left: integer, flagged: integer, dueBy: string });
 export type ReviewWork = Infer<typeof reviewWork>;
 
 export const myWork = /* @__PURE__ */ object({ findings: array(finding), work: work, tasks: array(task), systems: array(systemSummary), vendors: array(vendorSummary), proposals: array(ownershipProposal), policiesToConfirm: integer, findingCount: integer, responsibilities: array(responsibility), reviews: array(reviewWork) });
@@ -556,7 +562,7 @@ export type MyWork = Infer<typeof myWork>;
 export const neededSystem = /* @__PURE__ */ object({ id: string, name: string, rtoMinutes: nullable(integer), fits: nullable(boolean) });
 export type NeededSystem = Infer<typeof neededSystem>;
 
-export const observation = /* @__PURE__ */ object({ id: string, source: object({ id: string, kind: string, collectorVersion: string }), fact: string, scope: string, query: object({ operations: array(string), parameters: record(string), repeatCommand: string }), startedAt: string, finishedAt: string, completeness: object({ complete: boolean, pages: integer }, { reason: string }), items: array(object({ id: string, attributes: record(scalar) })) });
+export const observation = /* @__PURE__ */ object({ id: string, source: object({ id: string, kind: string, collectorVersion: string }), fact: string, scope: string, query: object({ operations: array(string), parameters: record(string) }), startedAt: string, finishedAt: string, completeness: object({ complete: boolean, pages: integer }, { reason: string }), items: array(object({ id: string, attributes: record(scalar) })) });
 export type Observation = Infer<typeof observation>;
 
 export const observationResult = /* @__PURE__ */ object({ checkId: string, controlId: string, title: string, assetId: nullable(string), status: proofStatus, reason: nullable(string), failedCount: integer, failedItems: array(string) });
@@ -622,7 +628,7 @@ export type Proposed = Infer<typeof proposed>;
 export const protectionPosition = /* @__PURE__ */ object({ controlId: string, title: string, key: boolean, status: proofStatus, vouched: boolean });
 export type ProtectionPosition = Infer<typeof protectionPosition>;
 
-export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, results: array(observationResult) });
+export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, recheck: array(instruction), results: array(observationResult) });
 export type RecordedObservation = Infer<typeof recordedObservation>;
 
 export const recoveryResult = /* @__PURE__ */ object({ at: string, recoveryMinutes: integer, lossMinutes: nullable(integer), recoveryFits: nullable(boolean), lossFits: nullable(boolean), taskId: nullable(string), incidentId: nullable(string), current: boolean });
@@ -634,10 +640,10 @@ export type ReportReading = Infer<typeof reportReading>;
 export const requirementSummary = /* @__PURE__ */ object({ id: string, summary: string, section: string, status: proofStatus, exclusion: nullable(string), controls: array(controlState), proof: nullable(oneOf(['MACHINE', 'PERSON', 'DOCUMENT'])), ownLinks: boolean });
 export type RequirementSummary = Infer<typeof requirementSummary>;
 
-export const requirementLinkView = /* @__PURE__ */ object({ control: controlSummary, needed: boolean });
+export const requirementLinkView = /* @__PURE__ */ object({ controlId: string, title: string, control: nullable(controlSummary), needed: boolean, origin: linkOrigin, revision: integer, reason: nullable(string), person: nullable(string), confirmedBy: nullable(string), at: nullable(string) });
 export type RequirementLinkView = Infer<typeof requirementLinkView>;
 
-export const requirementDetail = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirement: requirementSummary, excludable: boolean, revision: integer, findings: array(finding), links: array(requirementLinkView), ownReason: nullable(string), changedBy: nullable(string), risks: array(linkedRisk), waiting: nullable(waiting) });
+export const requirementDetail = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirement: requirementSummary, excludable: boolean, findings: array(finding), links: array(requirementLinkView), turnedOff: array(requirementLinkView), drafts: array(linkDraft), risks: array(linkedRisk), waiting: array(waiting) });
 export type RequirementDetail = Infer<typeof requirementDetail>;
 
 export const restoreTarget = /* @__PURE__ */ object({ systemId: string, systemName: string, importance: oneOf(['NOT_RATED', 'BASIC', 'IMPORTANT', 'CRITICAL']), rtoMinutes: nullable(integer), rpoMinutes: nullable(integer), testedAt: nullable(string) });
@@ -700,10 +706,10 @@ export type ScopeQuestion = Infer<typeof scopeQuestion>;
 export const scope = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, revision: integer, sections: array(scopeSection), exclusions: array(exclusion), questions: array(scopeQuestion), periodFrom: nullable(string), periodTo: nullable(string), waiting: nullable(waiting), inUse: boolean });
 export type Scope = Infer<typeof scope>;
 
-export const sourceScope = /* @__PURE__ */ object({ name: string, complete: boolean, problem: nullable(string) });
+export const sourceScope = /* @__PURE__ */ object({ name: string, product: string, place: string, complete: boolean, problem: nullable(string) });
 export type SourceScope = Infer<typeof sourceScope>;
 
-export const source = /* @__PURE__ */ object({ id: string, kind: string, keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
+export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
 export type Source = Infer<typeof source>;
 
 export const startArea = /* @__PURE__ */ object({ id: areaId, name: string, summary: string, revision: integer, owner: nullable(owner), controls: array(namedLink), suggestions: array(areaSuggestion) });
@@ -770,7 +776,7 @@ export type AccountAssignment = { readonly personId: string | null; readonly pur
 
 export type AccountDecisionInput = { readonly accountId: string; readonly keep: boolean; readonly reason: string | null };
 
-export type AccountDecisions = { readonly provider: 'KEYCLOAK' | 'ENTRA' | 'GOOGLE' | 'AWS_IDENTITY_CENTER' | 'GITHUB' | 'GITLAB' | 'AWS' | 'GOOGLE_CLOUD' | 'ORACLE_CLOUD'; readonly place: string; readonly decisions: readonly AccountDecisionInput[]; readonly keepRest: number | null };
+export type AccountDecisions = { readonly provider: string; readonly place: string; readonly decisions: readonly AccountDecisionInput[]; readonly keepRest: number | null };
 
 export type ApplicabilityApprovalInput = { readonly revision: number; readonly digest: string };
 
@@ -822,7 +828,9 @@ export type IncidentRulesChange = { readonly revision: number; readonly severiti
 
 export type IncidentStatementInput = { readonly from: string; readonly to: string; readonly digest: string };
 
-export type LinksInput = { readonly revision: number; readonly links: readonly ({ readonly controlId: string; readonly needed: boolean })[]; readonly reason: string };
+export type LinkDraftInput = { readonly revision: number; readonly needed: boolean; readonly reason: string; readonly closed: boolean };
+
+export type LinkInput = { readonly ready: boolean; readonly revision: number; readonly linked: boolean; readonly needed: boolean; readonly reason: string };
 
 export type MethodChange = { readonly reason?: string | null; readonly revision: number; readonly importanceNames: readonly string[]; readonly likelihoods: readonly string[]; readonly impacts: readonly string[]; readonly levels: readonly string[]; readonly matrix: readonly (readonly number[])[]; readonly acceptable: number; readonly decider: OwnerInput | null; readonly classes: readonly DataClassInput[]; readonly replacedClasses: readonly Replacement[]; readonly downtime: DowntimeLimits; readonly dueDays: DueDays };
 
@@ -836,7 +844,7 @@ export type NewHold = { readonly name: string; readonly incidentId: string | nul
 
 export type NewIncident = { readonly title: string; readonly description: string | null; readonly noticedAt: string; readonly systems: readonly string[]; readonly proofs: readonly ProofInput[] };
 
-export type NewInvitation = { readonly sourceId: string; readonly kind: 'aws' | 'azure' | 'devices' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci' };
+export type NewInvitation = { readonly sourceId: string; readonly kind: string };
 
 export type NewPerson = { readonly name: string; readonly email: string };
 
@@ -894,7 +902,7 @@ export type ScopeChange = { readonly reason?: string | null; readonly revision: 
 
 export type SeverityRuleInput = { readonly id: string | null; readonly name: string; readonly description: string; readonly confirmClosing: boolean };
 
-export type SourceRegistration = { readonly id: string; readonly kind: 'aws' | 'azure' | 'devices' | 'directory' | 'gcp' | 'github' | 'gitlab' | 'linux' | 'oci'; readonly publicKey: string };
+export type SourceRegistration = { readonly id: string; readonly kind: string; readonly publicKey: string };
 
 export type SourceRemovalInput = { readonly reason: string };
 

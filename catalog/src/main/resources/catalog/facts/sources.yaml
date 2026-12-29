@@ -1,0 +1,48 @@
+# What people call each kind of source, and the companies behind them. The kind is the first part of the ID of each fact.
+format: 1
+sources:
+  - kind: aws
+    name: AWS
+    vendor: { name: Amazon Web Services, alsoCalled: [AWS, Amazon] }
+    group: cloud
+    scope: [account, region]
+  - kind: azure
+    name: Azure
+    vendor: { name: Microsoft Azure, alsoCalled: [Azure, Microsoft] }
+    group: cloud
+    scope: [account]
+  - kind: gcp
+    name: Google Cloud
+    vendor: { name: Google Cloud, alsoCalled: [GCP, Google, Google Cloud Platform] }
+    group: cloud
+  - kind: oci
+    name: Oracle Cloud
+    vendor: { name: Oracle Cloud, alsoCalled: [OCI, Oracle, Oracle Cloud Infrastructure] }
+    group: cloud
+    scope: [account]
+  - kind: github
+    name: GitHub
+    vendor: { name: GitHub }
+    group: code
+    scope: [account]
+  - kind: gitlab
+    name: GitLab
+    vendor: { name: GitLab }
+    group: code
+    scope: [account]
+  - kind: linux
+    name: Linux
+  - kind: directory
+    name: Company sign-in
+    providers:
+      - { id: keycloak, name: Keycloak }
+      - { id: entra, name: Microsoft Entra, vendor: { name: Microsoft } }
+      - { id: google, name: Google, vendor: { name: Google } }
+      # AWS never says who has a second factor
+      - { id: aws, name: AWS IAM Identity Center, vendor: { name: Amazon Web Services, alsoCalled: [AWS, Amazon] }, hidesSecondFactor: true }
+  - kind: devices
+    name: Device management
+    providers:
+      - { id: fleet, name: Fleet }
+      - { id: intune, name: Microsoft Intune }
+      - { id: jamf, name: Jamf Pro }

@@ -50,7 +50,7 @@ function hire({ people, book }: Company): readonly Named[] {
     const login = `${name.toLowerCase().replace(' ', '.')}.${number}@tinybarge.example`;
 
     people.set(id, { id, name, email: login, roles: [], subject: null, active: true, leftOn: null, erased: false, engineer: false, githubName: null });
-    book.accounts.set(`google-${id}`, { id: `google-${id}`, provider: 'GOOGLE', login, personId: id, joined: 'FIRST', joinedBy: null, purpose: null, responsibleId: null, secondFactor: number % 41 === 0 ? 'OFF' : 'ON', signedInDaysAgo: 1 });
+    book.accounts.set(`google-${id}`, { id: `google-${id}`, provider: 'directory/google', login, personId: id, joined: 'FIRST', joinedBy: null, purpose: null, responsibleId: null, secondFactor: number % 41 === 0 ? 'OFF' : 'ON', signedInDaysAgo: 1 });
 
     return { personId: id, name };
   });

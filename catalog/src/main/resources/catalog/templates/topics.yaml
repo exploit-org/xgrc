@@ -1,6 +1,7 @@
 # Questions that a policy about a topic must answer. They are also used for documents that a company
 # already has, so each one is about something that an ordinary policy says. A hint is the beginning of a word or phrase,
 # in lower case.
+format: 1
 policyTopics:
   - topic: information-security
     title: Information security

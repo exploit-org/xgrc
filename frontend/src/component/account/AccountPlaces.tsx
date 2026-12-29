@@ -47,7 +47,7 @@ export function AccountPlaces({ places }: { readonly places: readonly AccountPla
             start={<AccountMark account={{ ...place, state: 'ACTIVE' }} silent />}
             title={
               <>
-                {words.providers[place.provider]} <span class="dim">{place.place}</span>
+                {place.product} <span class="dim">{place.place}</span>
               </>
             }
             detail={detailOf(place)}

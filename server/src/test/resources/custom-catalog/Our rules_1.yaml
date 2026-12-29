@@ -1,8 +1,11 @@
+format: 1
 facts:
   - id: aws.billing.alerts
     title: Billing alerts of the account
     attributes:
       enabled: boolean
+    recheck:
+      - { name: Console, kind: steps, text: Open Billing and look at the alerts }
 controls:
   - id: company.billing-alerts
     area: Operations

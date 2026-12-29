@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { AccountRemoval, AccessReviewDetail, AccessReviewDraft, AccessReviewSummary, MyWork, Owner, ReviewedAccount, ReviewedAccountPage } from '../../../src/model/api.gen.ts';
 import { addDays, isOver, toDay } from '../../../src/util/calendar.ts';
 import { FLAGS } from '../../../src/util/review.ts';
@@ -10,7 +11,6 @@ const DAY = 86_400_000;
 const PLATFORM = 'platform';
 const DAYS_TO_REMOVE = 7;
 const DAYS_FOR_REVIEW = 21;
-const PLACE_NAMES = { GOOGLE: 'Google Workspace', GITHUB: 'GitHub', GITLAB: 'GitLab', AWS: 'AWS', GOOGLE_CLOUD: 'Google Cloud', ORACLE_CLOUD: 'Oracle Cloud', AWS_IDENTITY_CENTER: 'AWS Identity Center', KEYCLOAK: 'Keycloak', ENTRA: 'Microsoft Entra' };
 
 /** What the pages of a review show. */
 export class ReviewViews {
@@ -65,7 +65,7 @@ export class ReviewViews {
       places: this.book.population(this.states.now).map(({ provider, place, accounts }) => {
         const { readAt } = places.find((item) => item.provider === provider)!;
 
-        return { provider, place, readAt, ...this.aboutPlace(provider, accounts), accounts: accounts.length, flagged: accounts.filter(({ flags }) => flags.length > 0).length, reviewer: lead };
+        return { provider, product: productOf(provider), place, readAt, ...this.aboutPlace(provider, accounts), accounts: accounts.length, flagged: accounts.filter(({ flags }) => flags.length > 0).length, reviewer: lead };
       }),
       others: systems.all().filter(({ id, state }) => !state.closed && state.audited && id !== PLATFORM).map(({ id, state }) => ({ name: state.name, systemId: id, reviewer: people.get(state.owner.personId ?? '')?.active === false ? lead : state.owner })),
       unreadSources: [],
@@ -84,7 +84,7 @@ export class ReviewViews {
 
   private aboutPlace(provider: StoredReviewPlace['provider'], accounts: StoredReviewPlace['accounts']) {
     const { systems } = this.states.company;
-    const own = provider === 'AWS' || provider === 'GITHUB' ? systems.all().filter(({ id }) => id === PLATFORM).map(({ id, state }) => ({ id, name: state.name })) : [];
+    const own = provider === 'aws' || provider === 'github' ? systems.all().filter(({ id }) => id === PLATFORM).map(({ id, state }) => ({ id, name: state.name })) : [];
 
     return { unknownRights: accounts.filter(({ account }) => account.administrator === 'UNKNOWN').length, systems: own };
   }
@@ -118,6 +118,7 @@ export class ReviewViews {
 
     return {
       provider,
+      product: productOf(provider),
       place: name,
       readAt: this.book.startOf(place),
       ...this.aboutPlace(provider, accounts),
@@ -210,7 +211,7 @@ export class ReviewViews {
       .map((place) => {
         const { provider, place: name, accounts, decided, flaggedLeft } = this.place(place, false);
 
-        return { reviewId: open.id, provider, place: name, number: null, name: `${PLACE_NAMES[provider]}, ${name}`, left: accounts - decided, flagged: flaggedLeft, dueBy: open.dueBy };
+        return { reviewId: open.id, provider, place: name, number: null, name: `${productOf(provider)}, ${name}`, left: accounts - decided, flagged: flaggedLeft, dueBy: open.dueBy };
       });
     const others = open.others.filter((other) => this.isMine(other) && other.doneAt === null).map(({ number, name }) => ({ reviewId: open.id, provider: null, place: null, number, name, left: 1, flagged: 0, dueBy: open.dueBy }));
 
@@ -218,7 +219,7 @@ export class ReviewViews {
     const ofReviewers = open.places
       .map((place) => ({ place, left: this.ofReviewer(place).length }))
       .filter(({ left }) => left > 0)
-      .map(({ place: { provider, place }, left }) => ({ reviewId: open.id, provider, place, number: null, name: `${PLACE_NAMES[provider]}, ${place}`, left, flagged: left, dueBy: open.dueBy }));
+      .map(({ place: { provider, place }, left }) => ({ reviewId: open.id, provider, place, number: null, name: `${productOf(provider)}, ${place}`, left, flagged: left, dueBy: open.dueBy }));
 
     return [...places, ...others, ...ofReviewers];
   }

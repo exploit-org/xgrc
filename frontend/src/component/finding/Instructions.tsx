@@ -1,24 +1,24 @@
 import { useState } from 'preact/hooks';
-import type { Fix } from '../../model/api.gen.ts';
+import type { Instruction } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
 import { piecesOf, placesIn, splitShell } from '../../util/shell.ts';
 import { CopyButton } from '../common/CopyButton.tsx';
 import { Mark } from '../common/Square.tsx';
 import { Tabs } from '../common/Tabs.tsx';
 
-type FixesProps = { readonly fixes: readonly Fix[]; /** What the repair can break. */ readonly care: string | null };
+type InstructionsProps = { readonly ways: readonly Instruction[]; /** What the repair can break. */ readonly care?: string | null };
 
-/** Ways to fix it, the best one first. Names in them come from strangers, so all of it is only ever text. */
-export function Fixes({ fixes, care }: FixesProps) {
+/** Ways to do something by hand, the best one first. Names in them come from strangers, so all of it is only ever text. */
+export function Instructions({ ways, care = null }: InstructionsProps) {
   const [chosen, setChosen] = useState('0');
-  const fix = fixes[Number(chosen)] ?? fixes[0];
+  const way = ways[Number(chosen)] ?? ways[0];
 
-  if (!fix) return null;
+  if (!way) return null;
 
   return (
     <div class="fixes">
-      {fixes.length > 1 && <Tabs label={text.finding.ways} value={String(fixes.indexOf(fix))} tabs={fixes.map(({ name }, index) => ({ id: String(index), name }))} onChange={setChosen} />}
-      <Way fix={fix} />
+      {ways.length > 1 && <Tabs label={text.finding.ways} value={String(ways.indexOf(way))} tabs={ways.map(({ name }, index) => ({ id: String(index), name }))} onChange={setChosen} />}
+      <Way way={way} />
       {care && (
         <p class="care">
           <Mark color="wait" />
@@ -29,7 +29,7 @@ export function Fixes({ fixes, care }: FixesProps) {
   );
 }
 
-function Way({ fix: { kind, language, text: content } }: { readonly fix: Fix }) {
+function Way({ way: { kind, language, text: content } }: { readonly way: Instruction }) {
   if (kind === 'STEPS')
     return (
       <ol class="step-list">

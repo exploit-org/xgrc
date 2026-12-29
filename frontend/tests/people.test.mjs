@@ -9,8 +9,8 @@ import { text } from '../src/text/text.ts';
 import { ExampleApi } from './support/example/ExampleApi.ts';
 
 const NOW = Date.parse('2026-12-25T18:00:00Z');
-const NAMES = { GOOGLE: 'Google', GITHUB: 'GitHub', GITLAB: 'GitLab', AWS: 'AWS', GOOGLE_CLOUD: 'Google Cloud', ORACLE_CLOUD: 'Oracle Cloud', KEYCLOAK: 'Keycloak', ENTRA: 'Microsoft', AWS_IDENTITY_CENTER: 'AWS sign-in' };
-const account = (provider, change = {}) => ({ provider, place: 'one', state: 'ACTIVE', administrator: 'NO', secondFactor: 'ON', login: 'x', email: '', ...change });
+const PRODUCTS = { 'directory/google': 'Google', github: 'GitHub' };
+const account = (provider, change = {}) => ({ provider, product: PRODUCTS[provider] ?? provider, place: 'one', state: 'ACTIVE', administrator: 'NO', secondFactor: 'ON', login: 'x', email: '', ...change });
 const person = (id, name, change = {}) => ({ id, name, email: `${id}@x.example`, active: true, accounts: [], attention: [], sameAs: null, githubName: null, ...change });
 
 const example = () => {
@@ -27,7 +27,7 @@ test('who can still get in stands first, and calm people stand after everybody w
     person('weak', 'Bo', { attention: ['NO_SECOND_FACTOR'] }),
     person('calm', 'Al'),
     person('same', 'Cy', { sameAs: { personId: 'calm', name: 'Al', why: 'SAME_EMAIL' } }),
-    person('admin', 'Di', { attention: ['NO_SECOND_FACTOR'], accounts: [account('GITHUB', { administrator: 'YES' })] }),
+    person('admin', 'Di', { attention: ['NO_SECOND_FACTOR'], accounts: [account('github', { administrator: 'YES' })] }),
     person('looks', 'Ed', { attention: ['LOOKS_LEFT'] }),
     person('open', 'Fa', { active: false, attention: ['LEFT_BUT_OPEN'] }),
     person('gone', 'Gi', { active: false })
@@ -52,32 +52,32 @@ test('two entries of one person are one question, and joining them needs as few 
 
   assert.deepEqual([urgent, others].map((part) => part.map(({ id }) => id)), [['c', 'a', 'd'], ['b']]);
 
-  const entry = (looksAfter, count) => ({ looksAfter, accounts: Array.from({ length: count }, () => account('GOOGLE')) });
+  const entry = (looksAfter, count) => ({ looksAfter, accounts: Array.from({ length: count }, () => account('directory/google')) });
   const goes = (own, other) => (joinDirection(own, other).from === own ? 'own' : 'other');
 
   assert.deepEqual([goes(entry(0, 1), entry(0, 1)), goes(entry(1, 0), entry(0, 1)), goes(entry(0, 1), entry(0, 0)), goes(entry(0, 1), entry(1, 0)), goes(entry(0, 0), entry(0, 1))], ['own', 'other', 'other', 'own', 'own']);
 });
 
 test('only an open account without a second factor counts as one, and silence is not the same', () => {
-  const weak = (change) => isIn(person('a', 'A', { accounts: [account('GITHUB', change)] }), 'factor');
+  const weak = (change) => isIn(person('a', 'A', { accounts: [account('github', change)] }), 'factor');
 
   assert.deepEqual([weak({ secondFactor: 'OFF' }), weak({ secondFactor: 'UNKNOWN' }), weak({ secondFactor: 'ELSEWHERE' }), weak({ secondFactor: 'OFF', state: 'SUSPENDED' })], [true, false, false, false]);
-  assert.equal(isIn(person('a', 'A', { accounts: [account('GITHUB', { administrator: 'YES', state: 'GONE' })] }), 'administrators'), false);
+  assert.equal(isIn(person('a', 'A', { accounts: [account('github', { administrator: 'YES', state: 'GONE' })] }), 'administrators'), false);
 });
 
 test('a closed account says that somebody left only where people sign in', () => {
   const closed = { state: 'SUSPENDED' };
 
-  assert.deepEqual(closedSignIns([account('GITHUB', closed), account('AWS', closed), account('GOOGLE'), account('ENTRA', closed), account('KEYCLOAK', { state: 'GONE' })]).map(({ provider }) => provider), ['ENTRA', 'KEYCLOAK']);
+  assert.deepEqual(closedSignIns([account('github', closed), account('aws', closed), account('crm', closed), account('directory/google'), account('directory/entra', closed), account('directory/keycloak', { state: 'GONE' })]).map(({ provider }) => provider), ['directory/entra', 'directory/keycloak']);
 });
 
 test('two companies in one service are told apart, and one is not repeated', () => {
-  assert.deepEqual(placesOf([account('GOOGLE'), account('GOOGLE'), account('GITHUB')], NAMES), ['Google', 'GitHub']);
-  assert.deepEqual(placesOf([account('GOOGLE'), account('GOOGLE', { place: 'two' })], NAMES), ['Google (one)', 'Google (two)']);
+  assert.deepEqual(placesOf([account('directory/google'), account('directory/google'), account('github')]), ['Google', 'GitHub']);
+  assert.deepEqual(placesOf([account('directory/google'), account('directory/google', { place: 'two' })]), ['Google (one)', 'Google (two)']);
 });
 
 test('a person is found by any part of the name, the address or an account, also without accents', () => {
-  const zoe = person('zoe', 'Zoë Müller', { accounts: [account('GITHUB', { login: 'night-owl' })] });
+  const zoe = person('zoe', 'Zoë Müller', { accounts: [account('github', { login: 'night-owl' })] });
 
   assert.deepEqual(['zoe', 'mul zo', 'zoe@x', 'OWL', ' '].map((query) => matchesPerson(zoe, query)), [true, true, true, true, true]);
   assert.equal(matchesPerson(zoe, 'zoe smith'), false);
@@ -97,7 +97,7 @@ test('two people of one name are never mixed up', () => {
 });
 
 test('an unknown account that can do everything stands first', () => {
-  const stray = (login, administrator, suggestion) => ({ account: account('AWS', { login, administrator }), suggestion });
+  const stray = (login, administrator, suggestion) => ({ account: account('aws', { login, administrator }), suggestion });
 
   assert.deepEqual([stray('plain', 'UNKNOWN', null), stray('known', 'NO', {}), stray('root', 'YES', null)].toSorted(byDanger).map((item) => item.account.login), ['root', 'known', 'plain']);
 });

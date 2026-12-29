@@ -41,7 +41,7 @@ function OwnAccount({ account, person, bad, locked }: OwnAccountProps) {
       <AccountMark account={account} bad={isBad || lacksSecondFactor(account)} silent />
       <div>
         <p class="account-name">
-          <b>{words.providers[account.provider]}</b> <span>{account.login}</span>
+          <b>{account.product}</b> <span>{account.login}</span>
           <span class="account-state" data-bad={isBad || undefined}>
             {words.accounts.states[account.state]}
           </span>

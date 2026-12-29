@@ -1,22 +1,27 @@
+import type { Source } from '../model/api.gen.ts';
 import { text } from '../text/text.ts';
 
 /** An account or an organization, and the region or the part of it. */
 type Place = { readonly whole: string; readonly part: string | null };
+type Scope = Pick<Source['scopes'][number], 'name' | 'product' | 'place'>;
+type Read = Pick<Source, 'kind' | 'kindName'> & { readonly scopes: readonly Scope[] };
 
 const GLOBAL = 'global';
 /** An OCID has more than 80 characters, and only the last ones differ. */
 const OCID_END = 6;
 
-/** The API names a scope as its collector does, such as `000000000000/global`. */
-function placeOf(kind: string, scope: string): Place {
+/** Some kinds have a word of their own for the place that they read. For all others the name of the product is enough. */
+function placeOf(kind: string, { name: scope, product, place }: Scope): Place {
   const words = text.sources.places;
   const whole = (name: string): Place => ({ whole: name, part: null });
-  const [first = scope, second] = scope.split('/');
   const [name = scope, server] = scope.split('@');
 
   switch (kind) {
-    case 'aws':
-      return { whole: words.aws(first), part: second === GLOBAL ? words.global : (second ?? null) };
+    case 'aws': {
+      const region = scope.slice(place.length + 1);
+
+      return { whole: words.aws(place), part: region === GLOBAL ? words.global : region || null };
+    }
     case 'azure':
       return whole(words.azure(scope));
     case 'gcp': {
@@ -31,22 +36,20 @@ function placeOf(kind: string, scope: string): Place {
       return whole(server ? words.on(words[kind](name), server) : words[kind](name));
     case 'linux':
       return whole(words.linux(scope));
-    case 'directory':
-    case 'devices':
-      return whole(second && words[kind][second] ? `${words[kind][second]} ${first}` : scope);
     default:
-      return whole(scope);
+      return whole(`${product} ${place}`);
   }
 }
 
-export function nameOfScope(kind: string, scope: string): string {
-  const { whole, part } = placeOf(kind, scope);
+/** @param scope as a problem names it, such as `000000000000/global` */
+export function nameOfScope({ kind, kindName, scopes }: Read, scope: string): string {
+  const { whole, part } = placeOf(kind, scopes.find(({ name }) => name === scope) ?? { name: scope, product: kindName, place: scope });
 
   return part ? `${whole}, ${part}` : whole;
 }
 
 /** Every account once, with its regions behind it. */
-export function namesOfScopes(kind: string, scopes: readonly string[]): readonly string[] {
+export function namesOfScopes({ kind }: Pick<Source, 'kind'>, scopes: readonly Scope[]): readonly string[] {
   const places = Map.groupBy(scopes.map((scope) => placeOf(kind, scope)), ({ whole }) => whole);
 
   return [...places].map(([whole, own]) => {

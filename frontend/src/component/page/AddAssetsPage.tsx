@@ -96,7 +96,7 @@ function Candidates({ system, query, chosen, onToggle }: CandidatesProps) {
               <span class="line-title">
                 <AssetName asset={asset} /> <span class="dim">{asset.types.map((type) => text.assets.kinds[type]).join(', ')}</span>
               </span>
-              <span class="line-detail">{text.assets.seenBy(sourceNames(asset.sources.map(({ kind }) => kind), text.assets.sourceNames))}</span>
+              <span class="line-detail">{text.assets.seenBy(sourceNames(asset.sources))}</span>
               <span class="line-end">{asset.systemId ? words.moves(nameOf(asset.systemId)) : text.assets.noSystem}</span>
             </label>
           </li>

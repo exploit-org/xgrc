@@ -7,7 +7,9 @@ import type {
   Decision,
   DecisionChange,
   Finding,
-  LinksInput,
+  LinkDraft,
+  LinkDraftInput,
+  LinkInput,
   MethodChange,
   ControlOwnerInput,
   DataChange,
@@ -73,7 +75,9 @@ export type StoredCompletion = Omit<TaskCompletion, 'result' | 'proofs' | 'resto
 export type StoredTask = Omit<Task, 'id' | 'state' | 'mayComplete' | 'session' | 'waiting' | 'incident' | 'completion'> & { readonly incidentId: string | null; readonly completion: StoredCompletion | null; readonly completions: readonly StoredCompletion[] };
 export type StoredPerson = { readonly id: string; readonly name: string; readonly email: string | null; readonly roles: ExamplePerson['roles']; readonly subject: string | null; readonly active: boolean; readonly leftOn: string | null; readonly erased: boolean; readonly engineer: boolean; readonly githubName: string | null };
 export type DataState = { readonly revision: number; readonly name: string; readonly description: string | null; readonly dataClass: string; readonly personal: boolean; readonly owner: Owner | null; readonly closed: boolean };
-type Links = { readonly revision: number; readonly links: LinksInput['links']; readonly reason: string; readonly by: string };
+/** @property key the framework and the requirement */
+export type StoredLink = LinkInput & { readonly key: string; readonly controlId: string; readonly by: string };
+type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'title'> & { readonly closed: boolean };
 
 /** Only one person, a company whose sources have just answered, or one that has worked for months. */
 export type Content = 'nothing' | 'sources' | 'everything';
@@ -105,7 +109,8 @@ export class Company {
   readonly incidents = new IncidentBook(this);
   readonly reviews = new ReviewBook(this);
   readonly scopes = new Map<string, ScopeChange>();
-  readonly links = new Map<string, Links>();
+  readonly links = new Map<string, StoredLink>();
+  readonly linkDrafts = new Map<string, StoredDraft>();
   /** Findings that somebody says are fixed. */
   readonly checking = new Set<string>();
   /** Findings that a source has seen repaired, as they were before. */
@@ -472,13 +477,31 @@ export class Company {
     return this.scopes.get(frameworkId) ?? { ...NO_SCOPE, inUse: this.frameworks.find(({ id }) => id === frameworkId)?.startsInUse ?? false };
   }
 
-  changeLinks(key: string, { revision, links, reason }: LinksInput, moment: Moment) {
-    const before = this.links.get(key);
+  isOff(link: string): boolean {
+    return this.links.get(`${link}/ready`)?.linked === false;
+  }
 
-    if ((before?.revision ?? 0) !== revision) throw new Rejection(409, 'REVISION_OUTDATED', 'Somebody changed it in the meantime. Load it again');
+  changeLink(key: string, controlId: string, input: LinkInput, moment: Moment) {
+    const id = `${key}/${controlId}${input.ready ? '/ready' : ''}`;
+    const before = this.links.get(id);
+    const seen = before && (before.ready || before.linked) ? before.revision : 0;
 
-    if (links.length === 0) this.links.delete(key);
-    else this.links.set(key, { revision: revision + 1, links, reason, by: moment.person.name });
+    if (seen !== input.revision) throw new Rejection(409, 'REVISION_OUTDATED', 'The link was changed in the meantime. Load it again');
+    if (!input.ready && !input.linked && !before?.linked) throw new Rejection(400, 'RECORD_REFUSED', 'The company has no such link');
+
+    this.links.set(id, { ...input, revision: (before?.revision ?? 0) + 1, key, controlId, by: moment.person.name });
+
+    if (!input.ready && input.linked) this.linkDrafts.delete(`${key}/${controlId}`);
+  }
+
+  draftLink(frameworkId: string, requirementId: string, controlId: string, { revision, ...input }: LinkDraftInput, moment: Moment) {
+    const id = `${frameworkId}/${requirementId}/${controlId}`;
+    const before = this.linkDrafts.get(id);
+    const own = this.links.get(id);
+
+    if ((before && !before.closed ? before.revision : 0) !== revision) throw new Rejection(409, 'REVISION_OUTDATED', 'The link was changed in the meantime. Load it again');
+
+    this.linkDrafts.set(id, { ...input, frameworkId, requirementId, controlId, origin: before?.origin ?? 'PERSON', person: moment.person.name, at: new Date(moment.at).toISOString(), revision: (before?.revision ?? 0) + 1, linkRevision: own?.linked ? own.revision : 0 });
   }
 
   /** The person answers whether they look after something. */

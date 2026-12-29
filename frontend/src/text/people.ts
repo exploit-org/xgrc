@@ -1,9 +1,6 @@
 /** Names of products stay the same everywhere. */
-const PROVIDERS = { KEYCLOAK: 'Keycloak', ENTRA: 'Microsoft', GOOGLE: 'Google', AWS_IDENTITY_CENTER: 'AWS sign-in', GITHUB: 'GitHub', GITLAB: 'GitLab', AWS: 'AWS', GOOGLE_CLOUD: 'Google Cloud', ORACLE_CLOUD: 'Oracle Cloud' } as const;
-
 export const peopleText = {
   people: {
-    providers: PROVIDERS,
     title: 'People',
     add: '+ Person',
     name: 'Name',

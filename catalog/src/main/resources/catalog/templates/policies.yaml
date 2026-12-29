@@ -1,6 +1,7 @@
 # Our own wording, written from practice. The texts of ISO and the AICPA belong to their publishers.
 # A company must replace every [[...]] before anybody can approve the policy.
 # A statement links to a control only when all checks of that control show the statement being followed.
+format: 1
 policyTemplates:
   - id: information-security
     prefix: IS

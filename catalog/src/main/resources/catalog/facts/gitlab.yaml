@@ -1,3 +1,4 @@
+format: 1
 facts:
   - id: gitlab.group
     title: Security settings of the GitLab group
@@ -6,6 +7,14 @@ facts:
       # The address of GitLab without https, such as gitlab.example.com:8443
       server: string
       twoFactorRequired: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api graphql -f query='query{group(fullPath:"${account}"){requireTwoFactorAuthentication}}'
+    placeholders: { account: group }
   # Has no checks. It keeps projects in the inventory that the next facts leave out. The identity is the numeric ID, so a renamed project stays the same asset.
   - id: gitlab.inventory
     title: Every project of the GitLab group, also archived and empty ones
@@ -14,12 +23,30 @@ facts:
       project: identity
       visibility: string
       archived: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          # When hasNextPage is true, repeat it with after:"<endCursor>" next to includeSubgroups
+          glab api graphql -f query='query{group(fullPath:"${account}"){projects(includeSubgroups:true){count pageInfo{hasNextPage endCursor} nodes{id visibility archived}}}}'
+    placeholders: { account: group }
   # The names behind the accounts travel separately and never enter the ledger.
   - id: gitlab.members
     title: People, guests, and programs with an account in the GitLab group
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api --paginate 'groups/<number of the group>/members/all?per_page=100' | jq 'map({id, state, access_level, two_factor_enabled})'
+          # For each project
+          glab api --paginate 'projects/<number of the project>/members/all?per_page=100' | jq 'map({id, state, access_level, two_factor_enabled})'
   - id: gitlab.access-tokens
     title: Active access tokens of the group and its projects
     asset: { type: account, by: scope }
@@ -32,6 +59,15 @@ facts:
       createdAt: timestamp
       # Empty when the token never expires
       expiresAt: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api --paginate 'groups/<number of the group>/access_tokens?state=active&per_page=100' | jq 'map({id, scopes, created_at, expires_at})'
+          # For each project
+          glab api --paginate 'projects/<number of the project>/access_tokens?state=active&per_page=100' | jq 'map({id, scopes, created_at, expires_at})'
   # Protection, approvals, and scans need different rights and plans. As separate facts, one that is missing hides only itself.
   - id: gitlab.projects
     title: Active projects and the protection of their default branch
@@ -44,6 +80,14 @@ facts:
       directPushAllowed: boolean
       forcePushAllowed: boolean
       pipelineRequired: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api --paginate 'projects/<number of the project>/protected_branches?per_page=100' | jq 'map({name, allow_force_push, push: [.push_access_levels[] | {access_level, user_id, group_id, deploy_key_id}]})'
+          glab api projects/<number of the project> | jq '{only_allow_merge_if_pipeline_succeeds, allow_merge_on_skipped_pipeline}'
   - id: gitlab.approvals
     title: Approvals that a merge into the default branch needs
     asset: { type: code, by: item }
@@ -54,6 +98,14 @@ facts:
       authorCanApprove: boolean
       # Whether an author can change the number in the own merge request
       authorCanLower: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api projects/<number of the project>/approval_rules | jq 'map({rule_type, approvals_required, applies_to_all_protected_branches, protected_branches: [.protected_branches[].name]})'
+          glab api projects/<number of the project>/approvals | jq '{merge_requests_author_approval, disable_overriding_approvers_per_merge_request}'
   - id: gitlab.scans
     title: Security scans of the default branch
     asset: { type: code, by: item }
@@ -62,3 +114,12 @@ facts:
       project: identity
       secretDetection: boolean
       dependencyScanning: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to glab api
+          glab api 'projects/<number of the project>/pipelines?ref=<default branch>&per_page=5' | jq '.[].id'
+          # For each of these pipelines
+          glab api projects/<number of the project>/pipelines/<number of the pipeline>/jobs | jq 'map({status, reports: [.artifacts[].file_type]})'

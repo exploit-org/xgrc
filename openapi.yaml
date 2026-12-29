@@ -902,7 +902,7 @@ paths:
                   assetId: 7be1
                   assetName: shop-uploads
                   subject: shop-uploads
-                  location: { kind: aws, account: "111122223333", accountName: null, region: eu-central-1 }
+                  location: { kind: aws, kindName: AWS, account: "111122223333", accountName: null, region: eu-central-1 }
                   systemId: shop
                   systemName: Shop
                   owner: { personId: 3f0c1b52-6f0e-4a53-9a55-0a3f0d1c7a11, subject: id-theo, name: Theo Brandt }
@@ -1704,27 +1704,60 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
-  /v1/requirements/{framework}/{id}/links:
+  /v1/requirements/{framework}/{id}/links/{control}:
     put:
       tags: [Audit]
-      operationId: changeLinks
+      operationId: changeLink
       x-roles: [LEAD]
-      summary: Replace the links of a requirement with your own
-      description: A second person confirms every change of the links.
+      summary: Link a control to a requirement, or turn a link off
+      description: A link of the company stands next to the ready ones. A second person confirms every change of a link that the requirement needs. One that only helps changes at once.
       parameters:
         - { name: framework, in: path, required: true, schema: { type: string } }
         - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: control, in: path, required: true, schema: { type: string } }
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/LinksInput' }
+            schema: { $ref: '#/components/schemas/LinkInput' }
       responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequirementDetail' }
         '202':
           description: Nothing has changed yet. A second person has to confirm it
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Proposed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/requirements/{framework}/{id}/drafts/{control}:
+    put:
+      tags: [Audit]
+      operationId: draftLink
+      x-roles: [LEAD]
+      summary: Suggest a link, or close the suggestion
+      description: A draft changes no status. It ends when the company records the link.
+      parameters:
+        - { name: framework, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: control, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LinkDraftInput' }
+      responses:
+        '200':
+          description: Recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequirementDetail' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
@@ -3818,7 +3851,7 @@ paths:
       summary: Accounts of a review. Those with a flag come first
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: provider, in: query, description: Together with place, schema: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] } }
+        - { name: provider, in: query, description: Together with place, schema: { type: string } }
         - { name: place, in: query, description: Together with provider, schema: { type: string } }
         - { name: state, in: query, description: What somebody has decided, schema: { type: string, enum: [OPEN, KEPT, REMOVED] } }
         - { name: flag, in: query, description: 'Only with this flag. ANY has all accounts that need a look of their own: with a flag, and the ones of the signed-in person. NONE has the rest', schema: { type: string, enum: [LEFT, NO_PERSON, ADMINISTRATOR, IDLE, NEW, ANY, NONE] } }
@@ -3958,8 +3991,9 @@ components:
         high: { type: integer, minimum: 0, maximum: 365 }
         medium: { type: integer, minimum: 0, maximum: 365 }
         low: { type: integer, minimum: 0, maximum: 365 }
-    Fix:
+    Instruction:
       type: object
+      description: One way to do something by hand. It comes from the catalog, and XGRC never runs it
       additionalProperties: false
       required: [name, kind, language, text]
       properties:
@@ -4251,7 +4285,7 @@ components:
       additionalProperties: false
       required: [provider, place, number]
       properties:
-        provider: { type: [string, 'null'], enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD, null], description: 'As in the places of the review. Null for a place that no source reads' }
+        provider: { type: [string, 'null'], description: 'As in the places of the review. Null for a place that no source reads' }
         place: { type: [string, 'null'] }
         number: { type: [integer, 'null'], description: Of a place that no source reads }
     WorkItem:
@@ -4398,7 +4432,7 @@ components:
       required: [kind, fixes, care, items, itemCount, task, taskTemplate, policy, policyTemplateId, policyTopic, sources]
       properties:
         kind: { type: string, enum: [SCHEDULE_TASK, DO_TASK, POLICY, FIX_PLACES, FIX_RECORDS, CONNECT_SOURCE, DECIDED, WORKS, NOTHING_TO_CHECK], description: DECIDED means that an exception or another decision holds now }
-        fixes: { type: array, items: { $ref: '#/components/schemas/Fix' }, description: 'How to fix what fails, the best way first. With several items it names none of them. Empty when the items have their own fixes' }
+        fixes: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: 'How to fix what fails, the best way first. With several items it names none of them. Empty when the items have their own fixes' }
         care: { type: [string, 'null'], description: What the repair can break }
         items: { type: array, items: { $ref: '#/components/schemas/StepItem' }, description: What fails or waits. At most 100. The most important ones come first }
         itemCount: { type: integer, description: How many there are }
@@ -4417,7 +4451,7 @@ components:
         name: { type: string, description: Empty for a whole list. Then the ID of the target is empty too }
         action: { type: string, description: What to do in a few words }
         detail: { type: [string, 'null'], description: 'The system of a place, or the place of an account' }
-        fixes: { type: array, items: { $ref: '#/components/schemas/Fix' }, description: 'Empty when all items have the same' }
+        fixes: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: 'Empty when all items have the same' }
         care: { type: [string, 'null'], description: What the repair can break }
         owner: { oneOf: [{ $ref: '#/components/schemas/Owner' }, { type: 'null' }] }
         ownOwner: { oneOf: [{ $ref: '#/components/schemas/Owner' }, { type: 'null' }], description: Null when the area or the system answers for it }
@@ -4426,9 +4460,10 @@ components:
     StepSource:
       type: object
       additionalProperties: false
-      required: [kind, sourceId, problem]
+      required: [kind, kindName, sourceId, problem]
       properties:
-        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$', description: 'Such as aws. The catalog decides which kinds exist' }
+        kindName: { type: string, description: What people call this kind of source }
         sourceId: { type: [string, 'null'], description: Null when no source of this kind is connected }
         problem: { type: string, enum: [NOT_CONNECTED, NOT_ADMITTED, SILENT, INCOMPLETE, NOT_TOLD], description: NOT_TOLD means that the source answers other questions and not this one }
     Framework:
@@ -5290,9 +5325,10 @@ components:
     ReviewPlaceDraft:
       type: object
       additionalProperties: false
-      required: [provider, place, readAt, accounts, flagged, unknownRights, systems, reviewer]
+      required: [provider, product, place, readAt, accounts, flagged, unknownRights, systems, reviewer]
       properties:
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
+        product: { type: string, description: 'What people call it, such as Microsoft Entra' }
         place: { type: string }
         readAt: { type: string, format: date-time }
         accounts: { type: integer }
@@ -5324,7 +5360,7 @@ components:
       additionalProperties: false
       required: [provider, place, reviewer]
       properties:
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
         place: { type: string }
         reviewer: { $ref: '#/components/schemas/OwnerInput' }
     OtherAccessPlace:
@@ -5346,9 +5382,10 @@ components:
     ReviewedPlace:
       type: object
       additionalProperties: false
-      required: [provider, place, readAt, unknownRights, systems, reviewer, accounts, decided, kept, removed, flaggedLeft, plainLeft, mayDecide]
+      required: [provider, product, place, readAt, unknownRights, systems, reviewer, accounts, decided, kept, removed, flaggedLeft, plainLeft, mayDecide]
       properties:
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
+        product: { type: string, description: 'What people call it, such as Microsoft Entra' }
         place: { type: string }
         readAt: { type: string, format: date-time }
         unknownRights: { type: integer }
@@ -5428,7 +5465,7 @@ components:
       additionalProperties: false
       required: [provider, place, decisions, keepRest]
       properties:
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
         place: { type: string }
         decisions: { type: array, items: { $ref: '#/components/schemas/AccountDecisionInput' } }
         keepRest: { type: [integer, 'null'], description: How many accounts the page has shown without a flag and without a decision. The server keeps all of them. Null to leave them }
@@ -5457,7 +5494,7 @@ components:
       required: [reviewId, provider, place, number, name, left, flagged, dueBy]
       properties:
         reviewId: { type: string }
-        provider: { type: [string, 'null'], enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD, null] }
+        provider: { type: [string, 'null'], description: As in the places of the review }
         place: { type: [string, 'null'] }
         number: { type: [integer, 'null'], description: Of a place that no source reads }
         name: { type: string }
@@ -5599,19 +5636,21 @@ components:
       type: object
       additionalProperties: false
       description: A source saw that it is over
-      required: [seenAt, sourceId, kind, gone]
+      required: [seenAt, sourceId, kind, kindName, gone]
       properties:
         seenAt: { type: string, format: date-time, description: When the source saw it for the first time }
         sourceId: { type: string }
         kind: { type: string, description: 'Of the source, such as aws' }
+        kindName: { type: string, description: What people call this kind of source }
         gone: { type: boolean, description: The asset does not exist any more }
     AssetLocation:
       type: object
       additionalProperties: false
       description: 'Where an asset is, in parts, such as "AWS, us-east-1"'
-      required: [kind, account, accountName, region]
+      required: [kind, kindName, account, accountName, region]
       properties:
         kind: { type: string, description: 'Of the source that saw it, such as aws, github or linux' }
+        kindName: { type: string, description: What people call this kind of source }
         account: { type: string, description: 'As the service names it: an account number, an organization, a directory or a host' }
         accountName: { type: [string, 'null'], description: Null while no source knows a name }
         region: { type: [string, 'null'], description: Null for something that is in no region or in several }
@@ -5622,7 +5661,7 @@ components:
       properties:
         finding: { $ref: '#/components/schemas/Finding' }
         title: { type: string }
-        fixes: { type: array, items: { $ref: '#/components/schemas/Fix' }, description: 'The best way first' }
+        fixes: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: 'The best way first' }
         care: { type: [string, 'null'], description: What the repair can break }
         fixesFor: { type: [string, 'null'], description: Which of the failed items the fixes name. Null when something is missing altogether }
         failedItems: { type: array, items: { type: string }, description: "Up to 100, such as the people without a second factor" }
@@ -5665,10 +5704,11 @@ components:
     SourceView:
       type: object
       additionalProperties: false
-      required: [sourceId, kind]
+      required: [sourceId, kind, kindName]
       properties:
         sourceId: { type: string }
         kind: { type: string }
+        kindName: { type: string, description: What people call this kind of source }
     AssetSummary:
       type: object
       additionalProperties: false
@@ -5677,7 +5717,7 @@ components:
         id: { type: string, description: Opaque and stable }
         name: { type: string }
         detail: { type: [string, 'null'], description: "A second name, such as an account number" }
-        types: { type: array, items: { type: string, enum: [DATABASE, FILE_STORE, SERVICE, SERVER, ENTRY_POINT, CODE, ACCOUNT] } }
+        types: { type: array, items: { type: string, enum: [DATABASE, FILE_STORE, SERVICE, SERVER, ENTRY_POINT, CODE, ACCOUNT, OTHER] } }
         place: { type: string, description: "Account and region, organization or host, as the source names it. Show `location` to people" }
         location: { $ref: '#/components/schemas/AssetLocation' }
         state: { type: string, enum: [NEW, IN_USE, NOT_SEEN, GONE, RETIRED] }
@@ -5751,10 +5791,11 @@ components:
     SeenBy:
       type: object
       additionalProperties: false
-      required: [sourceId, kind, name, identity, sees, lastSeenAt, silent]
+      required: [sourceId, kind, kindName, name, identity, sees, lastSeenAt, silent]
       properties:
         sourceId: { type: string }
         kind: { type: string }
+        kindName: { type: string, description: What people call this kind of source }
         name: { type: string, description: What the source calls the asset }
         identity: { type: string }
         sees: { type: array, items: { type: string }, description: Titles of the facts }
@@ -6392,7 +6433,7 @@ components:
     ControlDetail:
       type: object
       additionalProperties: false
-      required: [summary, objective, places, weeks, checks, decisions, requirements, statements, risks, waiting, revision, nextStep]
+      required: [summary, objective, places, weeks, checks, decisions, requirements, statements, risks, drafts, waiting, revision, nextStep]
       properties:
         summary: { $ref: '#/components/schemas/ControlSummary' }
         objective: { type: string }
@@ -6403,6 +6444,7 @@ components:
         requirements: { type: array, items: { $ref: '#/components/schemas/RequirementReference' } }
         statements: { type: array, items: { $ref: '#/components/schemas/LinkedStatement' } }
         risks: { type: array, items: { $ref: '#/components/schemas/LinkedRisk' } }
+        drafts: { type: array, items: { $ref: '#/components/schemas/LinkDraft' }, description: Links to requirements that somebody suggests }
         waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
         revision: { type: integer, description: Of the owner. 0 while nobody has chosen one }
         nextStep: { $ref: '#/components/schemas/NextStep' }
@@ -6450,10 +6492,40 @@ components:
     RequirementLinkView:
       type: object
       additionalProperties: false
-      required: [control, needed]
+      required: [controlId, title, control, needed, origin, revision, reason, person, confirmedBy, at]
       properties:
-        control: { $ref: '#/components/schemas/ControlSummary' }
+        controlId: { type: string }
+        title: { type: string, description: 'Of the control, or its ID when it no longer exists' }
+        control: { oneOf: [{ $ref: '#/components/schemas/ControlSummary' }, { type: 'null' }], description: Null when it no longer exists. Then nothing proves the link }
+        needed: { type: boolean, description: False when the control only helps. Then its failure does not break the requirement }
+        origin: { $ref: '#/components/schemas/LinkOrigin' }
+        revision: { type: integer, description: 'Of what the company said about the link, or 0' }
+        reason: { type: [string, 'null'], description: Null for a ready link that counts }
+        person: { type: [string, 'null'], description: Who recorded it }
+        confirmedBy: { type: [string, 'null'], description: 'The second person, or null when one was enough' }
+        at: { type: [string, 'null'], format: date-time }
+    LinkOrigin:
+      type: string
+      description: XGRC is a ready link of the catalog. All others are links of the company
+      enum: [XGRC, NIST, PERSON, AI]
+    LinkDraft:
+      type: object
+      description: A link that somebody suggests. It changes no status
+      additionalProperties: false
+      required: [frameworkId, frameworkName, requirementId, controlId, title, needed, origin, reason, person, at, revision, linkRevision]
+      properties:
+        frameworkId: { type: string }
+        frameworkName: { type: string }
+        requirementId: { type: string }
+        controlId: { type: string }
+        title: { type: string, description: Of the control }
         needed: { type: boolean }
+        origin: { $ref: '#/components/schemas/LinkOrigin' }
+        reason: { type: string }
+        person: { type: string }
+        at: { type: string, format: date-time }
+        revision: { type: integer }
+        linkRevision: { type: integer, description: 'Of the link that the company already has between the two, or 0' }
     RequirementSummary:
       type: object
       additionalProperties: false
@@ -6466,32 +6538,41 @@ components:
         exclusion: { type: [string, 'null'] }
         controls: { type: array, items: { $ref: '#/components/schemas/ControlState' }, description: Needed ones first }
         proof: { type: [string, 'null'], enum: [MACHINE, PERSON, DOCUMENT, null], description: The strongest that works or could work }
-        ownLinks: { type: boolean }
+        ownLinks: { type: boolean, description: Whether the company added a link or turned one off }
     RequirementDetail:
       type: object
       additionalProperties: false
-      required: [frameworkId, frameworkName, requirement, excludable, revision, findings, links, ownReason, changedBy, risks, waiting]
+      required: [frameworkId, frameworkName, requirement, excludable, findings, links, turnedOff, drafts, risks, waiting]
       properties:
         frameworkId: { type: string }
         frameworkName: { type: string }
         requirement: { $ref: '#/components/schemas/RequirementSummary' }
         excludable: { type: boolean }
-        revision: { type: integer, description: "Of the own links, 0 without any" }
         findings: { type: array, items: { $ref: '#/components/schemas/Finding' }, description: What is in the way }
-        links: { type: array, items: { $ref: '#/components/schemas/RequirementLinkView' } }
-        ownReason: { type: [string, 'null'] }
-        changedBy: { type: [string, 'null'] }
+        links: { type: array, items: { $ref: '#/components/schemas/RequirementLinkView' }, description: Those that count. Needed ones come first }
+        turnedOff: { type: array, items: { $ref: '#/components/schemas/RequirementLinkView' }, description: Ready links that the company turned off }
+        drafts: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
         risks: { type: array, items: { $ref: '#/components/schemas/LinkedRisk' } }
-        waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
-    LinksInput:
+        waiting: { type: array, items: { $ref: '#/components/schemas/Waiting' }, description: Changes of links that a second person has to confirm. Everything else shows what holds now }
+    LinkInput:
       type: object
-      description: An empty list goes back to the links of the catalog
       additionalProperties: false
-      required: [revision, links, reason]
+      required: [ready, revision, linked, needed, reason]
       properties:
-        revision: { type: integer }
-        links: { type: array, items: { type: object, additionalProperties: false, required: [controlId, needed], properties: { controlId: { type: string }, needed: { type: boolean } } } }
+        ready: { type: boolean, description: 'True for a ready link of the catalog, which can only be turned off and on again. False for a link of the company' }
+        revision: { type: integer, description: 'Of the link on the screen, or 0 for a new one' }
+        linked: { type: boolean, description: False to turn the link off }
+        needed: { type: boolean, description: False when the control only helps. The catalog decides it for a ready link }
         reason: { type: string }
+    LinkDraftInput:
+      type: object
+      additionalProperties: false
+      required: [revision, needed, reason, closed]
+      properties:
+        revision: { type: integer, description: 'Of the draft on the screen, or 0 for a new one' }
+        needed: { type: boolean }
+        reason: { type: string }
+        closed: { type: boolean, description: True when nobody wants the draft any more }
     ScopeSection:
       type: object
       additionalProperties: false
@@ -6606,10 +6687,11 @@ components:
     Account:
       type: object
       additionalProperties: false
-      required: [id, provider, place, name, login, email, kind, state, administrator, secondFactor, createdAt, lastSignInAt, joined, joinedBy]
+      required: [id, provider, product, place, name, login, email, kind, state, administrator, secondFactor, createdAt, lastSignInAt, joined, joinedBy]
       properties:
         id: { type: string }
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
+        product: { type: string, description: 'What people call it, such as Microsoft Entra' }
         place: { type: string, description: 'The company in that service, such as a domain' }
         name: { type: string, description: Empty when nobody sent it or it was deleted }
         login: { type: string }
@@ -6652,9 +6734,10 @@ components:
     AccountPlace:
       type: object
       additionalProperties: false
-      required: [provider, place, sourceId, readAt, problem, hidden]
+      required: [provider, product, place, sourceId, readAt, problem, hidden]
       properties:
-        provider: { type: string, enum: [KEYCLOAK, ENTRA, GOOGLE, AWS_IDENTITY_CENTER, GITHUB, GITLAB, AWS, GOOGLE_CLOUD, ORACLE_CLOUD] }
+        provider: { type: string, description: 'The kind of the source, such as aws. When several products are of one kind, the product too, such as directory/keycloak' }
+        product: { type: string, description: 'What people call it, such as Microsoft Entra' }
         place: { type: string }
         sourceId: { type: string }
         readAt: { type: string, format: date-time }
@@ -7000,10 +7083,11 @@ components:
     Source:
       type: object
       additionalProperties: false
-      required: [id, kind, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
+      required: [id, kind, kindName, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
       properties:
         id: { type: string }
         kind: { type: string }
+        kindName: { type: string, description: What people call this kind of source }
         keyId: { type: string }
         registeredBy: { type: string }
         registeredAt: { type: string, format: date-time }
@@ -7081,7 +7165,7 @@ components:
     RecordedObservation:
       type: object
       additionalProperties: false
-      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, results]
+      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, results, recheck]
       properties:
         sequence: { type: integer }
         recordedAt: { type: string, format: date-time }
@@ -7090,6 +7174,7 @@ components:
         keyId: { type: string }
         envelope: { type: string, description: The signed envelope exactly as received }
         observation: { $ref: '#/components/schemas/Observation' }
+        recheck: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: How a person sees the same thing. Empty when the catalog no longer has the fact }
         results:
           type: array
           description: What this observation says about each check that uses its fact, by the current rules
@@ -7113,11 +7198,10 @@ components:
         query:
           type: object
           additionalProperties: false
-          required: [operations, parameters, repeatCommand]
+          required: [operations, parameters]
           properties:
             operations: { type: array, items: { type: string } }
             parameters: { type: object, additionalProperties: { type: string } }
-            repeatCommand: { type: string }
         startedAt: { type: string, format: date-time }
         finishedAt: { type: string, format: date-time }
         completeness:
@@ -7370,7 +7454,7 @@ components:
       required: [sourceId, kind]
       properties:
         sourceId: { type: string }
-        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$', description: 'Such as aws. The catalog decides which kinds exist' }
     Invitation:
       type: object
       additionalProperties: false
@@ -7428,7 +7512,7 @@ components:
       required: [id, kind, publicKey]
       properties:
         id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,62}$' }
-        kind: { type: string, enum: [aws, azure, devices, directory, gcp, github, gitlab, linux, oci] }
+        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$', description: 'Such as aws. The catalog decides which kinds exist' }
         publicKey: { type: string, description: Ed25519 public key in PEM }
     Role:
       type: string
@@ -7492,13 +7576,13 @@ components:
       additionalProperties: false
       required: [kind, target, name, reasons, why, changes]
       properties:
-        kind: { type: string, enum: [ACCOUNT, AREA, ASSET, CONTROL_DECISION, CONTROL_OWNER, DATA, MAPPING, METHOD, PERSON, POLICY_RETIREMENT, POLICY_REVIEW, RISK, SCOPE, SOURCE_ADMISSION, SOURCE_REMOVAL, SYSTEM, TASK, VENDOR, CONTENT_ERASURE, HOLD, INCIDENT, INCIDENT_RULES, RETENTION] }
+        kind: { type: string, enum: [ACCOUNT, AREA, ASSET, CONTROL_DECISION, CONTROL_OWNER, DATA, LINK, METHOD, PERSON, POLICY_RETIREMENT, POLICY_REVIEW, RISK, SCOPE, SOURCE_ADMISSION, SOURCE_REMOVAL, SYSTEM, TASK, VENDOR, CONTENT_ERASURE, HOLD, INCIDENT, INCIDENT_RULES, RETENTION] }
         target: { oneOf: [{ $ref: '#/components/schemas/Target' }, { type: 'null' }], description: Its page. A new record has none until somebody confirms it }
         name: { type: string }
         reasons:
           type: array
           description: Why one person is not enough. Empty for a harmless change that comes together with another one
-          items: { type: string, enum: [SOURCE_ADMITTED, SOURCE_REMOVED, LEFT_OUT_OF_AUDIT, IMPORTANCE_LOWERED, SYSTEM_CLOSED, OWN_ANSWERS, ASSET_RETIRED, ASSET_LESS_STRICT, CONTROL_DECIDED, VENDOR_ENDED, RISK_LOWERED, RISK_CLOSED, TASK_LESS_OFTEN, TASK_POSTPONED, TASK_STOPPED, LINKS_CHANGED, METHOD_CHANGED, SCOPE_CHANGED, POLICY_EXTENDED, POLICY_RETIRED, ACCOUNT_RELEASED, ACCOUNT_NOT_PERSONAL, PERSON_RETURNED, PERSON_STAYS, PERSON_ERASED, DATA_CLASS_LOWERED, DATA_NOT_PERSONAL, DATA_CLOSED, FRAMEWORK_STOPPED, RISK_POSTPONED, RISK_TREATED, INCIDENT_DISMISSED, INCIDENT_LOWERED, INCIDENT_CLOSED, INCIDENT_NOT_PERSONAL, INCIDENT_NARROWED, INCIDENT_CLOCK_MOVED, NOTIFICATION_SKIPPED, INCIDENT_RULES_WEAKENED, CONTENT_ERASED, RETENTION_SHORTENED, HOLD_ENDED, TARGET_LOWERED, DECIDER_CHANGED] }
+          items: { type: string, enum: [SOURCE_ADMITTED, SOURCE_REMOVED, LEFT_OUT_OF_AUDIT, IMPORTANCE_LOWERED, SYSTEM_CLOSED, OWN_ANSWERS, ASSET_RETIRED, ASSET_LESS_STRICT, CONTROL_DECIDED, VENDOR_ENDED, RISK_LOWERED, RISK_CLOSED, TASK_LESS_OFTEN, TASK_POSTPONED, TASK_STOPPED, LINK_CHANGED, METHOD_CHANGED, SCOPE_CHANGED, POLICY_EXTENDED, POLICY_RETIRED, ACCOUNT_RELEASED, ACCOUNT_NOT_PERSONAL, PERSON_RETURNED, PERSON_STAYS, PERSON_ERASED, DATA_CLASS_LOWERED, DATA_NOT_PERSONAL, DATA_CLOSED, FRAMEWORK_STOPPED, RISK_POSTPONED, RISK_TREATED, INCIDENT_DISMISSED, INCIDENT_LOWERED, INCIDENT_CLOSED, INCIDENT_NOT_PERSONAL, INCIDENT_NARROWED, INCIDENT_CLOCK_MOVED, NOTIFICATION_SKIPPED, INCIDENT_RULES_WEAKENED, CONTENT_ERASED, RETENTION_SHORTENED, HOLD_ENDED, TARGET_LOWERED, DECIDER_CHANGED] }
         why: { type: [string, 'null'], description: 'What the author wrote, in the record itself or for the second person' }
         changes: { type: array, items: { $ref: '#/components/schemas/FieldChange' }, description: 'From is null for everything in a new record' }
     ProposalDecisions:
@@ -7528,9 +7612,11 @@ components:
     SourceScope:
       type: object
       additionalProperties: false
-      required: [name, complete, problem]
+      required: [name, product, place, complete, problem]
       properties:
-        name: { type: string, description: 'An account, an organization or a host, with its region if it has one' }
+        name: { type: string, description: 'As the source names it: an account, an organization or a host, with its region if it has one' }
+        product: { type: string, description: 'What people call the product that answered, such as Microsoft Entra' }
+        place: { type: string, description: The name without the product or the region }
         complete: { type: boolean, description: It could read everything it asked for }
         problem: { type: [string, 'null'], description: Why it could not }
     SourceRemovalInput:

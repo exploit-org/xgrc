@@ -1,5 +1,6 @@
 # Templates have no ratings, because likelihood and cost differ for every company. Without a key control, the residual
 # rating stays at the inherent one. A training, a report, a contract or a policy is never a key control.
+format: 1
 riskTemplates:
   - id: stolen-sign-in
     title: Account takeover

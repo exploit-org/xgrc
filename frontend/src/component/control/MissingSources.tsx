@@ -16,14 +16,14 @@ export function MissingSources({ sources }: { readonly sources: NextStep['source
         <b>{words.title}</b>
       </p>
       <ul class="plain step-sources">
-        {sources.map(({ kind, sourceId, problem }) => (
+        {sources.map(({ kind, kindName, sourceId, problem }) => (
           <li key={`${kind}/${sourceId}`}>
             <span>
-              {text.assets.sourceNames[kind] ?? kind} {sourceId && <span class="dim">{sourceId}</span>} <span class="dim">{words.problems[problem]}</span>
+              {kindName} {sourceId && <span class="dim">{sourceId}</span>} <span class="dim">{words.problems[problem]}</span>
             </span>
             <Link class="button small" to={problem === 'NOT_CONNECTED' && administrator ? pathOf('connect', { id: kind === DIRECTORY ? DIRECTORY : kind }) : pathOf('sources')}>
               {problem === 'NOT_CONNECTED' && administrator ? words.connect : text.common.open}
-              <span class="visually-hidden"> {text.assets.sourceNames[kind]}</span>
+              <span class="visually-hidden"> {kindName}</span>
             </Link>
           </li>
         ))}

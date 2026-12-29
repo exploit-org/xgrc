@@ -144,6 +144,7 @@ test('the package, the signed answer and the invitation download under the polic
 
   await page.navigate(`${origin}/evidence/${observationId}`);
   await page.until(title('Evidence'));
+  assert.match(await page.evaluate(`document.querySelector('.fixes').textContent`), /aws rds describe-db-instances --region <region>/, 'An auditor can look at the same thing');
   await press(page, 'Download signed evidence');
   assert.equal(JSON.parse(await downloaded(new RegExp(`${observationId}\\.json$`))).signatures.length, 1);
 

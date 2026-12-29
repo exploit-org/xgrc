@@ -80,7 +80,7 @@ function MoreAccounts({ person: { summary }, onClose }: FormProps) {
       onClose={onClose}
     >
       {(id, set, problem) => (
-        <SelectField label={words.actions.accountWhich} value={id} empty={text.common.choose} problem={problem} options={strays.map(({ account }) => [account.id, `${words.providers[account.provider]}: ${account.login}`])} onChange={set} />
+        <SelectField label={words.actions.accountWhich} value={id} empty={text.common.choose} problem={problem} options={strays.map(({ account }) => [account.id, `${account.product}: ${account.login}`])} onChange={set} />
       )}
     </InlineForm>
   );

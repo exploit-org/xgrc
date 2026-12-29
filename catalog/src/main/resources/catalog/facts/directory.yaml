@@ -1,19 +1,132 @@
 # What a directory knows about people, such as Keycloak, Entra, Google Workspace, or AWS IAM Identity Center. The names travel separately and never enter the ledger.
+format: 1
 facts:
   - id: directory.accounts
     title: Accounts of people, guests, and programs in a company directory
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Keycloak
+        kind: code
+        language: shell
+        when: { provider: [keycloak] }
+        text: |
+          kcadm.sh get users -r <realm>
+          # For one user
+          kcadm.sh get users/<ID of the user>/credentials -r <realm>
+          kcadm.sh get users/<ID of the user>/federated-identity -r <realm>
+          kcadm.sh get users/<ID of the user>/role-mappings/clients/<ID of realm-management>/composite -r <realm>
+      - name: Microsoft Entra
+        kind: code
+        language: shell
+        when: { provider: [entra] }
+        text: |
+          az login --tenant <tenant ID>
+          # A longer list has more pages. Repeat it with the address in @odata.nextLink
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/users?$select=id,accountEnabled,userType,createdDateTime,signInActivity'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/directory/deletedItems/microsoft.graph.user?$select=id,deletedDateTime'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/roleManagement/directory/roleAssignments'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/domains?$select=id,authenticationType'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails'
+      - name: Google
+        kind: code
+        language: shell
+        when: { provider: [google] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Repeat it with &pageToken= and the nextPageToken of the answer
+          curl --header @<file with the header> 'https://admin.googleapis.com/admin/directory/v1/users?customer=<customer ID>&maxResults=500&fields=nextPageToken,users(id,suspended,archived,isAdmin,isDelegatedAdmin,isEnrolledIn2Sv,isGuestUser,creationTime,lastLoginTime)'
+          # The deleted ones
+          curl --header @<file with the header> 'https://admin.googleapis.com/admin/directory/v1/users?customer=<customer ID>&maxResults=500&fields=nextPageToken,users(id)&showDeleted=true'
+      - name: AWS
+        kind: code
+        language: shell
+        when: { provider: [aws] }
+        text: |
+          aws sso-admin list-instances
+          aws identitystore list-users --identity-store-id <ID of the identity store>
+          # In each account
+          aws sso-admin list-account-assignments --instance-arn <ARN of the instance> --account-id <account> --permission-set-arn <ARN of the permission set with AdministratorAccess>
   # Only open accounts of people that can sign in here. An account that signs in through another directory has its second factor there.
   - id: directory.second-factor
     title: Second factor of the people who sign in through the directory
     asset: { type: account, by: scope }
     attributes:
       enabled: boolean
+    recheck:
+      - name: Keycloak
+        kind: code
+        language: shell
+        when: { provider: [keycloak] }
+        text: |
+          kcadm.sh get users -r <realm>
+          # For one user. An entry of the type otp or webauthn is a second factor
+          kcadm.sh get users/<ID of the user>/credentials -r <realm>
+          kcadm.sh get users/<ID of the user>/federated-identity -r <realm>
+      - name: Microsoft Entra
+        kind: code
+        language: shell
+        when: { provider: [entra] }
+        text: |
+          az login --tenant <tenant ID>
+          # A longer list has more pages. Repeat it with the address in @odata.nextLink
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/users?$select=id,accountEnabled,userType'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails'
+      - name: Google
+        kind: code
+        language: shell
+        when: { provider: [google] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Repeat it with &pageToken= and the nextPageToken of the answer
+          curl --header @<file with the header> 'https://admin.googleapis.com/admin/directory/v1/users?customer=<customer ID>&maxResults=500&fields=nextPageToken,users(id,suspended,archived,isEnrolledIn2Sv,isGuestUser)'
+      - name: AWS
+        kind: code
+        language: shell
+        when: { provider: [aws] }
+        text: |
+          aws sso-admin list-instances
+          aws identitystore list-users --identity-store-id <ID of the identity store>
+          # AWS does not tell who has a second factor. Look at a user in the console
   # Apart from the people of the company: a guest often signs in at home, and the directory cannot see a second factor there.
   - id: directory.guest-second-factor
     title: Second factor of the guests in the directory
     asset: { type: account, by: scope }
     attributes:
       enabled: boolean
+    recheck:
+      - name: Keycloak
+        kind: code
+        language: shell
+        when: { provider: [keycloak] }
+        text: |
+          kcadm.sh get users -r <realm>
+          # For one user. An entry of the type otp or webauthn is a second factor
+          kcadm.sh get users/<ID of the user>/credentials -r <realm>
+          kcadm.sh get users/<ID of the user>/federated-identity -r <realm>
+      - name: Microsoft Entra
+        kind: code
+        language: shell
+        when: { provider: [entra] }
+        text: |
+          az login --tenant <tenant ID>
+          # A longer list has more pages. Repeat it with the address in @odata.nextLink
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/users?$select=id,accountEnabled,userType'
+          az rest --method get --url 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails'
+      - name: Google
+        kind: code
+        language: shell
+        when: { provider: [google] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Repeat it with &pageToken= and the nextPageToken of the answer
+          curl --header @<file with the header> 'https://admin.googleapis.com/admin/directory/v1/users?customer=<customer ID>&maxResults=500&fields=nextPageToken,users(id,suspended,archived,isEnrolledIn2Sv,isGuestUser)'
+      - name: AWS
+        kind: code
+        language: shell
+        when: { provider: [aws] }
+        text: |
+          aws sso-admin list-instances
+          aws identitystore list-users --identity-store-id <ID of the identity store>
+          # AWS does not tell who has a second factor. Look at a user in the console

@@ -1,3 +1,4 @@
+format: 1
 facts:
   - id: linux.ssh
     title: Effective SSH server settings of a host
@@ -6,6 +7,14 @@ facts:
       passwordAuthentication: boolean
       keyboardInteractiveAuthentication: boolean
       rootLogin: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # On the server
+          sudo sshd -T
+          sudo grep -rniE '^\s*(match|include)' /etc/ssh
   - id: linux.filesystems
     title: Mounted filesystems on local disks
     asset: { type: server, by: scope, local: true }
@@ -17,11 +26,27 @@ facts:
       # Who answers for encryption below the machine: aws-ebs, aws-instance-store, google-disk, azure-disk,
       # azure-temporary-disk, oracle-volume, or empty. With other-cloud-disk, nobody does.
       provider: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # On the server
+          cat /proc/1/mountinfo
+          lsblk -o NAME,MAJ:MIN,TYPE,FSTYPE,MOUNTPOINT,MODEL,SERIAL
+          losetup -l
   - id: linux.time-sync
     title: Clock synchronization of a host
     asset: { type: server, by: scope, local: true }
     attributes:
       synchronized: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # On the server
+          timedatectl show -p NTPSynchronized --value
   # Has no checks. It tells which virtual machine of a cloud the host is, so both views become one asset.
   - id: linux.host
     title: The machine behind a host
@@ -29,3 +54,10 @@ facts:
     attributes:
       instanceId: alias
       vendor: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # On the server. Which of these files exist depends on the cloud
+          sudo head -n 1 /sys/devices/virtual/dmi/id/sys_vendor /sys/devices/virtual/dmi/id/board_asset_tag /sys/devices/virtual/dmi/id/product_name /etc/google_instance_id /sys/devices/virtual/dmi/id/chassis_asset_tag /sys/devices/virtual/dmi/id/product_uuid /run/cloud-init/.instance-id

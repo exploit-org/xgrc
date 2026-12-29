@@ -77,7 +77,7 @@ export function differencesBetween(before: Picture, after: Picture, author: stri
     ...changed(before.decisions, after.decisions, (decision) => decision).map(([, old, decision]) => ofDecision(old, decision, after)),
     ...changed(before.risks, after.risks, ({ state }) => state).map(([id, old, { state, rank }]) => ofRisk(id, old, state, rank, after.method)),
     ...changed(before.tasks, after.tasks, (task) => task).map(([id, old, task]) => ofTask(id, old, task)),
-    ...[...new Set([...before.links.keys(), ...after.links.keys()])].filter((key) => before.links.get(key) !== after.links.get(key)).map((key) => ofLinks(key, before, after)),
+    ...[...after.links.keys()].filter((key) => before.links.get(key) !== after.links.get(key)).map((key) => ofLinks(key, before, after)),
     ...changed(before.scopes, after.scopes, (scope) => scope).map(([id, old, scope]) => ofScope(id, before.scopes.has(id) ? old : after.startScope(id), scope, after)),
     ...changed(before.policies, after.policies, ({ version, reviewBy, retired }) => [version, reviewBy, retired].join()).flatMap(([id, old, policy]) => (old?.version === policy.version ? [ofPolicy(id, old, policy)] : [])),
     ...changed(before.sources, after.sources, ({ state }) => state).flatMap(([id, old, source]) => (old ? [ofSource(id, source)] : [])),
@@ -229,10 +229,15 @@ function ofTask(id: string, old: StoredTask | undefined, task: StoredTask): Diff
   return { keys: [`TASK/${id}`], item: { kind: 'TASK', target: { kind: 'TASK', id }, name: task.title, reasons, why: null, changes: compare(old ? words(old) : null, words(task)) } };
 }
 
-function ofLinks(key: string, before: Picture, after: Picture): Difference {
-  const titles = (picture: Picture) => listOf((picture.links.get(key)?.links ?? []).map(({ controlId }) => controlOf(controlId).title));
+/** One person may do what only helps. */
+function ofLinks(id: string, before: Picture, after: Picture): Difference {
+  const old = before.links.get(id);
+  const { key, controlId, needed, linked, ready, reason } = after.links.get(id)!;
+  const stateOf = (link: { readonly needed: boolean; readonly linked: boolean }) => (!link.linked ? 'off' : link.needed ? 'required' : 'supporting');
+  const { title } = controlOf(controlId);
+  const reasons = reasonsOf([needed || old?.needed === true, 'LINK_CHANGED']);
 
-  return { keys: [`REQUIREMENT/${key}`], item: { kind: 'MAPPING', target: { kind: 'REQUIREMENT', id: key }, name: key.split('/')[1]!, reasons: ['LINKS_CHANGED'], why: newText(after.links.get(key)?.reason, before.links.get(key)?.reason), changes: [{ field: 'links', from: titles(before), to: titles(after) }] } };
+  return { keys: [`REQUIREMENT/${key}`], item: { kind: 'LINK', target: { kind: 'REQUIREMENT', id: key }, name: `${key.split('/')[1]}: ${title}`, reasons, why: newText(reason, old?.reason), changes: [{ field: 'link', from: old || ready ? stateOf(old ?? { needed, linked: true }) : null, to: stateOf({ needed, linked }) }] } };
 }
 
 function ofScope(id: string, old: Company['scopes'] extends ReadonlyMap<string, infer S> ? S | undefined : never, scope: NonNullable<typeof old>, { frameworks }: Picture): Difference {

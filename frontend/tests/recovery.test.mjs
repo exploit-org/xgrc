@@ -71,9 +71,9 @@ test('an account with several flags stands once, under the most dangerous one', 
 /** What the page relies on. The server has its own, stricter tests. */
 test('nobody decides about themselves, and a flagged account does not stay without a reason', () => {
   const api = new ExampleApi('company', NOW);
-  const decide = (body, person = 'dana') => api.request('POST', '/v1/access-reviews/review-2/decisions', NONE, { provider: 'GOOGLE', place: 'tinybarge.example', decisions: [], keepRest: null, ...body }, person);
+  const decide = (body, person = 'dana') => api.request('POST', '/v1/access-reviews/review-2/decisions', NONE, { provider: 'directory/google', place: 'tinybarge.example', decisions: [], keepRest: null, ...body }, person);
   const one = (accountId, keep, reason = null) => decide({ decisions: [{ accountId, keep, reason }] });
-  const place = () => api.request('GET', '/v1/access-reviews/review-2', NONE).body.places.find(({ provider }) => provider === 'GOOGLE');
+  const place = () => api.request('GET', '/v1/access-reviews/review-2', NONE).body.places.find(({ provider }) => provider === 'directory/google');
 
   assert.equal(one('google-dana-tinybarge-example', true, 'I need it').status, 400);
   assert.equal(one('google-mira-tinybarge-example', true).status, 400);

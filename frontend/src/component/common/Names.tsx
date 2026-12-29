@@ -13,7 +13,8 @@ const ICON_OF: Readonly<Record<AssetSummary['types'][number], IconName>> = {
   SERVER: 'server',
   ENTRY_POINT: 'address',
   CODE: 'code',
-  ACCOUNT: 'cloud'
+  ACCOUNT: 'cloud',
+  OTHER: 'assets'
 };
 const POSITION = { BASIC: 0, IMPORTANT: 1, CRITICAL: 2 } as const;
 
@@ -39,11 +40,12 @@ export function AssetDetailLine({ asset: { types, sources, state, location }, ac
 
   if (state === 'GONE' || state === 'NOT_SEEN' || state === 'RETIRED') return <>{`${kinds}. ${text.assets.states[state]}`}</>;
 
-  return <>{[kinds, text.assets.seenBy(sourceNames(sources.map(({ kind }) => kind), text.assets.sourceNames)), location.region, account].filter(Boolean).join(', ')}</>;
+  return <>{[kinds, text.assets.seenBy(sourceNames(sources)), location.region, account].filter(Boolean).join(', ')}</>;
 }
 
-export function sourceNames(kinds: readonly string[], names: Readonly<Record<string, string>>): readonly string[] {
-  return [...new Set(kinds)].map((kind) => names[kind] ?? kind);
+/** Each kind of source once, as the catalog calls it. */
+export function sourceNames(sources: readonly { readonly kindName: string }[]): readonly string[] {
+  return [...new Set(sources.map(({ kindName }) => kindName))];
 }
 
 /** The company can have its own names for the levels. */

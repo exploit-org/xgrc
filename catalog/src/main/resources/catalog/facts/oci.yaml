@@ -1,4 +1,5 @@
 # One observation covers all compartments and regions of the tenancy. A compartment that somebody deletes then disappears from the next one.
+format: 1
 facts:
   # Has no checks. It adds the compartments to the inventory with their names.
   - id: oci.compartments
@@ -10,12 +11,24 @@ facts:
       name: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          oci iam compartment list --compartment-id-in-subtree true --access-level ANY --all --query 'data[].{id: id, state: "lifecycle-state"}'
   # The names behind the accounts travel separately and never enter the ledger.
   - id: oci.iam.accounts
     title: Users of Oracle Cloud as accounts of people and programs
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          oci identity-domains users list --endpoint <address of the domain> --attributes ocid,active --all
   # The item IDs are OCIDs, because a login in Oracle Cloud is often an email address.
   - id: oci.iam.users
     title: Users of Oracle Cloud and their console sign-in
@@ -23,6 +36,12 @@ facts:
     attributes:
       consoleAccess: boolean
       mfaEnabled: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          oci identity-domains users list --endpoint <address of the domain> --all --attributes ocid,urn:ietf:params:scim:schemas:oracle:idcs:extension:mfa:User:mfaStatus
   - id: oci.iam.keys
     title: Keys and tokens of users in Oracle Cloud
     asset: { type: account, by: scope }
@@ -32,6 +51,17 @@ facts:
       # api-key, customer-secret-key, auth-token, smtp-credential, or oauth2-client-credential
       kind: string
       createdAt: timestamp
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For each user
+          oci iam user api-key list --user-id <OCID of the user> --query 'data[].{created: "time-created"}'
+          oci iam customer-secret-key list --user-id <OCID of the user> --query 'data[].{created: "time-created"}'
+          oci iam auth-token list --user-id <OCID of the user> --query 'data[].{created: "time-created"}'
+          oci iam smtp-credential list --user-id <OCID of the user> --query 'data[].{created: "time-created"}'
+          # OAuth 2.0 client credentials are on the page of the user in the console
   - id: oci.buckets
     title: Object Storage buckets and who can read them
     asset: { type: file_store, by: item, names: [name], tag: tagApplication, owner: tagOwner }
@@ -43,6 +73,14 @@ facts:
       openToEverybody: boolean
       # Links that open every file without a sign-in and still work. Oracle calls them pre-authenticated requests.
       wholeBucketLinks: integer
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          oci os bucket get --bucket-name ${item/2} --region ${item/1} --query 'data."public-access-type"'
+          oci os preauth-request list --bucket-name ${item/2} --region ${item/1} --query 'data[].{access: "access-type", end: "time-expires"}'
+    placeholders: { item/1: region, item/2: name of the bucket }
   # A volume in use belongs to its machine. The machine cannot see whether Oracle encrypts the disk below it.
   - id: oci.volumes
     title: Block and boot volumes and who has the key of their encryption
@@ -53,6 +91,14 @@ facts:
       name: string
       # oracle or customer-managed. Oracle encrypts every volume, and nobody can turn it off.
       encryptionKey: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each compartment and region
+          oci bv volume list --compartment-id <compartment> --all --query 'data[].{id: id, key: "kms-key-id"}'
+          oci bv boot-volume list --compartment-id <compartment> --all --query 'data[].{id: id, key: "kms-key-id"}'
   - id: oci.ingress-rules
     title: Inbound rules of security lists and network security groups
     asset: { type: account, by: item, names: [compartmentName] }
@@ -72,6 +118,15 @@ facts:
       source: string
       # False for a security list that only private networks use
       openToInternet: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each compartment and region
+          oci network security-list list --compartment-id <compartment> --all --query 'data[]."ingress-security-rules"'
+          # For each network security group
+          oci network nsg rules list --nsg-id <OCID of the group> --direction INGRESS --all
   - id: oci.databases
     title: Autonomous, Oracle, MySQL, and PostgreSQL databases
     asset: { type: database, by: item, names: [name], tag: tagApplication, owner: tagOwner }
@@ -86,6 +141,17 @@ facts:
       # oracle or customer-managed
       encryptionKey: string
       openToInternet: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each compartment and region
+          oci db autonomous-database list --compartment-id <compartment> --all --query 'data[].{id: id, network: "subnet-id", allowed: "whitelisted-ips"}'
+          oci db system list --compartment-id <compartment> --all --query 'data[].{id: id, network: "subnet-id"}'
+          # MySQL and PostgreSQL databases have only private addresses
+          oci mysql db-system list --compartment-id <compartment> --all --query 'data[].id'
+          oci psql db-system-collection list-db-systems --compartment-id <compartment> --all
   # Apart from the fact above, because Oracle does not tell the retention of every database.
   - id: oci.database-backups
     title: Retention of automatic database backups
@@ -98,6 +164,24 @@ facts:
       engine: string
       # 0 without automatic backups
       backupRetentionDays: integer
+    recheck:
+      - name: Autonomous
+        kind: code
+        language: shell
+        when: { engine: [autonomous] }
+        text: |
+          oci db autonomous-database get --autonomous-database-id <OCID of the database> --query 'data."backup-retention-period-in-days"'
+      - name: Base database
+        kind: code
+        language: shell
+        when: { engine: [oracle] }
+        text: |
+          oci db database get --database-id <OCID of the database> --query 'data."db-backup-config"'
+      - name: Console
+        kind: steps
+        text: |
+          Open the database in Oracle Cloud
+          Look at the retention period of its automatic backups
   - id: oci.restore-points
     title: Restore points of databases in Oracle Cloud
     asset: { type: database, by: item }
@@ -109,6 +193,27 @@ facts:
       latestRestorableAt: timestamp
       # A stopped database gets no new restore points, because its data can't change
       stopped: boolean
+    recheck:
+      - name: Autonomous
+        kind: code
+        language: shell
+        text: |
+          oci db autonomous-database-backup list --autonomous-database-id <OCID of the database> --query 'data[].{end: "time-ended", usable: "is-restorable"}'
+      - name: Base database
+        kind: code
+        language: shell
+        text: |
+          oci db database get --database-id <OCID of the database> --query 'data."last-backup-timestamp"'
+      - name: MySQL
+        kind: code
+        language: shell
+        text: |
+          oci mysql db-system get --db-system-id <OCID of the database> --query 'data."point-in-time-recovery-details"'
+      - name: PostgreSQL
+        kind: code
+        language: shell
+        text: |
+          oci psql backup-collection list-backups --compartment-id <compartment>
   # Oracle promises the record for every tenancy. Only the list of regions is read.
   - id: oci.audit-log
     title: Regions with the audit log of Oracle Cloud
@@ -116,6 +221,13 @@ facts:
     attributes:
       region: string
       auditLog: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # Oracle keeps the log in every region of this list, and nobody can turn it off
+          oci iam region-subscription list --query 'data[].{region: "region-name", status: status}'
   # Has no checks. It adds the kinds of resources that the facts above do not report.
   - id: oci.resources
     title: Resources in Oracle Cloud
@@ -131,3 +243,11 @@ facts:
       compartment: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each compartment and region
+          oci compute instance list --compartment-id <compartment> --all --query 'length(data)'
+          # The same for each other kind

@@ -100,7 +100,7 @@ function Joined({ asset }: { readonly asset: AssetDetail }) {
 
   if (!asset.joinedBy) return null;
 
-  const { start, identity, end } = words.joined(sourceNames(asset.seenBy.map(({ kind }) => kind), text.assets.sourceNames), asset.joinedBy);
+  const { start, identity, end } = words.joined(sourceNames(asset.seenBy), asset.joinedBy);
 
   return (
     <Box>

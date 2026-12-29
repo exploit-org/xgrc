@@ -3,7 +3,7 @@ import type { FieldChange, ProposalItem, ProposalView } from '../model/api.gen.t
 type Reason = ProposalItem['reasons'][number];
 
 /** These change what protection is measured by. Everything else makes it weaker. */
-const RULES: readonly Reason[] = ['SOURCE_ADMITTED', 'OWN_ANSWERS', 'LINKS_CHANGED', 'METHOD_CHANGED', 'SCOPE_CHANGED', 'POLICY_EXTENDED', 'DECIDER_CHANGED'];
+const RULES: readonly Reason[] = ['SOURCE_ADMITTED', 'OWN_ANSWERS', 'LINK_CHANGED', 'METHOD_CHANGED', 'SCOPE_CHANGED', 'POLICY_EXTENDED', 'DECIDER_CHANGED'];
 /** Nobody reads a longer list at once. The rest opens with one click, and only then there is a yes. */
 export const FIRST_CHANGES = 6;
 

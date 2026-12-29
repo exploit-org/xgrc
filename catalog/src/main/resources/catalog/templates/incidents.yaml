@@ -1,5 +1,6 @@
 # The levels and duties that apply until the company records its own. The company can change everything except the IDs.
 # Whether a duty applies depends on the role, sector and country of the company. A lawyer decides that, not XGRC.
+format: 1
 incidentRules:
   # From the worst to the mildest. The incident response policy has the same descriptions.
   # "confirmClosing" asks a second person before an incident of this level is closed.

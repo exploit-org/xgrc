@@ -103,9 +103,7 @@ export const sourcesText = {
       github: (name: string) => `GitHub organization ${name}`,
       gitlab: (name: string) => `GitLab group ${name}`,
       on: (place: string, server: string) => `${place} on ${server}`,
-      linux: (host: string) => `server ${host}`,
-      directory: { google: 'Google Workspace', entra: 'Microsoft Entra', keycloak: 'Keycloak', aws: 'AWS IAM Identity Center' } as Readonly<Record<string, string>>,
-      devices: { fleet: 'Fleet', intune: 'Microsoft Intune', jamf: 'Jamf Pro' } as Readonly<Record<string, string>>
+      linux: (host: string) => `server ${host}`
     },
     states: { WAITING: 'not approved', PROPOSED: 'pending approval', COUNTS: 'active', REVOKED: 'turned off', REMOVED: 'removed' },
     admit: {
@@ -177,5 +175,5 @@ export const sourcesText = {
     more: 'Connect another source'
   },
   source: { by: 'Connected by', key: 'Key', again: 'Connect again', silentSteps: { first: 'Check that the collector is running', second: 'Check that it can reach XGRC' }, revoke: 'Turn off', revokeText: 'It can no longer send data. Its last evidence counts until it is outdated.' },
-  answer: { title: 'Evidence', source: 'Source', fact: 'Fact', scope: 'Scope', time: 'Time', complete: 'Complete', partly: (reason: string) => `Incomplete: ${reason}`, items: 'Items', entry: 'Ledger entry', signature: 'Signature', repeat: 'Repeat it yourself', download: 'Download signed evidence', more: (count: number) => `${count} more` }
+  answer: { title: 'Evidence', source: 'Source', fact: 'Fact', scope: 'Scope', time: 'Time', complete: 'Complete', partly: (reason: string) => `Incomplete: ${reason}`, items: 'Items', entry: 'Ledger entry', signature: 'Signature', recheck: 'See it yourself', download: 'Download signed evidence', more: (count: number) => `${count} more` }
 };

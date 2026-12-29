@@ -1,10 +1,37 @@
 # What a tool that manages laptops knows about them, such as Fleet, Microsoft Intune, or Jamf Pro. Only laptops and desktops of the company. Serial numbers and users travel separately and never enter the ledger.
+format: 1
 facts:
   - id: devices.computers
     title: Laptops and desktops of the company in a device management tool
     devices: true
     asset: { type: account, by: scope }
     attributes: { platform: string, osVersion: string, osAccepted: string, diskEncryption: string, screenLock: string, lastContactAt: string, profileDigest: string }
+    recheck:
+      - name: Fleet
+        kind: code
+        language: shell
+        when: { provider: [fleet] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          curl --header @<file with the header> 'https://<address of Fleet>/api/latest/fleet/hosts?order_key=id&per_page=200&device_mapping=true'
+      - name: Microsoft Intune
+        kind: steps
+        when: { provider: [intune] }
+        text: |
+          Open Microsoft Graph Explorer and sign in as an administrator of Intune
+          Allow DeviceManagementManagedDevices.Read.All under Modify permissions
+          Run GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$select=id,managedDeviceOwnerType,operatingSystem,osVersion,isEncrypted,lastSyncDateTime
+          Follow @odata.nextLink while the answer has one
+      - name: Jamf Pro
+        kind: code
+        language: shell
+        when: { provider: [jamf] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          # An older Jamf Pro has v3 in place of v4
+          curl --header @<file with the header> 'https://<address of Jamf Pro>/api/v4/computers-inventory?section=GENERAL&section=HARDWARE&section=OPERATING_SYSTEM&section=USER_AND_LOCATION&sort=id:asc&page-size=100'
   # The four facts below leave out a computer whose value the tool doesn't know. Then the answer is incomplete.
   - id: devices.disk-encryption
     title: Disk encryption of laptops and desktops
@@ -12,12 +39,60 @@ facts:
     attributes:
       platform: string
       enabled: boolean
+    recheck:
+      - name: Fleet
+        kind: code
+        language: shell
+        when: { provider: [fleet] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          curl --header @<file with the header> 'https://<address of Fleet>/api/latest/fleet/hosts?order_key=id&per_page=200&device_mapping=true'
+      - name: Microsoft Intune
+        kind: steps
+        when: { provider: [intune] }
+        text: |
+          Open Microsoft Graph Explorer and sign in as an administrator of Intune
+          Allow DeviceManagementManagedDevices.Read.All under Modify permissions
+          Run GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$select=id,managedDeviceOwnerType,operatingSystem,isEncrypted
+          Follow @odata.nextLink while the answer has one
+      - name: Jamf Pro
+        kind: code
+        language: shell
+        when: { provider: [jamf] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          # An older Jamf Pro has v3 in place of v4
+          curl --header @<file with the header> 'https://<address of Jamf Pro>/api/v4/computers-inventory?section=GENERAL&section=OPERATING_SYSTEM&sort=id:asc&page-size=100'
   - id: devices.screen-lock
     title: Automatic screen lock of laptops and desktops
     asset: { type: account, by: scope }
     attributes:
       platform: string
       enabled: boolean
+    recheck:
+      - name: Fleet
+        kind: code
+        language: shell
+        when: { provider: [fleet] }
+        text: |
+          # Every computer that fails the policy for the screen lock
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          curl --header @<file with the header> 'https://<address of Fleet>/api/latest/fleet/hosts?order_key=id&per_page=200&policy_id=<number of the policy>&policy_response=failing'
+      - name: Microsoft Intune
+        kind: steps
+        when: { provider: [intune] }
+        text: |
+          Open the computer in Microsoft Intune
+          Look at the profile that locks the screen
+      - name: Jamf Pro
+        kind: steps
+        when: { provider: [jamf] }
+        text: |
+          Open the computer in Jamf Pro
+          Look at the profile that locks the screen
   - id: devices.os-version
     title: Operating systems of laptops and desktops
     asset: { type: account, by: scope }
@@ -26,9 +101,57 @@ facts:
       version: string
       # The company set a rule in the tool, and the tool says that this computer meets it.
       accepted: boolean
+    recheck:
+      - name: Fleet
+        kind: code
+        language: shell
+        when: { provider: [fleet] }
+        text: |
+          # Every computer that fails the policy for the version
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          curl --header @<file with the header> 'https://<address of Fleet>/api/latest/fleet/hosts?order_key=id&per_page=200&policy_id=<number of the policy>&policy_response=failing'
+      - name: Microsoft Intune
+        kind: steps
+        when: { provider: [intune] }
+        text: |
+          Open the computer in Microsoft Intune
+          Look at the version of the operating system
+      - name: Jamf Pro
+        kind: steps
+        when: { provider: [jamf] }
+        text: |
+          Open the computer in Jamf Pro
+          Look at the version of the operating system
   - id: devices.contact
     title: Last contact of laptops and desktops with the tool
     asset: { type: account, by: scope }
     attributes:
       platform: string
       lastContactAt: timestamp
+    recheck:
+      - name: Fleet
+        kind: code
+        language: shell
+        when: { provider: [fleet] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          curl --header @<file with the header> 'https://<address of Fleet>/api/latest/fleet/hosts?order_key=id&per_page=200&device_mapping=true'
+      - name: Microsoft Intune
+        kind: steps
+        when: { provider: [intune] }
+        text: |
+          Open Microsoft Graph Explorer and sign in as an administrator of Intune
+          Allow DeviceManagementManagedDevices.Read.All under Modify permissions
+          Run GET https://graph.microsoft.com/v1.0/deviceManagement/managedDevices?$select=id,managedDeviceOwnerType,operatingSystem,lastSyncDateTime
+          Follow @odata.nextLink while the answer has one
+      - name: Jamf Pro
+        kind: code
+        language: shell
+        when: { provider: [jamf] }
+        text: |
+          # The file has one line: Authorization, a colon, Bearer, and the token
+          # A longer list has more pages. Add &page=1 for the second one
+          # An older Jamf Pro has v3 in place of v4
+          curl --header @<file with the header> 'https://<address of Jamf Pro>/api/v4/computers-inventory?section=GENERAL&sort=id:asc&page-size=100'

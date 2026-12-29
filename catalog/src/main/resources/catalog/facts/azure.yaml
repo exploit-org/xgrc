@@ -1,4 +1,5 @@
 # One observation covers all subscriptions of the tenant that the collector reads. A subscription that somebody deletes then disappears from the next one.
+format: 1
 facts:
   # Has no checks. It adds the subscriptions to the inventory with their names.
   - id: azure.subscriptions
@@ -9,6 +10,12 @@ facts:
       name: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          az account list --all --query '[].{id: id, state: state}'
   # People and programs come from Microsoft Entra, so this fact only counts them.
   - id: azure.access
     title: Accounts with rights over every subscription of the tenant
@@ -18,6 +25,12 @@ facts:
       name: string
       # Roles at the very top. A global administrator gets one by turning on elevated access.
       elevatedAccounts: integer
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          az role assignment list --scope / --query 'length([?scope==`/`])'
   - id: azure.keys
     title: Keys of storage accounts and Cosmos DB
     asset: { by: item, names: [name] }
@@ -31,6 +44,14 @@ facts:
       keyKind: string
       # The start of 1970 when Azure does not know it. Then the key is from before 2022.
       createdAt: timestamp
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az storage account list --query '[].{name: name, keys: keyCreationTime, allowed: allowSharedKeyAccess}'
+          az cosmosdb list --query '[].{name: name, off: disableLocalAuth, keys: keysMetadata}'
   - id: azure.app-secrets
     title: Secrets of applications in Microsoft Entra
     asset: { type: account, by: scope }
@@ -40,6 +61,13 @@ facts:
       createdAt: timestamp
       # Empty when Entra does not tell it
       expiresAt: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          az ad app list --all --query '[].{app: appId, secrets: passwordCredentials[].{id: keyId, from: startDateTime, to: endDateTime}}'
+          az ad sp list --all --query '[].{app: appId, secrets: passwordCredentials[].{id: keyId, from: startDateTime, to: endDateTime}}'
   - id: azure.storage-accounts
     title: Storage accounts and their protection from public access
     asset: { type: file_store, by: item, tag: tagApplication, owner: tagOwner }
@@ -48,6 +76,13 @@ facts:
       tagOwner: string
       tagApplication: string
       publicAccessBlocked: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az storage account list --query '[].{name: name, public: allowBlobPublicAccess}'
   # A disk in use belongs to its machine. The machine cannot see whether Azure encrypts the disk below it.
   - id: azure.disks
     title: Disks of machines and who has the key of their encryption
@@ -60,6 +95,14 @@ facts:
       disk: string
       # microsoft, customer-managed, or none. Azure encrypts every managed disk, and nobody can turn it off.
       encryptionKey: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az disk list --query '[].{id: id, usedBy: managedBy, encryption: encryption.type}'
+          az vm list --query '[].{id: id, size: hardwareProfile.vmSize, atHost: securityProfile.encryptionAtHost, local: storageProfile.osDisk.diffDiskSettings}'
   - id: azure.inbound-rules
     title: Inbound rules of network security groups that are in use
     asset: { type: account, by: item, names: [subscriptionName] }
@@ -77,6 +120,14 @@ facts:
       source: string
       # False when a stronger rule denies the same
       openToInternet: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az network nsg list --query '[].{name: name, rules: securityRules[?direction==`Inbound`].{access: access, priority: priority, protocol: protocol, from: sourceAddressPrefix, alsoFrom: sourceAddressPrefixes, ports: destinationPortRange, alsoPorts: destinationPortRanges}}'
+          az network public-ip list --query '[?sku.name==`Basic`].ipConfiguration.id'
   - id: azure.databases
     title: Databases in Azure SQL, PostgreSQL, MySQL, and Cosmos DB
     asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }
@@ -92,6 +143,27 @@ facts:
       openToAzure: boolean
       backupRetentionDays: integer
       replica: boolean
+    recheck:
+      - name: Azure SQL
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az sql server list --query '[].id'
+          # For one server
+          az sql server firewall-rule list --ids <ID of the server>
+          az sql db list --ids <ID of the server>
+          # For one database
+          az sql db tde show --ids <ID of the database>
+          az sql db str-policy show --ids <ID of the database>
+      - name: Others
+        kind: code
+        language: shell
+        text: |
+          # In each subscription. Add --query to leave out the names of administrators
+          az postgres flexible-server list
+          az mysql flexible-server list
+          az cosmosdb list
   - id: azure.restore-points
     title: Restore points of PostgreSQL and MySQL databases
     asset: { type: database, by: item }
@@ -103,6 +175,15 @@ facts:
       latestRestorableAt: timestamp
       # A stopped database gets no new restore points, because its data can't change
       stopped: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For one server with PostgreSQL
+          az postgres flexible-server backup list --ids <ID of the server> --query '[].completedTime'
+          # For one server with MySQL
+          az mysql flexible-server backup list --resource-group <resource group> --name <name of the server> --query '[].completedTime'
   - id: azure.activity-log
     title: Where the log of administrative changes goes
     asset: { type: account, by: item, names: [subscriptionName] }
@@ -111,6 +192,13 @@ facts:
       subscriptionName: string
       # Azure itself deletes the log after 90 days
       exported: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          az monitor diagnostic-settings subscription list --subscription ${item} --query 'value[].logs[?enabled].category'
+    placeholders: { item: ID of the subscription }
   # Has no checks. It adds the kinds of resources that the facts above do not report.
   - id: azure.resources
     title: Resources in Azure
@@ -126,3 +214,10 @@ facts:
       subscription: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each subscription
+          az resource list --query '[].type' --output tsv | sort | uniq -c

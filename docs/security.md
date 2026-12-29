@@ -110,7 +110,8 @@ people. XGRC can't tell the difference.
 ## Evidence
 
 1. **The question is part of the answer.** A fact has the calls, their parameters, the time, the number
-   of pages, and whether the list was read to its end. It also has a command that repeats the question.
+   of pages, and whether the list was read to its end. The catalog says how a person can look at the
+   same thing. A source can't send a command that somebody would paste into a shell.
 2. **The collector signs it** with an Ed25519 key that stays on its machine. Administrators of this
    machine can read the key.
 3. **The entries form a chain.** Each has the SHA-256 of the one before it.
@@ -146,7 +147,8 @@ XGRC sends nothing to its authors.
 ## What XGRC can't show
 
 - **That a fact is true.** The signature proves only the sender and the content. A company can point
-  its own collector at a false source. To test a fact, repeat its command.
+  its own collector at a false source. To test a fact, look at the same thing yourself. The evidence page and the
+  audit package say how.
 - **What no source reads.** A region that isn't in the settings, a service without a collector, or an
   incident that nobody reported.
 - **When something was recorded,** without a timestamp authority. Every time then comes from the

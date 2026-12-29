@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
-import type { AreaId, DataClass, Fix, Method, PolicyTemplate, PolicyTopic, RiskProtection, Severity, TaskTemplate } from '../../../src/model/api.gen.ts';
+import type { AreaId, DataClass, Instruction, Method, PolicyTemplate, PolicyTopic, RiskProtection, Severity, TaskTemplate } from '../../../src/model/api.gen.ts';
 
 import type { StoredRetention, StoredRules } from './incidentRules.ts';
 
@@ -14,7 +14,7 @@ export type Check = {
   readonly action: string;
   readonly why: string;
   readonly severity: Severity;
-  readonly fixes: readonly Fix[];
+  readonly fixes: readonly Instruction[];
   readonly care: string | null;
   readonly fact: string;
   readonly expression: string;
@@ -108,11 +108,11 @@ export const RETENTION = readFrom<Omit<StoredRetention, 'revision'>>('templates/
 function repairOf({ severity, fixes, care }: Check): Pick<Check, 'severity' | 'fixes' | 'care'> {
   const upper = <T extends string>(word: string | null | undefined) => (word?.toUpperCase() ?? null) as T;
 
-  return { severity: upper(severity), care: care ?? null, fixes: fixes.map(({ name, kind, language, text }) => ({ name, kind: upper<Fix['kind']>(kind), language: upper<'SHELL' | 'TERRAFORM'>(language), text: text.trim() })) };
+  return { severity: upper(severity), care: care ?? null, fixes: fixes.map(({ name, kind, language, text }) => ({ name, kind: upper<Instruction['kind']>(kind), language: upper<'SHELL' | 'TERRAFORM'>(language), text: text.trim() })) };
 }
 
 /** The server fills in what a source reported, and only when it is one plain word. The example knows only the item. */
-export function fixesFor(checkId: string, item: string | null): readonly Fix[] {
+export function fixesFor(checkId: string, item: string | null): readonly Instruction[] {
   const { fixes, placeholders = {} } = CHECKS.find(({ id }) => id === checkId)! as Check & { readonly placeholders?: Readonly<Record<string, string>> };
   const value = (place: string) => (place === 'item' && item !== null && /^[A-Za-z0-9][A-Za-z0-9._/:@+=-]*$/.test(item) ? item : `<${placeholders[place]}>`);
 

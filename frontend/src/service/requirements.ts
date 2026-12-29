@@ -1,9 +1,19 @@
 import { API } from '../constant/api.ts';
-import { requirementDetail, type LinksInput, type RequirementDetail } from '../model/api.gen.ts';
+import { requirementDetail, type LinkDraftInput, type LinkInput, type RequirementDetail } from '../model/api.gen.ts';
 import { itemPath } from '../util/path.ts';
-import { record } from './application.ts';
+import { record, recordAtOnce } from './application.ts';
 
-/** @param input without links it goes back to the suggestion of the catalog */
-export function saveLinks(frameworkId: string, requirementId: string, input: LinksInput): Promise<RequirementDetail | null> {
-  return record('PUT', itemPath(API.requirements, frameworkId, encodeURIComponent(requirementId), 'links'), requirementDetail, input);
+/** One control behind one requirement. */
+export type LinkPlace = { readonly frameworkId: string; readonly requirementId: string; readonly controlId: string };
+
+const pathOfLink = (part: 'links' | 'drafts', { frameworkId, requirementId, controlId }: LinkPlace) => itemPath(API.requirements, frameworkId, encodeURIComponent(requirementId), part, controlId);
+
+/** The answer is null while a second person has to confirm it. */
+export function saveLink(place: LinkPlace, input: LinkInput): Promise<RequirementDetail | null> {
+  return record('PUT', pathOfLink('links', place), requirementDetail, input);
+}
+
+/** It changes no status, so nobody has to confirm it. */
+export function saveDraft(place: LinkPlace, input: LinkDraftInput): Promise<RequirementDetail> {
+  return recordAtOnce('PUT', pathOfLink('drafts', place), requirementDetail, input);
 }

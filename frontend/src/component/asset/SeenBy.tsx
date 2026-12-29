@@ -11,7 +11,7 @@ export function SeenBy({ sources }: { readonly sources: AssetDetail['seenBy'] })
 
   return (
     <Lines label={text.assets.asset.seenBy}>
-      {sources.map(({ sourceId, kind, sees, silent, lastSeenAt }) => (
+      {sources.map(({ sourceId, kindName, sees, silent, lastSeenAt }) => (
         <Line
           key={sourceId}
           name={`source/${sourceId}`}
@@ -19,7 +19,7 @@ export function SeenBy({ sources }: { readonly sources: AssetDetail['seenBy'] })
           start={<Mark color={silent ? 'bad' : 'ok'} />}
           title={
             <>
-              {text.assets.sourceNames[kind] ?? kind} <span class="dim">{sourceId}</span>
+              {kindName} <span class="dim">{sourceId}</span>
             </>
           }
           detail={sees.join(', ')}

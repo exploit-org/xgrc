@@ -52,13 +52,13 @@ export const STAFF: readonly Colleague[] = [
 const DAYS_NEVER_SAID = null;
 type Rest = Partial<Omit<AccountData, 'id' | 'provider' | 'login' | 'personId'>>;
 
-const account = (provider: Account['provider'], login: string, personId: string | null, rest: Rest = {}): AccountData => ({ id: `${provider.toLowerCase()}-${login.replace(/[^a-z0-9]+/gi, '-')}`, provider, login, personId, ...rest });
-const google = (login: string, personId: string | null, rest: Rest = {}) => account('GOOGLE', `${login}@tinybarge.example`, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 1, ...rest });
-const github = (login: string, personId: string | null, rest: Rest = {}) => account('GITHUB', login, personId, { joined: 'BY_PERSON', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: DAYS_NEVER_SAID, ...rest });
-const keycloak = (login: string, personId: string | null, rest: Rest = {}) => account('KEYCLOAK', login, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 4, ...rest });
-const entra = (login: string, personId: string | null, rest: Rest = {}) => account('ENTRA', `${login}@tinymaps.example`, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 3, ...rest });
-const cloud = (login: string, personId: string | null, rest: Rest = {}) => account('AWS_IDENTITY_CENTER', login, personId, { joined: 'BY_NUMBER', secondFactor: 'ELSEWHERE', administrator: 'UNKNOWN', signedInDaysAgo: DAYS_NEVER_SAID, ...rest });
-const aws = (login: string, personId: string | null, rest: Rest = {}) => account('AWS', login, personId, { joined: 'BY_PERSON', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 9, ...rest });
+const account = (provider: Account['provider'], login: string, personId: string | null, rest: Rest = {}): AccountData => ({ id: `${provider === 'directory/aws' ? 'aws-people' : provider.split('/').at(-1)}-${login.replace(/[^a-z0-9]+/gi, '-')}`, provider, login, personId, ...rest });
+const google = (login: string, personId: string | null, rest: Rest = {}) => account('directory/google', `${login}@tinybarge.example`, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 1, ...rest });
+const github = (login: string, personId: string | null, rest: Rest = {}) => account('github', login, personId, { joined: 'BY_PERSON', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: DAYS_NEVER_SAID, ...rest });
+const keycloak = (login: string, personId: string | null, rest: Rest = {}) => account('directory/keycloak', login, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 4, ...rest });
+const entra = (login: string, personId: string | null, rest: Rest = {}) => account('directory/entra', `${login}@tinymaps.example`, personId, { joined: 'FIRST', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 3, ...rest });
+const cloud = (login: string, personId: string | null, rest: Rest = {}) => account('directory/aws', login, personId, { joined: 'BY_NUMBER', secondFactor: 'ELSEWHERE', administrator: 'UNKNOWN', signedInDaysAgo: DAYS_NEVER_SAID, ...rest });
+const aws = (login: string, personId: string | null, rest: Rest = {}) => account('aws', login, personId, { joined: 'BY_PERSON', secondFactor: 'ON', administrator: 'NO', signedInDaysAgo: 9, ...rest });
 
 const CLOSED = { state: 'SUSPENDED' } as const;
 const ALONE = { joined: 'NOT_JOINED' } as const;
@@ -108,7 +108,7 @@ export const ACCOUNTS: readonly AccountData[] = [
   google('yusuf', 'yusuf', { secondFactor: 'OFF' }),
   google('marta', 'marta', { state: 'DELETED', signedInDaysAgo: 97 }),
   github('martalopez', 'marta', { state: 'GONE' }),
-  account('GOOGLE', '', 'person-17', { joined: 'FIRST', state: 'DELETED', signedInDaysAgo: 211 }),
+  account('directory/google', '', 'person-17', { joined: 'FIRST', state: 'DELETED', signedInDaysAgo: 211 }),
 
   // Nobody knows yet whose these are. The addresses and the names in GitHub lead to four of them.
   github('emma-codes', null, { ...ALONE, name: 'Emma', email: 'emma@tinybarge.example' }),
@@ -127,10 +127,10 @@ export const ACCOUNTS: readonly AccountData[] = [
 type Place = Pick<AccountPlace, 'provider' | 'place' | 'sourceId' | 'problem' | 'hidden'> & { readonly hoursAgo: number };
 
 export const PLACES: readonly Place[] = [
-  { provider: 'GOOGLE', place: 'tinybarge.example', sourceId: 'google', hoursAgo: 3, problem: null, hidden: [] },
-  { provider: 'ENTRA', place: 'tinymaps.example', sourceId: 'microsoft', hoursAgo: 3, problem: null, hidden: [] },
-  { provider: 'KEYCLOAK', place: 'guests', sourceId: 'keycloak', hoursAgo: 5, problem: 'LIST_KEEPS_CHANGING', hidden: [] },
-  { provider: 'AWS_IDENTITY_CENTER', place: 'd-93671b20ac', sourceId: 'aws-people', hoursAgo: 4, problem: 'SECOND_FACTOR_UNKNOWN', hidden: ['SECOND_FACTOR', 'LAST_SIGN_IN'] },
-  { provider: 'GITHUB', place: 'tinybarge', sourceId: 'tinybarge', hoursAgo: 2, problem: null, hidden: ['LAST_SIGN_IN'] },
-  { provider: 'AWS', place: '482915067733', sourceId: 'aws-production', hoursAgo: 2, problem: null, hidden: [] }
+  { provider: 'directory/google', place: 'tinybarge.example', sourceId: 'google', hoursAgo: 3, problem: null, hidden: [] },
+  { provider: 'directory/entra', place: 'tinymaps.example', sourceId: 'microsoft', hoursAgo: 3, problem: null, hidden: [] },
+  { provider: 'directory/keycloak', place: 'guests', sourceId: 'keycloak', hoursAgo: 5, problem: 'LIST_KEEPS_CHANGING', hidden: [] },
+  { provider: 'directory/aws', place: 'd-93671b20ac', sourceId: 'aws-people', hoursAgo: 4, problem: 'SECOND_FACTOR_UNKNOWN', hidden: ['SECOND_FACTOR', 'LAST_SIGN_IN'] },
+  { provider: 'github', place: 'tinybarge', sourceId: 'tinybarge', hoursAgo: 2, problem: null, hidden: ['LAST_SIGN_IN'] },
+  { provider: 'aws', place: '482915067733', sourceId: 'aws-production', hoursAgo: 2, problem: null, hidden: [] }
 ];

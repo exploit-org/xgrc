@@ -1,9 +1,7 @@
-import { SIGN_IN_PLACES, type Provider } from '../constant/accounts.ts';
+import { isSignInPlace } from '../constant/accounts.ts';
 import type { Account, PersonSummary, StrayAccount } from '../model/api.gen.ts';
 import { hasWords } from './filters.ts';
 import { certainFirst } from './person.ts';
-
-type Names = Readonly<Record<Provider, string>>;
 
 export function isOpen({ state }: Pick<Account, 'state'>): boolean {
   return state === 'ACTIVE';
@@ -19,14 +17,14 @@ export function lacksSecondFactor(account: Pick<Account, 'state' | 'secondFactor
 }
 
 export function closedSignIns(accounts: readonly Account[]): readonly Account[] {
-  return accounts.filter((account) => !isOpen(account) && SIGN_IN_PLACES.includes(account.provider));
+  return accounts.filter((account) => !isOpen(account) && isSignInPlace(account.provider));
 }
 
 /** Names of the places, each once. Two places of one kind differ by the name of the company there. */
-export function placesOf(accounts: readonly Pick<Account, 'provider' | 'place'>[], names: Names): readonly string[] {
+export function placesOf(accounts: readonly Pick<Account, 'provider' | 'product' | 'place'>[]): readonly string[] {
   const isOnly = ({ provider, place }: Pick<Account, 'provider' | 'place'>) => accounts.every((other) => other.provider !== provider || other.place === place);
 
-  return [...new Set(accounts.map((account) => (isOnly(account) ? names[account.provider] : `${names[account.provider]} (${account.place})`)))];
+  return [...new Set(accounts.map((account) => (isOnly(account) ? account.product : `${account.product} (${account.place})`)))];
 }
 
 /** People whose name does not tell who is meant. */

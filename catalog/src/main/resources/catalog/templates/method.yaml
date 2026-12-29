@@ -1,4 +1,5 @@
 # The method that applies until the company records its own.
+format: 1
 method:
   importanceNames: [Basic, Important, Critical]
   # From the least to the most sensitive. The importance never falls from one class to the next.

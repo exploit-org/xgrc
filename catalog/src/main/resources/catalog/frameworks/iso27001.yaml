@@ -1,5 +1,6 @@
 # Summaries are our own wording. The official text belongs to the publisher of the standard.
 # A failing control in "needs" breaks the requirement. One in "helps" does not.
+format: 1
 frameworks:
   - id: iso27001
     name: ISO/IEC 27001

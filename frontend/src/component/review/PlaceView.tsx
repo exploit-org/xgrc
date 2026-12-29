@@ -37,7 +37,7 @@ export function PlaceView({ review, place, route }: PlaceViewProps) {
   return (
     <NextRowContext.Provider value={next}>
       <PageTop
-        title={`${text.people.providers[place.provider]}, ${place.place}`}
+        title={`${place.product}, ${place.place}`}
         crumbs={[
           [words.tab, pathOf('people', { tab: 'reviews' })],
           [words.title(formatMonth(summary.startedAt)), pathOf('reviews', { id: summary.id })]

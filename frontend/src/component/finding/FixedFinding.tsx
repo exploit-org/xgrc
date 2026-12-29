@@ -21,11 +21,11 @@ type FixedFindingProps = { readonly detail: FindingDetail; readonly repair: Repa
  * Somebody ran the command and comes back. Only a source makes it green, so the page says which one saw it and when.
  * Something that no longer exists was never repaired, and stays grey.
  */
-export function FixedFinding({ detail: { finding }, repair: { seenAt, sourceId, kind, gone }, crumbs }: FixedFindingProps) {
+export function FixedFinding({ detail: { finding }, repair: { seenAt, sourceId, kindName, gone }, crumbs }: FixedFindingProps) {
   const words = text.finding;
   const office = useOffice();
   const { action, subject, assetName, location, controlId, owner, since, dueBy } = finding;
-  const source = words.provider(text.assets.sourceNames[kind] ?? kind, sourceId);
+  const source = words.provider(kindName, sourceId);
 
   return (
     <>

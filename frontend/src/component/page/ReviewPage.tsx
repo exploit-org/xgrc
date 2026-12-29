@@ -109,7 +109,7 @@ function Places({ reviewId, places }: { readonly reviewId: string; readonly plac
             start={<Mark color={left === 0 ? 'ok' : 'wait'} />}
             title={
               <>
-                {text.people.providers[place.provider]} <span class="dim">{place.place}</span>
+                {place.product} <span class="dim">{place.place}</span>
               </>
             }
             detail={left === 0 ? words.done : [words.left(left), place.flaggedLeft > 0 && words.flagged(place.flaggedLeft), place.unknownRights > 0 && words.unknownRights(place.unknownRights)].filter(Boolean).join(', ')}

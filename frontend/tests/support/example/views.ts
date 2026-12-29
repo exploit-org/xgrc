@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type {
   Account,
   Accounts,
@@ -28,7 +29,9 @@ import type {
   PersonSummary,
   ProposalView,
   ReadComputer,
+  LinkDraft,
   RequirementDetail,
+  RequirementLinkView,
   RequirementReference,
   RequirementSummary,
   RiskDetail,
@@ -59,7 +62,7 @@ import { isAboveLimit } from '../../../src/util/rating.ts';
 import { statementsOf } from '../../../src/util/policy-text.ts';
 import { AREAS, CHECKS, controlOf, DATA_TEMPLATES, fixesFor, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
 import { READ_COMPUTERS, VENDOR_SUGGESTIONS } from './data.ts';
-import { DAY, HOUR, type Repaired, type StoredAsset, type StoredCompletion } from './Company.ts';
+import { DAY, HOUR, type Repaired, type StoredAsset, type StoredCompletion, type StoredLink } from './Company.ts';
 import { gapsOf, recoveryOf, restoreTargets } from './recovery.ts';
 import { ReviewViews } from './reviewViews.ts';
 import { WorkViews } from './workViews.ts';
@@ -77,6 +80,7 @@ const INDEPENDENT_CHECK = 'independent-check';
 
 const MOST_FROM_ONE_NAME = 2;
 const MOST_FINDINGS = 100;
+type ExampleLink = Pick<RequirementLinkView, 'controlId' | 'needed' | 'origin'>;
 const MOST_PLACES = 200;
 const PAGE = { usual: 100, most: 500 };
 const READER = { ...PEOPLE.dana } as ExamplePerson;
@@ -466,6 +470,7 @@ export class Views {
       requirements: this.references(id),
       statements: this.statementsFor(id),
       risks: this.risksOf((_systems, controls) => controls.includes(id)),
+      drafts: this.linkDrafts((draft) => draft.controlId === id),
       waiting: this.states.waitingFor('CONTROL', id)
     };
   }
@@ -499,21 +504,20 @@ export class Views {
 
     if (!section || !definition) throw new Rejection(404, 'REQUIREMENT_NOT_FOUND', 'There is no such requirement');
 
-    const own = this.company.links.get(`${frameworkId}/${id}`);
     const links = this.linksOf(frameworkId, definition);
+    const turnedOff = this.readyLinks(definition).filter(({ controlId }) => this.company.isOff(`${frameworkId}/${id}/${controlId}`));
 
     return {
       frameworkId,
       frameworkName: framework.name,
       requirement: this.requirement(frameworkId, section, definition),
       excludable: section.excludable,
-      revision: own?.revision ?? 0,
       findings: this.states.findings().filter(({ controlId, systemId }) => systemId !== null && this.company.systems.get(systemId).audited && links.some((link) => link.needed && link.controlId === controlId)),
-      links: links.map(({ controlId, needed }) => ({ control: this.states.summary(controlId), needed })),
-      ownReason: own?.reason ?? null,
-      changedBy: own?.by ?? null,
+      links: links.map((link) => this.linkView(link, link.origin === 'XGRC' ? null : this.company.links.get(`${frameworkId}/${id}/${link.controlId}`)!, this.company.links.get(`${frameworkId}/${id}/${link.controlId}/ready`)?.revision ?? 0)),
+      turnedOff: turnedOff.map((link) => this.linkView(link, this.company.links.get(`${frameworkId}/${id}/${link.controlId}/ready`)!, 0)),
+      drafts: this.linkDrafts((draft) => draft.frameworkId === frameworkId && draft.requirementId === id),
       risks: this.risksOf((_systems, controls) => links.some(({ controlId }) => controls.includes(controlId))),
-      waiting: this.states.waitingFor('REQUIREMENT', `${frameworkId}/${id}`)
+      waiting: [this.states.waitingFor('REQUIREMENT', `${frameworkId}/${id}`)].filter((waiting) => waiting !== null)
     };
   }
 
@@ -703,7 +707,11 @@ export class Views {
       place,
       location: locationOf(asset),
       state: asset.retired ? 'RETIRED' : (asset.state ?? 'IN_USE'),
-      sources: Object.keys(seen).map((sourceId) => ({ sourceId, kind: this.sources.find((source) => source.id === sourceId)?.kind ?? 'aws' })),
+      sources: Object.keys(seen).map((sourceId) => {
+        const kind = this.sources.find((source) => source.id === sourceId)?.kind ?? 'aws';
+
+        return { sourceId, kind, kindName: productOf(kind) };
+      }),
       systemId,
       owner: this.states.ownerIn('technology', asset.ownOwner ?? (systemId ? this.company.systems.get(systemId).owner : null)),
       ownOwner: asset.ownOwner,
@@ -749,7 +757,7 @@ export class Views {
     return Object.entries(seen).map(([sourceId, sees]) => {
       const source = this.sources.find(({ id }) => id === sourceId);
 
-      return { sourceId, kind: source?.kind ?? 'aws', name, identity: joinedBy ?? `${sourceId}/${name}`, sees, lastSeenAt: source?.lastObservedAt ?? this.time(0), silent: source?.silent ?? false };
+      return { sourceId, kind: source?.kind ?? 'aws', kindName: productOf(source?.kind ?? 'aws'), name, identity: joinedBy ?? `${sourceId}/${name}`, sees, lastSeenAt: source?.lastObservedAt ?? this.time(0), silent: source?.silent ?? false };
     });
   }
 
@@ -820,17 +828,36 @@ export class Views {
       });
   }
 
-  private linksOf(frameworkId: string, { id, needs = [], helps = [] }: RequirementDefinition) {
-    const own = this.company.links.get(`${frameworkId}/${id}`);
+  private readyLinks({ needs = [], helps = [] }: RequirementDefinition): readonly ExampleLink[] {
+    return [...needs.map((controlId) => ({ controlId, needed: true, origin: 'XGRC' as const })), ...helps.map((controlId) => ({ controlId, needed: false, origin: 'XGRC' as const }))];
+  }
 
-    return own?.links ?? [...needs.map((controlId) => ({ controlId, needed: true })), ...helps.map((controlId) => ({ controlId, needed: false }))];
+  /** The ready links that nobody turned off, and those of the company. Of two for one control the stronger counts. */
+  private linksOf(frameworkId: string, definition: RequirementDefinition): readonly ExampleLink[] {
+    const key = `${frameworkId}/${definition.id}`;
+    const ready = this.readyLinks(definition).filter(({ controlId }) => !this.company.isOff(`${key}/${controlId}`));
+    const own = [...this.company.links.values()].filter((link) => link.key === key && !link.ready && link.linked).map(({ controlId, needed }) => ({ controlId, needed, origin: 'PERSON' as const }));
+    const isStronger = (link: ExampleLink) => !ready.some((item) => item.controlId === link.controlId && (item.needed || !link.needed));
+    const added = own.filter(isStronger);
+
+    return [...ready.filter(({ controlId }) => !added.some((link) => link.controlId === controlId)), ...added].toSorted((a, b) => Number(b.needed) - Number(a.needed));
+  }
+
+  private linkView({ controlId, needed, origin }: ExampleLink, decision: StoredLink | null, revision: number): RequirementLinkView {
+    const { title } = controlOf(controlId);
+
+    return { controlId, title, control: this.states.summary(controlId), needed, origin, revision: decision?.revision ?? revision, reason: decision?.reason ?? null, person: decision?.by ?? null, confirmedBy: null, at: decision ? this.time(0) : null };
+  }
+
+  linkDrafts(matches: (draft: LinkDraft) => boolean): readonly LinkDraft[] {
+    return [...this.company.linkDrafts.values()].filter(({ closed }) => !closed).map(({ closed: _closed, ...draft }) => ({ ...draft, frameworkName: this.framework(draft.frameworkId).name, title: controlOf(draft.controlId).title })).filter(matches);
   }
 
   private requirement(frameworkId: string, section: Section, definition: RequirementDefinition): RequirementSummary {
     const { id, summary } = definition;
     const links = this.linksOf(frameworkId, definition);
     const needed = links.filter((link) => link.needed).map(({ controlId }) => controlId);
-    const proofs = links.map(({ controlId }) => this.states.summary(controlId).proof);
+    const proofs = needed.map((controlId) => this.states.summary(controlId).proof);
 
     return {
       id,
@@ -840,7 +867,7 @@ export class Views {
       exclusion: this.company.scope(frameworkId).exclusions.find(({ requirementId }) => requirementId === id)?.reason ?? null,
       controls: links.map(({ controlId }) => this.state(controlId)),
       proof: (['MACHINE', 'PERSON', 'DOCUMENT'] as const).find((proof) => proofs.includes(proof)) ?? null,
-      ownLinks: this.company.links.has(`${frameworkId}/${id}`)
+      ownLinks: links.some(({ origin }) => origin !== 'XGRC') || this.readyLinks(definition).some(({ controlId }) => this.company.isOff(`${frameworkId}/${id}/${controlId}`))
     };
   }
 
@@ -942,7 +969,6 @@ function yearlyOf(money: RiskMoney | null, protectedCounts: boolean): RiskDetail
   return { currency: money.currency, unprotected: times(money.loss, money.frequency), protected: times(money.protectedLoss, money.protectedFrequency), protectedCounts, protectionCost: money.protectionCost };
 }
 
-export const PLACE_NAMES = { GOOGLE: 'Google', ENTRA: 'Microsoft', KEYCLOAK: 'Keycloak', AWS_IDENTITY_CENTER: 'AWS', GITHUB: 'GitHub', GITLAB: 'GitLab', AWS: 'AWS', GOOGLE_CLOUD: 'Google Cloud', ORACLE_CLOUD: 'Oracle Cloud' } as const;
 export const NEEDS = { APPROVAL: 'approval', AGREEMENT: 'agreement', REPORT: 'security report', DUTIES: 'customer responsibilities', FALLBACK: 'outage plan', REVIEW: 'yearly review' } as const;
 
 export function observationId(assetId: string, checkId: string): string {

@@ -837,21 +837,68 @@ test('leaving something out counts for one requirement with its own reason', TIM
   await assertClean(page, origin);
 });
 
-test('own links to controls need a reason and lead back to the suggestion', TIMEOUT, async (t) => {
+test('a link of the company needs a reason, a second person, and stands next to the ready ones', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/requirements/soc2/CC1.2');
+  const save = async (name, reason, choice) => {
+    await press(page, 'Edit mapping');
+    await press(page, '+ Link control');
+    await page.until(`!!document.querySelector('.picker input')`);
+    await pick(page, 'Add control', name);
+    await fill(page, { Reason: reason });
+
+    if (choice) await choose(page, choice);
+
+    await press(page, 'Save');
+  };
 
   await page.until(`${text('.page')}.includes('No controls')`);
-  await press(page, 'Edit mapping');
-  await page.until(`!!document.querySelector('.picked .picker input')`);
-  await pick(page, 'Add control', 'Management review');
-  await fill(page, { Reason: 'The board takes part' });
+  await save('Management review', 'The board takes part', { 'Save as': 'draft' });
+  await page.until(`${text('.page')}.includes('Drafts') && ${text('.page')}.includes('Dana Weiss: The board takes part') && ${text('.page')}.includes('No controls')`);
+  await assertClean(page, origin);
+
+  await press(page, 'Use');
+  await page.until(`document.querySelector('.form textarea')?.value === 'The board takes part'`);
   await press(page, 'Save');
-  await page.until(`${text('.waiting-box')}.includes('Changes the controls of this requirement') && ${text('.page')}.includes('No controls')`);
+  await page.until(`${text('.waiting-box')}.includes('Changes a required control of this requirement') && ${text('.waiting-box')}.includes('CC1.2: Management review') && ${text('.page')}.includes('No controls')`);
   await confirmAll(page, origin);
   await page.navigate(`${origin}/requirements/soc2/CC1.2`);
-  await page.until(`${text('.page')}.includes('Changed by Dana Weiss: The board takes part')`);
-  await press(page, 'Reset to default');
-  await page.until(`${text('.waiting-box')}.includes('Changes the controls')`);
+  await page.until(`${text('.page')}.includes('Dana Weiss: The board takes part') && !${text('.page')}.includes('Drafts')`);
+
+  await save('Security objectives', 'The board sets them', { 'This control is': 'supporting' });
+  await page.until(`/supporting, [^:]+, Dana Weiss: The board sets them/.test(${text('.page')})`);
+  await assertClean(page, origin);
+});
+
+test('a ready link is turned off with a reason and can be turned on again', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/requirements/iso27001/A.8.5');
+  const helping = `[...document.querySelectorAll('.picked li')].find((line) => line.textContent.includes('supporting'))`;
+
+  await page.until(`!!document.querySelector('.page .line')`);
+  await press(page, 'Edit mapping');
+  const title = await page.evaluate(`${helping}.querySelector('span').firstChild.textContent.trim()`);
+  await page.evaluate(`${helping}.querySelector('button').click()`);
+  await page.until(`${text('.form')}.includes('Turn off')`);
+  await press(page, 'Turn off');
+  await page.until(`!!document.querySelector('.form .problem')`);
+  await page.evaluate(`document.querySelector('.form textarea').focus()`);
+  await fill(page, { [`Turn off ${title}. Why?`]: 'It is not about this' });
+  await press(page, 'Turn off');
+  await page.until(`${text('.page')}.includes('Turned off') && ${text('.page')}.includes('Dana Weiss: It is not about this')`);
+  await assertClean(page, origin);
+});
+
+test('a control is linked from its own page', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/controls/operations.backups');
+
+  await page.until(`${text('.page')}.includes('Requirements')`);
+  await page.evaluate(`[...document.querySelectorAll('.fact')].find((fact) => fact.textContent.startsWith('Requirements')).querySelector('button').click()`);
+  // The form puts the cursor into its first field when it opens.
+  await page.until(`document.activeElement === document.querySelector('.fact .form select')`);
+  await pick(page, 'Requirement', 'CC1.2');
+  await fill(page, { Reason: 'The board asks for it' });
+  await choose(page, { 'This control is': 'supporting' });
+  await press(page, 'Save');
+  await page.until(`${text('.requirement-links')}.includes('CC1.2')`);
   await assertClean(page, origin);
 });
 

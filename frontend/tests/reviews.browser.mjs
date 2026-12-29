@@ -7,7 +7,7 @@ const TIMEOUT = { timeout: 120_000 };
 const PHONE = { width: 390, height: 844 };
 const ENTER = '\uE007';
 const REVIEW = '/reviews/review-2';
-const GOOGLE = `${REVIEW}?place=${encodeURIComponent('GOOGLE/tinybarge.example')}`;
+const GOOGLE = `${REVIEW}?place=${encodeURIComponent('directory/google/tinybarge.example')}`;
 
 let browser;
 let site;
@@ -285,14 +285,14 @@ test('five thousand accounts stay quick, and one of them is found', TIMEOUT, asy
   const { page, origin } = await site(t, '/', 'large');
   const started = performance.now();
 
-  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('KEYCLOAK/partners')}`);
+  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('directory/keycloak/partners')}`);
   await page.until(`document.querySelectorAll('.review-lines li').length === 75`);
   assert.ok(performance.now() - started < 3_000);
-  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('KEYCLOAK/partners')}&q=partner.4321`);
+  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('directory/keycloak/partners')}&q=partner.4321`);
   await page.until(`document.querySelectorAll('.review-lines li').length === 1 && ${text('.review-lines')}.includes('partner.4321@example.com')`);
   // The button keeps all of them, so it isn't there while a search shows only one.
   assert.equal(await page.evaluate(`!!document.querySelector('.review-rest')`), false);
-  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('KEYCLOAK/partners')}`);
+  await page.navigate(`${origin}/reviews/review-1?place=${encodeURIComponent('directory/keycloak/partners')}`);
   await page.until(`/^Keep 4,\\d{3} accounts, 25 shown$/.test(${text('.review-rest .button')})`);
   await pressAt(page, '.section:last-of-type', 'Show 4');
   await page.until(`/ accounts, 100 shown$|, 125 shown$/.test(${text('.review-rest .button')})`);

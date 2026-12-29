@@ -2,11 +2,30 @@
 
 Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of YAML files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. The server refuses to start with a catalog that has an error, and the message gives the reason.
 
+Each file begins with the version of the format:
+
+```yaml
+format: 1
+```
+
+XGRC refuses a file without it, and a file with a version that it doesn't know.
+
+These parts can be in any file:
+
+| Part | Content |
+| --- | --- |
+| `facts` | What a source reports. See [Add a source](#add-a-source) |
+| `controls` | What has to be true. See [Add a check](#add-a-check) |
+| `frameworks` | Requirements and their ready links to controls |
+| `sources` | What people call a kind of source |
+| Templates | Starting points for tasks, risks, and policies. See [Add templates](#add-templates) |
+
 ## Add a framework
 
 A framework doesn't need code. Each requirement links to controls:
 
 ```yaml
+format: 1
 frameworks:
   - id: customer-baseline
     name: Customer baseline
@@ -33,6 +52,9 @@ frameworks:
 | `applicabilityStatement` | `true` when the company needs a statement of applicability for this framework |
 | `needs` | Controls that the requirement can't do without. When one fails, the requirement fails |
 | `helps` | Controls that support it. Their failure doesn't break the requirement |
+| `nist` | Optional [codes](#codes-of-nist-sp-800-53) |
+
+`needs` and `helps` are the ready links. A company adds its own next to them and can turn single ones off, without a file. See [Change the links](audit-preparation.md#change-the-links). When a new version of the file has other links, they reach every requirement.
 
 Use `needs` only for what an auditor would expect exactly there. A requirement may have no control at all. XGRC then says that nothing proves it.
 
@@ -45,6 +67,7 @@ Write summaries in your own words. The texts of ISO standards and the AICPA crit
 A check applies a [CEL](https://cel.dev) expression to each item of a fact:
 
 ```yaml
+format: 1
 controls:
   - id: data.long-backups
     area: Data
@@ -105,9 +128,13 @@ A check says what is true now. Work that was done late passes, because nobody ca
 | `breaks` | The protection is missing | An account without an audit trail |
 | `unknown` | Nobody has recorded anything yet | A policy that isn't written |
 
+### Codes of NIST SP 800-53
+
+A control or a requirement can have codes of [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that say what it's about, such as `nist: [IA-2]` or `nist: [AC-2(1), AC-6]`. XGRC checks the form of the codes, and not whether they exist. The pages don't show them yet.
+
 ### Write a fix
 
-`fixes` lists the ways to repair a failure, with the best one first. Usually that's a command, then Terraform, then the steps in the console.
+`fixes` lists the ways to repair a failure, with the best one first. Usually that's a command, then Terraform, then the steps in the console. There can be at most 12.
 
 | Field | Meaning |
 | --- | --- |
@@ -131,8 +158,9 @@ XGRC fills in the places with what the source reported:
 | --- | --- |
 | `${item}` | The ID of the failed item, such as the name of a bucket |
 | `${userName}` | The attribute of the fact with this name. Its type is `string`, `integer`, `identity`, or `alias` |
-| `${region}` | The region of the observation. Only for facts of AWS. For other clouds, take a part of the item or an attribute |
-| `${account}` | The account, organization, or group of the observation. Only for facts of AWS, Azure, GitHub, GitLab, and Oracle Cloud |
+| `${region}` | The region of the observation. Only for a [source](#give-a-source-its-name) with `region` in its `scope`. For others, take a part of the item or an attribute |
+| `${account}` | The account, organization, or group of the observation. Only for a source with `account` in its `scope` |
+| `${provider}` | The product that answered, such as `keycloak`. Only for a source with `providers`. It's most useful in `when` |
 | `${item/2}` | The second part of a value with slashes. `${item/-1}` is the last part. A slash at the start doesn't count |
 
 `placeholders` has a text for each place, such as `item: name of the bucket`. The fix shows it as `<name of the bucket>` in two situations: when the value is missing, or when it isn't safe to paste.
@@ -165,7 +193,7 @@ With `restorePoints: true`, the recovery rules read the restore points of a clou
 
 A database with tags has `asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }`.
 
-The types are `database`, `file_store`, `service`, `server`, `entry_point`, `code`, and `account`. A service runs code without a machine of its own, such as a function.
+The types are `database`, `file_store`, `service`, `server`, `entry_point`, `code`, `account`, and `other`. A service runs code without a machine of its own, such as a function. `other` is for everything that fits none of these, such as a door or a payment terminal.
 
 These attribute types help to recognize an asset:
 
@@ -177,17 +205,71 @@ These attribute types help to recognize an asset:
 
 An observation with another value in an `asset_type` attribute is rejected. Don't use a name that two things can share as an `identity` or an `alias`, because XGRC joins them without asking.
 
+## Add a source
+
+You don't have to change the code of XGRC for a new source. Its facts say what it reports, and its collector signs the answers. The part of a fact's ID before the first dot is the kind of the source, such as `bitbucket` in `bitbucket.members`.
+
+### Give a source its name
+
+`sources` says what people call a kind of source. Without an entry, XGRC shows the kind itself.
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | The first part of the ID of its facts |
+| `name` | What people read |
+| `vendor` | Optional. The company behind it, with a `name` and other names in `alsoCalled`. XGRC then suggests it as a vendor |
+| `group` | Optional. Most companies have only one source of each group. Who has one isn't asked to connect the others |
+| `scope` | Optional. A list with `account` when the scope of an observation begins with one, and `region` when a region follows after the first slash |
+| `providers` | Optional. The products that report the same facts, when there are several. The scope then ends with a slash and the `id` of the product. Each has a `name`, and can have a `vendor`. `hidesSecondFactor: true` is for a product that never says who has a second factor |
+
+Each kind has one entry. Only one file can have it.
+
+### Say how to see it yourself
+
+`recheck` says how a person sees what a fact reports with their own eyes. The page of the evidence and the audit package show it. Every fact of a collector needs one. The facts of the register have none, because their records are in the ledger.
+
+```yaml
+format: 1
+facts:
+  - id: crm.exports
+    title: Exports of customer data from the CRM
+    asset: { type: file_store, by: item, names: [name] }
+    attributes: { export: identity, name: string, endsAt: timestamp }
+    recheck:
+      - name: Console
+        kind: steps
+        text: |
+          In the CRM, open Data and then Exports
+          Compare ${item} and its end date with this list
+    placeholders: { item: the name of the export }
+```
+
+It has the same form and the same places as [a fix](#write-a-fix), with these differences:
+
+- It belongs to the fact, because the list is the same for each check.
+- It only reads and never changes anything.
+- For a source with `providers`, each product needs an entry that fits, such as `when: { provider: [keycloak] }`.
+
+The evidence page is about the whole answer, so `${item}` isn't filled in there.
+
+XGRC shows these texts and never runs them. They come only from the catalog. A collector can't send one, so a source that somebody broke into can't give an administrator a command to paste.
+
 ## Add a source of accounts
 
 XGRC finds out who has which account by comparing lists from several sources. A fact with `accounts: true` is such a list. Each item is one account, and the item ID is the permanent number at the provider. Never use a name or an email address as the ID, because both can pass to somebody else.
 
 ```yaml
+format: 1
+sources:
+  - { kind: bitbucket, name: Bitbucket, vendor: { name: Atlassian }, group: code, scope: [account] }
 facts:
   - id: bitbucket.members
     title: People with an account in Bitbucket
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - { name: Console, kind: steps, text: "In Bitbucket, open the settings of the workspace and then Users" }
 ```
 
 The catalog loads only when the attributes are exactly these, each of the type `string`:
@@ -232,6 +314,7 @@ Templates are starting points for tasks, risks, and policies. They don't change 
 | `topics.yaml` | The questions that a policy about each topic must answer |
 
 ```yaml
+format: 1
 controls:
   - id: task.key-ceremony
     area: Keys

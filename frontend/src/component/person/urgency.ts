@@ -2,7 +2,7 @@ import type { PersonSummary } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
 import { closedSignIns, isOpen, lacksSecondFactor, placesOf } from '../../util/account.ts';
 
-const listOf = (accounts: PersonSummary['accounts']) => placesOf(accounts, text.people.providers).join(', ');
+const listOf = (accounts: PersonSummary['accounts']) => placesOf(accounts).join(', ');
 
 /** One sentence about what is wrong with the accounts of somebody, or null when nothing is. */
 export function urgencyOf({ attention, accounts, sameAs }: PersonSummary): string | null {

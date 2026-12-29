@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { AssetLocation } from '../../../src/model/api.gen.ts';
 import { shortName } from '../../../src/util/name.ts';
 import type { AssetData } from './data.ts';
@@ -13,9 +14,9 @@ export function locationOf({ name, place, seen }: Pick<AssetData, 'name' | 'plac
   const kind = KIND_OF_SOURCE[source] ?? 'aws';
   const [, account, region] = ACCOUNT_AND_REGION.exec(place) ?? [];
 
-  if (kind === 'aws') return { kind, account: account ?? ACCOUNT, accountName: null, region: region ?? null };
+  if (kind === 'aws') return { kind, kindName: productOf(kind), account: account ?? ACCOUNT, accountName: null, region: region ?? null };
 
-  return { kind, account: kind === 'linux' ? name : (place === 'GitHub' ? name : place), accountName: null, region: null };
+  return { kind, kindName: productOf(kind), account: kind === 'linux' ? name : (place === 'GitHub' ? name : place), accountName: null, region: null };
 }
 
 /** What fails inside, or the asset itself. */

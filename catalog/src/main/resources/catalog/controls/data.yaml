@@ -1,3 +1,4 @@
+format: 1
 controls:
   - id: data.encryption-at-rest
     area: Data

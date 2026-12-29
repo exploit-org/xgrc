@@ -1,3 +1,4 @@
+format: 1
 facts:
   - id: aws.iam.users
     title: IAM users and their console sign-in
@@ -5,18 +6,47 @@ facts:
     attributes:
       consoleAccess: boolean
       mfaEnabled: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # Every user
+          aws iam list-users
+          # For one user. An error with NoSuchEntity means that there is no console password
+          aws iam list-mfa-devices --user-name ${item}
+          aws iam get-login-profile --user-name ${item}
+    placeholders: { item: name of the user }
   # The names behind the accounts travel separately and never enter the ledger.
   - id: aws.iam.accounts
     title: IAM users as accounts of people and programs
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # Every user. All of them count as active, also without a password and keys
+          aws iam list-users
+          # For one user
+          aws iam list-mfa-devices --user-name <name of the user>
   - id: aws.iam.access-keys
     title: Active IAM access keys
     asset: { type: account, by: scope }
     attributes:
       userName: string
       createdAt: timestamp
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # Every user
+          aws iam list-users
+          # For one user
+          aws iam list-access-keys --user-name <name of the user>
   - id: aws.iam.root
     title: Protection of the root user
     asset: { type: account, by: scope }
@@ -24,6 +54,12 @@ facts:
       passwordPresent: boolean
       mfaEnabled: boolean
       accessKeysPresent: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws iam get-account-summary
   - id: aws.s3.buckets
     title: S3 buckets and their public access block
     asset: { type: file_store, by: item, tag: tagApplication, owner: tagOwner }
@@ -35,11 +71,30 @@ facts:
       ignoresPublicAcls: boolean
       blocksPublicPolicy: boolean
       restrictsPublicBuckets: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # The setting for the whole account and every bucket
+          aws s3control get-public-access-block --account-id ${account}
+          aws s3api list-buckets
+          # For one bucket
+          aws s3api get-public-access-block --bucket ${item}
+          aws s3api get-bucket-tagging --bucket ${item}
+    placeholders: { account: account, item: name of the bucket }
   - id: aws.ec2.ebs-default-encryption
     title: Default encryption of new EBS volumes
     asset: { type: account, by: scope }
     attributes:
       enabled: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws ec2 get-ebs-encryption-by-default --region ${region}
+    placeholders: { region: region }
   - id: aws.ec2.ingress-rules
     title: Inbound rules of security groups that allow an address range
     asset: { type: account, by: scope }
@@ -50,6 +105,15 @@ facts:
       toPort: integer
       cidr: string
       openToInternet: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws ec2 describe-security-group-rules --region ${region}
+          # For a rule that names a prefix list
+          aws ec2 get-managed-prefix-list-entries --prefix-list-id <ID of the prefix list> --region ${region}
+    placeholders: { region: region }
   # A volume in use belongs to its machine. The machine cannot see whether AWS encrypts the disk below it.
   - id: aws.ec2.volumes
     title: EBS volumes and their encryption
@@ -59,6 +123,13 @@ facts:
       assetType: asset_type
       name: string
       encrypted: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws ec2 describe-volumes --region ${region}
+    placeholders: { region: region }
   - id: aws.rds.instances
     title: RDS database instances
     asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }
@@ -73,6 +144,13 @@ facts:
       backupRetentionDays: integer
       publiclyAccessible: boolean
       readReplica: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws rds describe-db-instances --region ${region}
+    placeholders: { region: region }
   # One item for each cluster and each instance outside a cluster. Read replicas are left out: their source has the restore points.
   - id: aws.rds.restore-points
     title: Restore points of RDS databases
@@ -85,6 +163,14 @@ facts:
       latestRestorableAt: timestamp
       # AWS makes no new restore points while a database is stopped, because its data can't change
       stopped: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws rds describe-db-clusters --region ${region}
+          aws rds describe-db-instances --region ${region}
+    placeholders: { region: region }
   - id: aws.cloudtrail.trails
     title: CloudTrail trails
     asset: { type: account, by: scope }
@@ -94,6 +180,16 @@ facts:
       logging: boolean
       multiRegion: boolean
       logFileValidation: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each region
+          aws cloudtrail describe-trails --region <region>
+          # For one trail, in its home region
+          aws cloudtrail get-trail-status --name ${item} --region <home region of the trail>
+    placeholders: { item: ARN of the trail }
   # Has no checks. It adds the kinds of resources that the facts above do not report. The item IDs are ARNs.
   - id: aws.resources
     title: Resources of the account from AWS Resource Explorer
@@ -111,3 +207,12 @@ facts:
       tagOwner: string
       tagEnvironment: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          aws resource-explorer-2 get-index --region <region>
+          # In the region of the view
+          aws resource-explorer-2 get-view --view-arn <ARN of the view> --region <region of the view>
+          aws resource-explorer-2 list-resources --view-arn <ARN of the view> --region <region of the view>

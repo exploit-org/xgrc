@@ -11,7 +11,7 @@ const DAYS_FOR_REVIEW = 21;
 const named = (person: PersonId): OwnerInput => ({ personId: person, name: PEOPLE[person].name });
 const by = (person: PersonId, at: number): Moment => ({ person: asPerson(PEOPLE[person]), at });
 /** Who knows the people of each place. */
-const REVIEWERS: Partial<Record<Account['provider'], PersonId>> = { GITHUB: 'theo', AWS: 'mira', AWS_IDENTITY_CENTER: 'mira' };
+const REVIEWERS: Partial<Record<Account['provider'], PersonId>> = { github: 'theo', aws: 'mira', 'directory/aws': 'mira' };
 /** These came after the earlier review. */
 const NEWCOMERS = ['google-yusuf-tinybarge-example', 'github-akim-design'];
 
@@ -49,7 +49,7 @@ export function startLargeReview(company: Company, now: number) {
   const review = reviews.find(id);
   const accounts = Array.from({ length: MANY }, (_, number) => partner(number, now));
 
-  reviews.reviews.set(id, { ...review, places: [...review.places, { provider: 'KEYCLOAK', place: 'partners', reviewer: { personId: 'dana', subject: null, name: PEOPLE.dana.name }, accounts, decisions: new Map() }] });
+  reviews.reviews.set(id, { ...review, places: [...review.places, { provider: 'directory/keycloak', place: 'partners', reviewer: { personId: 'dana', subject: null, name: PEOPLE.dana.name }, accounts, decisions: new Map() }] });
 }
 
 function partner(number: number, now: number): StoredReviewAccount {
@@ -57,7 +57,7 @@ function partner(number: number, now: number): StoredReviewAccount {
   const daysAgo = number % EVERY.idle === 0 ? 130 : number % 40;
   const isKnown = number % EVERY.unknown !== 0;
   const administrator = number % EVERY.administrator === 0;
-  const account: Account = { id: `partner-${number}`, provider: 'KEYCLOAK', place: 'partners', name: '', login, email: login, kind: 'GUEST', state: 'ACTIVE', administrator: administrator ? 'YES' : 'NO', secondFactor: 'ON', createdAt: null, lastSignInAt: new Date(now - daysAgo * DAY).toISOString(), joined: isKnown ? 'FIRST' : 'NOT_JOINED', joinedBy: null };
+  const account: Account = { id: `partner-${number}`, provider: 'directory/keycloak', product: 'Keycloak', place: 'partners', name: '', login, email: login, kind: 'GUEST', state: 'ACTIVE', administrator: administrator ? 'YES' : 'NO', secondFactor: 'ON', createdAt: null, lastSignInAt: new Date(now - daysAgo * DAY).toISOString(), joined: isKnown ? 'FIRST' : 'NOT_JOINED', joinedBy: null };
   const flags = [!isKnown && ('NO_PERSON' as const), administrator && ('ADMINISTRATOR' as const), daysAgo > 90 && ('IDLE' as const)].filter((flag) => flag !== false);
 
   return { account, personId: isKnown ? `partner-${number}` : null, personName: isKnown ? `Partner ${number}` : null, flags };

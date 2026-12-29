@@ -1,4 +1,5 @@
 # The server and the verifier derive these facts from the ledger. No collector can report them.
+format: 1
 facts:
   - id: register.method
     title: The recorded method of the company

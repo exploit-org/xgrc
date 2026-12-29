@@ -1,9 +1,18 @@
+format: 1
 facts:
   - id: github.organization
     title: Security settings of the GitHub organization
     asset: { type: account, by: scope }
     attributes:
       twoFactorRequired: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to gh api
+          gh api /orgs/${account} --jq .two_factor_requirement_enabled
+    placeholders: { account: organization }
   # Has no checks. It keeps repositories in the inventory that the next fact leaves out. The identity is the numeric ID, so a renamed repository stays the same asset.
   - id: github.inventory
     title: Every repository of the organization, also archived and empty ones
@@ -12,12 +21,29 @@ facts:
       repository: identity
       visibility: string
       archived: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to gh api
+          gh api --paginate '/orgs/${account}/repos?type=all&per_page=100' --jq '.[] | [.id, .full_name, .visibility, .archived] | @tsv'
+    placeholders: { account: organization }
   # The names behind the accounts travel separately and never enter the ledger.
   - id: github.members
     title: People and guests with an account in the GitHub organization
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to gh api
+          gh api graphql --paginate -f query='query($endCursor: String) { organization(login: "${account}") { membersWithRole(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } edges { role hasTwoFactorEnabled node { databaseId createdAt } } } } }'
+          gh api --paginate '/orgs/${account}/outside_collaborators?per_page=100' --jq '.[].id'
+    placeholders: { account: organization }
   # Has no checks and no asset. It suggests vendors. The item ID is the number of the app.
   - id: github.apps
     title: GitHub Apps that the organization lets in
@@ -30,6 +56,14 @@ facts:
       permissions: string
       installedAt: timestamp
       suspended: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to gh api
+          gh api --paginate '/orgs/${account}/installations?per_page=100' --jq '.installations[] | [.app_id, .app_slug, .created_at, .suspended_at, (.permissions | tojson)] | @tsv'
+    placeholders: { account: organization }
   - id: github.repositories
     title: Active repositories and the protection of their default branch
     asset: { type: code, by: item }
@@ -43,3 +77,15 @@ facts:
       forcePushAllowed: boolean
       secretScanningEnabled: boolean
       vulnerabilityAlertsEnabled: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For your own server, add --hostname and its address to gh api
+          gh api --paginate '/orgs/${account}/repos?type=all&per_page=100' --jq '.[] | select(.archived | not) | [.full_name, .default_branch, .security_and_analysis.secret_scanning.status] | @tsv'
+          # For one repository. The last command answers 204 when the alerts are on
+          gh api '/repos/${item}/rules/branches/<default branch>'
+          gh api '/repos/${item}/branches/<default branch>/protection'
+          gh api -i '/repos/${item}/vulnerability-alerts'
+    placeholders: { account: organization, item: owner and name of the repository }

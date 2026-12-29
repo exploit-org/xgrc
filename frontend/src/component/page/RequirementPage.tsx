@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
 import { requirementDetail, scope, type RequirementDetail } from '../../model/api.gen.ts';
-import { saveLinks } from '../../service/requirements.ts';
 import { changeScope } from '../../service/scopes.ts';
 import { useLead } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
@@ -9,8 +8,7 @@ import { itemPath } from '../../util/path.ts';
 import { pathOf } from '../../util/route.ts';
 import { useAction } from '../../util/useAction.ts';
 import { useResource } from '../../util/useResource.ts';
-import { ControlLines } from '../control/ControlLines.tsx';
-import { LinksForm } from '../framework/LinksForm.tsx';
+import { RequirementControls } from '../framework/RequirementControls.tsx';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
 import { Answer } from '../common/Answer.tsx';
 import { Link } from '../common/Link.tsx';
@@ -22,8 +20,6 @@ import { InlineForm } from '../form/InlineForm.tsx';
 import { useWhy } from '../form/useWhy.tsx';
 import { FindingLines } from '../work/FindingLines.tsx';
 
-type Open = 'exclude' | 'links' | null;
-
 export function RequirementPage({ frameworkId, id }: { readonly frameworkId: string; readonly id: string }) {
   return <Answer state={useResource(itemPath(API.requirements, frameworkId, encodeURIComponent(id)), requirementDetail)}>{(detail) => <Requirement detail={detail} />}</Answer>;
 }
@@ -31,8 +27,8 @@ export function RequirementPage({ frameworkId, id }: { readonly frameworkId: str
 function Requirement({ detail }: { readonly detail: RequirementDetail }) {
   const words = text.requirement;
   const lead = useLead();
-  const { frameworkId, frameworkName, requirement, excludable, findings, links, ownReason, changedBy, risks } = detail;
-  const [open, setOpen] = useState<Open>(null);
+  const { frameworkId, frameworkName, requirement, excludable, findings, risks } = detail;
+  const [excluding, setExcluding] = useState(false);
   // A second proposal about the same scope would replace the first one.
   const busy = useResource(excludable ? itemPath(API.scopes, frameworkId) : null, scope).data?.waiting ?? null;
   const excluded = requirement.exclusion !== null;
@@ -42,37 +38,21 @@ function Requirement({ detail }: { readonly detail: RequirementDetail }) {
   return (
     <>
       <PageTop title={`${requirement.id} ${heading}`} name={heading} crumbs={[[text.frameworks.title, pathOf('frameworks')], [frameworkName, pathOf('frameworks', { id: frameworkId })]]} here={requirement.id} />
-      <WaitingBox waiting={detail.waiting} />
+      {detail.waiting.map((waiting) => (
+        <WaitingBox key={waiting.id} waiting={waiting} named />
+      ))}
       {excluded ? <Excluded detail={detail} busy={busy !== null} /> : <InTheWay findings={findings} status={requirement.status} />}
-      <Section title={words.needs} count={links.length || undefined}>
-        {links.length === 0 && <p class="dim">{words.none}</p>}
-        <ControlLines controls={links.map(({ control }) => control)} label={words.needs} noteOf={({ id }) => (links.find((link) => link.control.id === id)?.needed ? '' : words.helps)} />
-        {ownReason && (
-          <p class="hint">
-            {words.changedBy(changedBy ?? '', ownReason)} {lead && <BackToOurs detail={detail} />}
-          </p>
-        )}
-      </Section>
-      {open === 'links' && (
+      <RequirementControls detail={detail} />
+      {excluding && (
         <Box>
-          <LinksForm detail={detail} onClose={() => setOpen(null)} />
+          <ExcludeForm detail={detail} onClose={() => setExcluding(false)} />
         </Box>
       )}
-      {open === 'exclude' && (
-        <Box>
-          <ExcludeForm detail={detail} onClose={() => setOpen(null)} />
-        </Box>
-      )}
-      {lead && open === null && (
+      {lead && !excluding && excludable && !excluded && !busy && (
         <div class="buttons after-lines">
-          <button type="button" class="button" onClick={() => setOpen('links')}>
-            {words.change}
+          <button type="button" class="button" onClick={() => setExcluding(true)}>
+            {words.exclude}
           </button>
-          {excludable && !excluded && !busy && (
-            <button type="button" class="button" onClick={() => setOpen('exclude')}>
-              {words.exclude}
-            </button>
-          )}
         </div>
       )}
       {lead && busy && (
@@ -146,17 +126,5 @@ function ExcludeForm({ detail: { frameworkId, requirement }, onClose }: { readon
     <InlineForm initial="" action={words.exclude} check={(reason) => (reason.trim() === '' ? text.problem.required : undefined)} onSave={save} onClose={onClose}>
       {(reason, set, problem) => <AreaField label={words.excludeWhy(requirement.id)} placeholder={words.excludeHint} value={reason} problem={problem} onChange={set} />}
     </InlineForm>
-  );
-}
-
-function BackToOurs({ detail: { frameworkId, requirement, revision } }: { readonly detail: RequirementDetail }) {
-  const words = text.requirement;
-  const action = useAction();
-  const back = () => action.run(async () => void (await saveLinks(frameworkId, requirement.id, { revision, links: [], reason: words.toOursReason })));
-
-  return (
-    <button type="button" class="link" disabled={action.busy} onClick={() => void back()}>
-      {words.toOurs}
-    </button>
   );
 }

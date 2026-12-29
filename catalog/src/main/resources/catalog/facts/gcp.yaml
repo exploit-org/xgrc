@@ -1,4 +1,5 @@
 # One observation covers all projects below the configured organization, folder, or project. A project that somebody deletes then disappears from the next one.
+format: 1
 facts:
   # Has no checks. It adds the projects to the inventory with their names.
   - id: gcp.projects
@@ -9,6 +10,13 @@ facts:
       name: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For the organization and for each folder
+          gcloud projects list --filter='parent.id=<number of the folder or organization>' --format='value(projectNumber, projectId)'
   # Only program accounts. People come from the company directory, because Google Cloud knows them only by address.
   # The names behind the accounts travel separately and never enter the ledger.
   - id: gcp.iam.accounts
@@ -16,6 +24,13 @@ facts:
     accounts: true
     asset: { type: account, by: scope }
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each project
+          gcloud iam service-accounts list --project=<project> --format='value(uniqueId, disabled)'
   # One item for each project, folder, and organization with an access policy of its own. It has numbers and no names of people.
   - id: gcp.iam.access
     title: Who is let into Google Cloud from outside
@@ -26,6 +41,22 @@ facts:
       openToEverybody: boolean
       # People with a private Google account, such as gmail.com
       privateAccounts: integer
+    recheck:
+      - name: Project
+        kind: code
+        language: shell
+        text: |
+          gcloud projects get-iam-policy <project> --flatten='bindings[].members' --filter='bindings.members:(allUsers allAuthenticatedUsers gmail.com googlemail.com)' --format='value(bindings.role)'
+      - name: Folder
+        kind: code
+        language: shell
+        text: |
+          gcloud resource-manager folders get-iam-policy <number of the folder> --flatten='bindings[].members' --filter='bindings.members:(allUsers allAuthenticatedUsers gmail.com googlemail.com)' --format='value(bindings.role)'
+      - name: Organization
+        kind: code
+        language: shell
+        text: |
+          gcloud organizations get-iam-policy <number of the organization> --flatten='bindings[].members' --filter='bindings.members:(allUsers allAuthenticatedUsers gmail.com googlemail.com)' --format='value(bindings.role)'
   - id: gcp.iam.keys
     title: Active keys of service accounts
     asset: { type: account, by: item, names: [projectName] }
@@ -37,6 +68,15 @@ facts:
       # service-account-key or hmac-key
       kind: string
       createdAt: timestamp
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For each service account
+          gcloud iam service-accounts keys list --iam-account=<address of the service account> --managed-by=user --format='value(name.basename(), validAfterTime, disabled)'
+          # In each project
+          gcloud storage hmac list --project=<project> --format='value(accessId, state, timeCreated)'
   - id: gcp.storage.buckets
     title: Cloud Storage buckets and their protection from public access
     asset: { type: file_store, by: item, tag: tagApplication, owner: tagOwner }
@@ -46,6 +86,14 @@ facts:
       tagApplication: string
       # Enforced on the bucket or by a policy of the organization
       publicAccessPrevented: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each project
+          gcloud storage buckets list --project=<project> --format='value(name, public_access_prevention)'
+          gcloud org-policies describe storage.publicAccessPrevention --project=<project> --effective
   # A disk in use belongs to its machine. The machine cannot see whether Google encrypts the disk below it.
   - id: gcp.compute.disks
     title: Disks and who has the key of their encryption
@@ -56,6 +104,13 @@ facts:
       name: string
       # google, customer-managed, or customer-supplied. Google encrypts every disk, and nobody can turn it off.
       encryptionKey: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each project
+          gcloud compute disks list --project=<project> --format='value(id, diskEncryptionKey.kmsKeyName, diskEncryptionKey.sha256)'
   - id: gcp.compute.ingress-rules
     title: Inbound firewall rules that allow an address range
     asset: { type: account, by: item, names: [projectName] }
@@ -70,6 +125,15 @@ facts:
       source: string
       # False when a stronger rule denies the same
       openToInternet: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # For each network of each project
+          gcloud compute networks get-effective-firewalls <network> --project=<project>
+          # Also in each region
+          gcloud compute network-firewall-policies get-effective-firewalls --network=<network> --region=<region> --project=<project>
   - id: gcp.sql.instances
     title: Cloud SQL databases
     asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }
@@ -86,6 +150,13 @@ facts:
       # A number of backups. Google makes one each day.
       retainedBackups: integer
       readReplica: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each project
+          gcloud sql instances list --project=<project> --format='value(name, databaseVersion, settings.ipConfiguration.ipv4Enabled, settings.ipConfiguration.authorizedNetworks[].value, settings.backupConfiguration.enabled, settings.backupConfiguration.backupRetentionSettings.retainedBackups)'
   - id: gcp.sql.restore-points
     title: Restore points of Cloud SQL databases
     asset: { type: database, by: item }
@@ -97,6 +168,14 @@ facts:
       latestRestorableAt: timestamp
       # A stopped database gets no new restore points, because its data can't change
       stopped: boolean
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          gcloud sql instances get-latest-recovery-time ${item/2} --project=${item/1}
+          gcloud sql backups list --instance=${item/2} --project=${item/1} --format='value(status, windowStartTime)'
+    placeholders: { item/1: project, item/2: name of the database }
   - id: gcp.logging.audit
     title: The log of administrative changes in each project
     asset: { type: account, by: item, names: [projectName] }
@@ -106,6 +185,13 @@ facts:
       active: boolean
       locked: boolean
       retentionDays: integer
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          # In each project
+          gcloud logging buckets describe _Required --location=global --project=<project> --format='value(lifecycleState, locked, retentionDays)'
   # Has no checks. It adds the kinds of resources that the facts above do not report.
   - id: gcp.resources
     title: Resources from Cloud Asset Inventory
@@ -121,3 +207,9 @@ facts:
       project: string
       tagOwner: string
       tagApplication: string
+    recheck:
+      - name: Command
+        kind: code
+        language: shell
+        text: |
+          gcloud asset search-all-resources --scope=<organization, folder or project> --format='value(assetType)' | sort | uniq -c

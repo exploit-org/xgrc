@@ -10,8 +10,10 @@ import { Ago } from '../common/Names.tsx';
 import { OwnerForm } from '../form/OwnerForm.tsx';
 import { FromArea } from '../area/FromArea.tsx';
 import { RequirementLinks } from '../work/RequirementLinks.tsx';
+import { LinkRequirement } from './LinkRequirement.tsx';
 
-export function ControlFacts({ control: { summary, requirements, revision } }: { readonly control: ControlDetail }) {
+export function ControlFacts({ control }: { readonly control: ControlDetail }) {
+  const { summary, requirements, drafts, revision } = control;
   const words = text.control;
   const lead = useLead();
   const { id, owner, ownOwner, doneBy, behind, proof, lastProofAt, areaId } = summary;
@@ -33,7 +35,12 @@ export function ControlFacts({ control: { summary, requirements, revision } }: {
           </span>
         )}
       </Fact>
-      <Fact name={words.neededFor}>{requirements.length > 0 ? <RequirementLinks items={requirements} /> : <span class="dim">{words.neededForNothing}</span>}</Fact>
+      <Fact name={words.neededFor} edit={lead && ((close) => <LinkRequirement control={control} onClose={close} />)}>{requirements.length > 0 ? <RequirementLinks items={requirements} /> : <span class="dim">{words.neededForNothing}</span>}</Fact>
+      {drafts.length > 0 && (
+        <Fact name={words.linkDrafts}>
+          <RequirementLinks items={drafts} />
+        </Fact>
+      )}
     </Facts>
   );
 }

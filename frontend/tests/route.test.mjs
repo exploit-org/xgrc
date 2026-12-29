@@ -63,7 +63,7 @@ test('everything to do leads to the place where it is solved', () => {
 
   const review = (place) => pathOfItem({ kind: 'ACCESS_REVIEW', place, action: { target: { kind: 'ACCESS_REVIEW', id: 'r-1' } } });
 
-  assert.equal(review({ provider: 'GITHUB', place: 'tinybarge', number: null }), '/reviews/r-1?place=GITHUB%2Ftinybarge');
+  assert.equal(review({ provider: 'github', place: 'tinybarge', number: null }), '/reviews/r-1?place=github%2Ftinybarge');
   assert.equal(review({ provider: null, place: null, number: 2 }), '/reviews/r-1?other=2');
   assert.equal(review(null), '/reviews/r-1');
   assert.equal(todo('AREA', 'AREA', 'contracts'), '/people?tab=owners#contracts');

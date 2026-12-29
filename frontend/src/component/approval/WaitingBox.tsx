@@ -10,7 +10,7 @@ type WaitingBoxProps = {
   readonly waiting: Waiting | null;
   /** The page lets nobody change anything else in the meantime. */
   readonly locked?: boolean;
-  /** The page is about many things, so the card says which one. */
+  /** The page is about many things, so the card says which one, and a change of another one does not replace it. */
   readonly named?: boolean;
 };
 
@@ -28,7 +28,7 @@ export function WaitingBox({ waiting, locked = false, named = false }: WaitingBo
     <section class="waiting-box" aria-label={words.waitsHere}>
       <p>
         <b>{words.waitsHere}.</b> <span class="dim">
-          {words.stillHolds} {lead && !locked && words.replaces}
+          {words.stillHolds} {lead && !locked && !named && words.replaces}
         </span>
       </p>
       {proposal ? <ProposalCard proposal={proposal} named={named} /> : <p>{`${waiting.author}. ${waitsFor(waiting.confirmers, waiting.missingRole)}.`}</p>}

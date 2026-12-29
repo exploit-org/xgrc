@@ -19,6 +19,7 @@ import { asPerson, isReader, PEOPLE, type ExamplePerson, type PersonId, type Rol
 import { blankNamesIn, EXAMPLE_FILE } from './PolicyBook.ts';
 import { PolicyViews } from './policyViews.ts';
 import { Rejection, requireRule } from './rejection.ts';
+import { partsOfScope, productOf } from './products.ts';
 import { PLACES } from './staff.ts';
 import { States } from './states.ts';
 import { observationId, Views } from './views.ts';
@@ -415,7 +416,7 @@ export class ExampleApi {
   }
 
   private change(call: Call): ExampleResponse {
-    const { method, path: [collection, id, part, other], person, moment } = call;
+    const { method, path: [collection, id, part, other, control], person, moment } = call;
     const { company } = this;
     // The company checks the values. The shape of a request is tested against openapi.yaml.
     const body = call.body as never;
@@ -502,8 +503,10 @@ export class ExampleApi {
         return { status, body: this.states().decisions().find((decision) => decision.id === own) };
       }
       case 'requirements':
-        requireRule(other === 'links', 'Only the links of a requirement can change');
-        company.changeLinks(`${id}/${part}`, body, moment);
+        requireRule(control !== undefined && (other === 'links' || other === 'drafts'), 'Only the links of a requirement can change');
+
+        if (other === 'drafts') company.draftLink(id!, part!, control, body, moment);
+        else company.changeLink(`${id}/${part}`, control, body, moment);
 
         return ok(this.views().requirementDetail(id!, part!));
       case 'scopes':
@@ -975,7 +978,7 @@ export class ExampleApi {
       const finding = this.states().findings().find(({ id }) => id === findingId);
       const [sourceId = ''] = Object.keys(asset.seen);
 
-      if (finding) this.company.repaired.set(findingId, { finding, repair: { seenAt: new Date(at).toISOString(), sourceId, kind: finding.location.kind, gone: false } });
+      if (finding) this.company.repaired.set(findingId, { finding, repair: { seenAt: new Date(at).toISOString(), sourceId, kind: finding.location.kind, kindName: finding.location.kindName, gone: false } });
 
       this.company.checking.delete(findingId);
       this.company.assets.set(assetId, { ...asset, controls: { ...asset.controls, [controlId]: { status: 'PROVEN' } } });
@@ -1049,7 +1052,7 @@ export class ExampleApi {
       source: { id: sourceId, kind: this.sources.find((source) => source.id === sourceId)?.kind ?? 'aws', collectorVersion: '0.1.0' },
       fact: check.fact,
       scope: asset.place,
-      query: { operations: [check.fact], parameters: {}, repeatCommand: `aws rds describe-db-instances --db-instance-identifier ${asset.name}` },
+      query: { operations: [check.fact], parameters: {} },
       startedAt: new Date(finished - 4_000).toISOString(),
       finishedAt: new Date(finished).toISOString(),
       completeness: { complete: true, pages: 1 },
@@ -1066,7 +1069,8 @@ export class ExampleApi {
       keyId: key.keyId,
       envelope,
       observation,
-      results: [{ checkId: check.id, controlId: check.controlId, title: check.title, assetId: asset.id, status, reason: null, failedCount: failedItems.length, failedItems }]
+      results: [{ checkId: check.id, controlId: check.controlId, title: check.title, assetId: asset.id, status, reason: null, failedCount: failedItems.length, failedItems }],
+      recheck: [{ name: 'Command', kind: 'CODE', language: 'SHELL', text: '# Every database in this region\naws rds describe-db-instances --region <region>' }]
     };
   }
 
@@ -1087,6 +1091,7 @@ export class ExampleApi {
     return {
       id,
       kind,
+      kindName: productOf(kind),
       keyId: exampleKey(id).keyId,
       registeredBy: PEOPLE.mira.name,
       registeredAt: this.time(registeredDays * DAY),
@@ -1098,7 +1103,7 @@ export class ExampleApi {
       blindControls: [],
       problems: scopes.flatMap(({ name, problem: reason }) => (reason ? [`${sees.at(-1)} (${name}): ${reason}`] : [])),
       state: waits ? 'WAITING' : 'COUNTS',
-      scopes,
+      scopes: scopes.map((scope) => ({ ...scope, ...partsOfScope(kind, scope.name) })),
       waiting: null
     };
   }
@@ -1130,7 +1135,7 @@ export class ExampleApi {
 }
 
 /** In these requests the field is only for the second person. Elsewhere a field with this name belongs to the record. */
-const WITH_REASON = /^(?:accounts\/[^/]+|people\/[^/]+(?:\/(?:joining|erasure|staying))?|sources\/[^/]+\/removal|requirements\/.+\/links|(?:tasks|vendors|scopes|risks|data)\/[^/]+|systems(?:\/[^/]+(?:\/assets)?)?|method|incidents\/[^/]+(?:\/(?:assessment|closing|notifications\/[^/]+))?|incident-rules|retention|holds\/[^/]+\/end|(?:evidence-files|private-texts)\/[^/]+\/erasure)$/;
+const WITH_REASON = /^(?:accounts\/[^/]+|people\/[^/]+(?:\/(?:joining|erasure|staying))?|sources\/[^/]+\/removal|requirements\/.+\/links\/[^/]+|(?:tasks|vendors|scopes|risks|data)\/[^/]+|systems(?:\/[^/]+(?:\/assets)?)?|method|incidents\/[^/]+(?:\/(?:assessment|closing|notifications\/[^/]+))?|incident-rules|retention|holds\/[^/]+\/end|(?:evidence-files|private-texts)\/[^/]+\/erasure)$/;
 /** These explain themselves. */
 const EXPLAINED: readonly ProposalItem['kind'][] = ['SOURCE_ADMISSION', 'POLICY_REVIEW', 'AREA'];
 

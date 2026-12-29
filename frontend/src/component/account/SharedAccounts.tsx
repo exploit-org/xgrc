@@ -41,7 +41,7 @@ function Shared({ item: { account, purpose, responsible, waiting } }: { readonly
       <div class="account-row">
         <AccountHead account={account}>
           <p>
-            {purpose ?? words.shared.bySource(words.providers[account.provider])}
+            {purpose ?? words.shared.bySource(account.product)}
             {responsible && (
               <>
                 . {text.common.owner}: <Responsible person={responsible} />

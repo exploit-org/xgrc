@@ -11,6 +11,7 @@ const USER = { personId: null, subject: 'person-1', name: 'Mira', roles: ['LEAD'
 const SOURCE = {
   id: 'aws/production',
   kind: 'aws',
+  kindName: 'AWS',
   keyId: 'a',
   registeredBy: 'Mira',
   registeredAt: '2026-12-25T00:00:00Z',

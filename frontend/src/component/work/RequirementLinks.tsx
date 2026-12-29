@@ -3,7 +3,7 @@ import { pathOf } from '../../util/route.ts';
 import { Link } from '../common/Link.tsx';
 
 /** Numbers of requirements with links, one line for each framework. Only the people who run security see them. */
-export function RequirementLinks({ items }: { readonly items: readonly RequirementReference[] }) {
+export function RequirementLinks({ items }: { readonly items: readonly Pick<RequirementReference, 'frameworkId' | 'frameworkName' | 'requirementId'>[] }) {
   return (
     <ul class="plain requirement-links">
       {[...Map.groupBy(items, ({ frameworkId }) => frameworkId)].map(([frameworkId, own]) => (

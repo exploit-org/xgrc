@@ -9,19 +9,19 @@ import { pathOf } from '../../util/route.ts';
 import { COLOR_OF } from '../../util/square.ts';
 import { useResource } from '../../util/useResource.ts';
 import { Answer } from '../common/Answer.tsx';
-import { CopyButton } from '../common/CopyButton.tsx';
 import { Moment } from '../common/Day.tsx';
 import { Fact, Facts, More } from '../common/Facts.tsx';
 import { Line, Lines, useFold } from '../common/Lines.tsx';
 import { PageTop, Section } from '../common/PageTop.tsx';
 import { Mark } from '../common/Square.tsx';
+import { Instructions } from '../finding/Instructions.tsx';
 
 /** What a source answered, word for word, with everything that proves it. */
 export function EvidencePage({ id }: { readonly id: string }) {
   return <Answer state={useResource(itemPath(API.observations, id), recordedObservation)}>{(recorded) => <Evidence recorded={recorded} />}</Answer>;
 }
 
-function Evidence({ recorded: { observation, results, sequence, hash, previousHash, keyId, envelope } }: { readonly recorded: RecordedObservation }) {
+function Evidence({ recorded: { observation, results, recheck, sequence, hash, previousHash, keyId, envelope } }: { readonly recorded: RecordedObservation }) {
   const words = text.answer;
   const { source, fact, scope, query, finishedAt, completeness, items } = observation;
   const assetId = results.find((result) => result.assetId !== null)?.assetId;
@@ -50,12 +50,11 @@ function Evidence({ recorded: { observation, results, sequence, hash, previousHa
           ))}
         </Lines>
       </Section>
-      <Section title={words.repeat}>
-        <div class="command">
-          <code>{query.repeatCommand}</code>
-          <CopyButton value={query.repeatCommand} />
-        </div>
-      </Section>
+      {recheck.length > 0 && (
+        <Section title={words.recheck}>
+          <Instructions ways={recheck} />
+        </Section>
+      )}
       <Items items={items} />
       <More title={text.common.details}>
         <div class="technical">

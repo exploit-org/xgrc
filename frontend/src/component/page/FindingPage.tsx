@@ -23,7 +23,7 @@ import { State } from '../common/Square.tsx';
 import { AssignForm } from '../finding/AssignForm.tsx';
 import { Exception, FindingAnswers } from '../finding/FindingAnswers.tsx';
 import { FixedFinding } from '../finding/FixedFinding.tsx';
-import { Fixes } from '../finding/Fixes.tsx';
+import { Instructions } from '../finding/Instructions.tsx';
 import { WhereItIs } from '../finding/WhereItIs.tsx';
 import { NextItem } from '../work/NextItem.tsx';
 import { RequirementLinks } from '../work/RequirementLinks.tsx';
@@ -68,7 +68,7 @@ function Content({ detail, item }: { readonly detail: FindingDetail; readonly it
 
   const { finding, fixes, care, fixesFor, seenBy, exception, requirements, waiting } = detail;
   const { action, why, subject, state } = finding;
-  const source = sourceNames(seenBy.map(({ kind }) => kind), text.assets.sourceNames)[0] ?? '';
+  const source = sourceNames(seenBy)[0] ?? '';
   const isChecking = state === 'CHECKING';
 
   return (
@@ -92,7 +92,7 @@ function Content({ detail, item }: { readonly detail: FindingDetail; readonly it
       {!isChecking && (
         <>
           <FailedItems detail={detail} item={item} />
-          <Fixes key={fixesFor ?? ''} fixes={fixes} care={care} />
+          <Instructions key={fixesFor ?? ''} ways={fixes} care={care} />
           <FindingAnswers detail={detail} />
         </>
       )}

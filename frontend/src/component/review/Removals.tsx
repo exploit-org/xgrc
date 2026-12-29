@@ -33,7 +33,7 @@ export function Removals({ reviewId, count, done }: { readonly reviewId: string;
                 {person?.name ?? account.login} {person && <span class="dim">{account.login}</span>}
               </>
             }
-            detail={`${text.people.providers[account.provider]}, ${account.place}`}
+            detail={`${account.product}, ${account.place}`}
             end={removedAt ? words.removedOn(formatDay(removedAt)) : <span class={state === 'LATE' ? 'problem' : undefined}>{(state === 'LATE' ? words.overdueSince : words.stillOpen)(formatDay(dueBy))}</span>}
           />
         ))}

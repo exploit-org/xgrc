@@ -1,0 +1,19 @@
+# Two applications that XGRC has never heard of. Both call their only part main.
+format: 1
+sources:
+  - { kind: crm, name: Customer CRM }
+facts:
+  - id: crm.people
+    title: People who work in the CRM
+    accounts: true
+    asset: { type: other, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - { name: Console, kind: steps, text: "In the CRM, open Settings and then People" }
+  - id: warehouse.people
+    title: People who work in the warehouse
+    accounts: true
+    asset: { type: other, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - { name: Console, kind: steps, text: Open the list of people in the warehouse }

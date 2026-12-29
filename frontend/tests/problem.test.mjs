@@ -5,6 +5,7 @@ import { REASON_FILES } from '../config/build-inputs.mjs';
 import { text } from '../src/text/text.ts';
 import { explainFailure } from '../src/util/failure.ts';
 import { explainProblem } from '../src/util/problem.ts';
+import { partsOfScope, productOf } from './support/example/products.ts';
 import { nameOfScope, namesOfScopes } from '../src/util/scope.ts';
 import { contract } from './support/openapi.mjs';
 
@@ -35,6 +36,9 @@ function failureCodes() {
 
   return [...new Set([...withStatus, ...all.match(CODE).filter((code) => !enums.has(code))])];
 }
+
+/** A source as the server describes it. */
+const sourceOf = (kind, scopes) => ({ kind, kindName: productOf(kind), scopes: scopes.map((scope) => partsOfScope(kind, scope)) });
 
 test('every code of a failed request in the contract has a sentence, also when the server says nothing more', () => {
   const codes = failureCodes();
@@ -79,7 +83,7 @@ test('a problem keeps its question, its regions and its number, and nothing is a
   const { codes } = words;
 
   assert.equal(explainProblem('Accounts (guests): LIST_KEEPS_CHANGING', words), `Accounts (guests): ${codes.LIST_KEEPS_CHANGING}`);
-  assert.equal(explainProblem('All resources (000000000000/global): VIEW_NOT_CONFIGURED', words, (scope) => nameOfScope('aws', scope)), `All resources (AWS account 000000000000, global services): ${codes.VIEW_NOT_CONFIGURED}`);
+  assert.equal(explainProblem('All resources (000000000000/global): VIEW_NOT_CONFIGURED', words, (scope) => nameOfScope(sourceOf('aws', ['000000000000/global']), scope)), `All resources (AWS account 000000000000, global services): ${codes.VIEW_NOT_CONFIGURED}`);
   assert.equal(explainProblem('NotAuthorizedOrNotFound (not read: 2)', words), `${words.refused} (not read: 2)`);
   assert.equal(explainProblem('INDEX_MISSING in eu-west-1, us-east-1; VIEW_HAS_FILTER', words), `${codes.INDEX_MISSING} (eu-west-1, us-east-1). ${codes.VIEW_HAS_FILTER}`);
   assert.equal(explainProblem('TAGS_NOT_READ: AccessDenied (not read: 1)', words), `${codes.TAGS_NOT_READ} (not read: 1)`);
@@ -95,11 +99,16 @@ test('a problem keeps its question, its regions and its number, and nothing is a
 });
 
 test('a scope has the name that people use', () => {
-  assert.deepEqual(namesOfScopes('aws', ['000000000000/global', '000000000000/us-east-1', '111122223333/us-east-1']), ['AWS account 000000000000 (global services, us-east-1)', 'AWS account 111122223333 (us-east-1)']);
-  assert.deepEqual(['project:shop', 'organization:42'].map((scope) => nameOfScope('gcp', scope)), ['Google Cloud project shop', 'Google Cloud organization 42']);
-  assert.equal(nameOfScope('github', 'acme'), 'GitHub organization acme');
-  assert.equal(nameOfScope('gitlab', 'acme@gitlab.example.com'), 'GitLab group acme on gitlab.example.com');
-  assert.equal(nameOfScope('directory', 'acme.example/entra'), 'Microsoft Entra acme.example');
-  assert.equal(nameOfScope('oci', 'ocid1.tenancy.oc1..aaaabbbbcccc'), 'Oracle Cloud tenancy …bbcccc');
-  assert.equal(nameOfScope('linux', 'db-1'), 'server db-1');
+  const nameOf = (kind, scope) => nameOfScope(sourceOf(kind, [scope]), scope);
+  const aws = sourceOf('aws', ['000000000000/global', '000000000000/us-east-1', '111122223333/us-east-1']);
+
+  assert.deepEqual(namesOfScopes(aws, aws.scopes), ['AWS account 000000000000 (global services, us-east-1)', 'AWS account 111122223333 (us-east-1)']);
+  assert.deepEqual(['project:shop', 'organization:42'].map((scope) => nameOf('gcp', scope)), ['Google Cloud project shop', 'Google Cloud organization 42']);
+  assert.equal(nameOf('github', 'acme'), 'GitHub organization acme');
+  assert.equal(nameOf('gitlab', 'acme@gitlab.example.com'), 'GitLab group acme on gitlab.example.com');
+  assert.equal(nameOf('directory', 'acme.example/entra'), 'Microsoft Entra acme.example');
+  assert.equal(nameOf('oci', 'ocid1.tenancy.oc1..aaaabbbbcccc'), 'Oracle Cloud tenancy …bbcccc');
+  assert.equal(nameOf('linux', 'db-1'), 'server db-1');
+  assert.equal(nameOf('directory', 'acme.example/okta'), 'Company sign-in acme.example/okta', 'An unknown product is no Keycloak');
+  assert.equal(nameOf('crm', 'main'), 'crm main', 'Only a catalog file of the company knows this kind');
 });

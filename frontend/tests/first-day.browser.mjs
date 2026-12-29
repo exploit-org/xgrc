@@ -112,7 +112,7 @@ test('whoever comes back after the command sees which source saw the repair, and
       const { page, origin } = await site(t, '/controls', 'company', size);
 
       await page.until(title('Controls'));
-      await answerWith(page, `/v1${BUCKET}`, `(answer) => ({ ...answer, finding: { ...answer.finding, state: 'FIXED', since: new Date(Date.now() - 7_500_000).toISOString() }, fixes: [], failedItems: [], fixesFor: null, waiting: null, exception: null, mayAct: false, moreTime: null, fixed: { seenAt: new Date(Date.now() - 300_000).toISOString(), sourceId: 'aws-production', kind: 'aws', gone: ${gone} } })`);
+      await answerWith(page, `/v1${BUCKET}`, `(answer) => ({ ...answer, finding: { ...answer.finding, state: 'FIXED', since: new Date(Date.now() - 7_500_000).toISOString() }, fixes: [], failedItems: [], fixesFor: null, waiting: null, exception: null, mayAct: false, moreTime: null, fixed: { seenAt: new Date(Date.now() - 300_000).toISOString(), sourceId: 'aws-production', kind: 'aws', kindName: 'AWS', gone: ${gone} } })`);
       await go(page, BUCKET);
       await page.until(`!!document.querySelector('.fixed-box') && !!document.querySelector('.first-item')`);
 

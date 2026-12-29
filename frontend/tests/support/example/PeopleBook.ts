@@ -1,3 +1,4 @@
+import { productOf } from './products.ts';
 import type { Account, AccountAssignment, Accounts, JoinedBy, Owner, PersonChange, PersonSuggestion, PersonSummary } from '../../../src/model/api.gen.ts';
 import { toDay } from '../../../src/util/calendar.ts';
 import { snapshotOf, type Moment } from './Book.ts';
@@ -132,7 +133,7 @@ export class PeopleBook {
   view({ id, provider, login, name = '', email = '', kind = 'PERSON', state = 'ACTIVE', administrator = 'NO', secondFactor = 'UNKNOWN', signedInDaysAgo = null, joined, joinedBy }: StoredAccount): Account {
     const { place } = PLACES.find((item) => item.provider === provider)!;
 
-    return { id, provider, place, name, login, email, kind, state, administrator, secondFactor, createdAt: this.time(200 * DAY), lastSignInAt: signedInDaysAgo === null ? null : this.time(signedInDaysAgo * DAY + 2 * HOUR), joined, joinedBy };
+    return { id, provider, product: productOf(provider), place, name, login, email, kind, state, administrator, secondFactor, createdAt: this.time(200 * DAY), lastSignInAt: signedInDaysAgo === null ? null : this.time(signedInDaysAgo * DAY + 2 * HOUR), joined, joinedBy };
   }
 
   attentionTo({ id, active }: StoredPerson): readonly Attention[] {
@@ -166,7 +167,7 @@ export class PeopleBook {
       places: [...this.places].map(([provider, { sourceId, hoursAgo }]) => {
         const { place, problem, hidden } = PLACES.find((item) => item.provider === provider)!;
 
-        return { provider, place, sourceId, problem, hidden, readAt: this.time(hoursAgo * HOUR) };
+        return { provider, product: productOf(provider), place, sourceId, problem, hidden, readAt: this.time(hoursAgo * HOUR) };
       })
     };
   }
@@ -190,14 +191,14 @@ export class PeopleBook {
   private suggestionFor({ provider, login, email }: StoredAccount): PersonSuggestion | null {
     const all = [...this.people.values()];
     const byEmail = email ? all.find((person) => person.email === email) : undefined;
-    const person = byEmail ?? (provider === 'GITHUB' ? all.find(({ githubName }) => githubName === login) : undefined);
+    const person = byEmail ?? (provider === 'github' ? all.find(({ githubName }) => githubName === login) : undefined);
 
     return person ? { personId: person.id, name: person.name, why: byEmail ? 'SAME_EMAIL' : 'SAME_GITHUB_NAME' } : null;
   }
 
   /** Only an account of a sign-in system says that somebody left. */
   private closedOf(id: string): readonly StoredAccount[] {
-    return this.accountsOf(id).filter((account) => !isOpen(account) && !['GITHUB', 'AWS'].includes(account.provider));
+    return this.accountsOf(id).filter((account) => !isOpen(account) && !['github', 'aws'].includes(account.provider));
   }
 
   private time(age: number): string {

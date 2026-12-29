@@ -25,8 +25,19 @@ A control is linked to a requirement in one of two ways:
 - **Required.** An auditor expects exactly this. When the control fails, the requirement fails.
 - **Supporting.** The control helps. When it fails, the requirement can still be proven.
 
-Some requirements have no required control. XGRC then says that nothing proves them, and you show the auditor your own proof. You can also replace the links of a
-requirement, with a reason that the auditor sees.
+Some requirements have no required control. XGRC then says that nothing proves them, and you show the auditor your own proof.
+
+### Change the links
+
+XGRC comes with ready links between controls and requirements. You can change them on the page of a requirement:
+
+- **Link another control.** Your link stands next to the ready ones, and a new version of XGRC can still improve the ready ones. You can also do this on the page of a control.
+- **Turn off a ready link**, and on again.
+- **Save a draft** when you aren't sure yet. A draft doesn't change a status.
+
+Each change needs a reason, and the auditor sees it. When you change a required link, a second person confirms it. For a supporting link, one person is enough.
+
+When a control no longer exists, its link stays. The requirement then shows that this proof is gone, and its other links still count.
 
 XGRC doesn't count "ready" requirements. A working control doesn't show that a whole requirement is met. The auditor judges that.
 

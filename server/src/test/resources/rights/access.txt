@@ -241,7 +241,9 @@ changeIncidentRules: more time to tell        |     !     -     -     -     2   
 listFrameworks                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 listRequirements                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 getRequirement                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
-changeLinks                                   |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+changeLink: needed                            |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+changeLink: only helps                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+draftLink                                     |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 getScope                                      |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 changeScope: stop with it                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
 getApplicability                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
