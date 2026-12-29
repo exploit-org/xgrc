@@ -75,7 +75,7 @@ project(':server') {
 def projectDocumentation = fileTree(rootDir) {
     include '**/*.md'
     exclude '**/.git/**', '**/.gradle/**', '**/node_modules/**', '**/build/**', '**/dist/**'
-    exclude '.venv/**', 'styles/**', 'reports/**', 'LICENSE.md'
+    exclude '.claude/**', '.venv/**', 'styles/**', 'reports/**', 'LICENSE.md'
 }
 
 tasks.register('docsLint', Exec) {
