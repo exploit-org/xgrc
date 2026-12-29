@@ -84,6 +84,7 @@ A collector registers its public key once and then sends envelopes. [`openapi.ya
 | `POST /v1/enrollment` | The invitation code, the public key, and the signature of `xgrc-enrollment-v1`, a line feed, and the code. The answer has the source ID and the key ID of the server |
 | `POST /v1/observations` | The envelope with the observation. Sending the same text again returns the entry that exists |
 | `POST /v1/account-profiles` | An envelope with the names of the accounts in one observation, after the observation itself |
+| `POST /v1/device-profiles` | The same for the serial numbers and users of computers |
 
 The payload with the names has the type `application/vnd.xgrc.account-profiles.v1+json`. The server checks each name against its [digest](#digest-of-a-name) and doesn't put it into the ledger:
 
@@ -95,6 +96,16 @@ The payload with the names has the type `application/vnd.xgrc.account-profiles.v
   "scope": "acme/entra",
   "profiles": [
     { "accountId": "8f2c", "name": "Ada Smith", "email": "ada@example.org", "login": "ada", "salt": "<64 hex digits>" }
+  ]
+}
+```
+
+For computers, the type is `application/vnd.xgrc.device-profiles.v1+json`, and the [digest](#digest-of-a-computer) has its own form. The other fields are the same:
+
+```json
+{
+  "profiles": [
+    { "deviceId": "7", "model": "MacBook Air", "serialNumber": "C02X1", "email": "ada@example.org", "salt": "<64 hex digits>" }
   ]
 }
 ```
@@ -378,6 +389,29 @@ For each kind and scope, the newest answer of a counting source is used. With eq
 
 The facts are incomplete when an answer is incomplete or older than 2 days, or when a counting source never listed its accounts. For `register.sign-in-places`, only directories matter. The first two are also incomplete without any directory, and when a person with open accounts was only in a directory that nobody reads any more.
 
+### Computers and people
+
+A catalog fact with `devices: true` lists the computers in one device management tool. The item ID is the permanent ID in this tool. Model, serial number, and address aren't in the ledger. Each item has a `profileDigest` instead. The query parameter `personalComputersLeftOut` counts the private ones, if the tool marks them.
+
+A computer is the same one in a record and in a tool, or in two tools, when the serial number is equal. Case and spaces around it don't matter. A number doesn't count when it has fewer than two different letters or digits, or when its letters and digits are one of these: `NONE`, `NA`, `NULL`, `EMPTY`, `UNKNOWN`, `INVALID`, `DEFAULT`, `DEFAULTSTRING`, `NOTSPECIFIED`, `NOTAPPLICABLE`, `NOTAVAILABLE`, `SERIAL`, `SERIALNUMBER`, `SYSTEMSERIALNUMBER`, `CHASSISSERIALNUMBER`, `OEM`, `TOBEFILLEDBYOEM`, `123456789`, `1234567890`, or `0123456789`. Its user in the tool is the person with an account that has the same address as email or login. The name in the tool counts only when the day of `lastContactAt` in UTC is after `issuedOn` in the record. For a computer without a person, `wipedOn` takes this place, or `returnedOn` before the wiping.
+
+Names can be erased, so this part also needs `devices.json` and `profiles.json`. The result is these facts:
+
+| Fact | Items |
+| --- | --- |
+| `register.computers` | Each computer. `holderWorksHere` is false when the person in the record or the person in the tool left |
+| `register.computer-returns` | The same computers, with `returned` and `wiped` from the record |
+| `register.computer-holders` | Each computer in a tool. `assigned` is true when its user is known, when a record says who has it, or when a record says that nobody has it and the tool has no address that counts |
+
+The first and the last one are incomplete in these cases:
+
+- An answer of a tool is incomplete or older than 2 days, or a counting source never listed its computers.
+- A computer has no entry in `devices.json`.
+- A list of accounts is missing, and a person depends on it.
+- Only for `register.computers`: `assigned` of a computer is false. The unknown user can be somebody whose account was deleted.
+
+`register.computer-holders` is also incomplete without any tool.
+
 ### Digest of a name
 
 The digest is the SHA-256 of these bytes, as lower-case hex:
@@ -389,6 +423,16 @@ The digest is the SHA-256 of these bytes, as lower-case hex:
 | 4 + n, six times | The length in bytes and the UTF-8 text of the kind, scope, account ID, name, email address, and login |
 
 Numbers are big-endian. An unknown text is empty. The salt is secret. Without it, trying many names against the digest finds nothing. When the server deletes the name and the salt, the digest stays in the ledger and no longer leads to a person.
+
+### Digest of a computer
+
+The digest has the same form as that of a name, with these bytes:
+
+| Bytes | Content |
+| --- | --- |
+| 15 | `xgrc-device-v1` and a line feed |
+| 32 | Salt |
+| 4 + n, five times | The length in bytes and the UTF-8 text of the scope, device ID, model, serial number, and email address |
 
 ### Digest of the statement of applicability
 
@@ -418,6 +462,7 @@ A ZIP file with these entries. All are required, except that `files/…` appears
 | `catalog/…` | The exact rules used for the statuses |
 | `files/…` | The files of policies and uploaded files. The filename is the SHA-256 of the content, without an extension. Every file that a record refers to is present unless it was erased, and no other |
 | `profiles.json` | The names of accounts |
+| `devices.json` | The serial numbers and users of computers |
 | `names.json` | The names of uploaded files |
 | `texts.json` | The private texts |
 | `index.html` | A page to read the package without tools |
@@ -442,6 +487,22 @@ The manifest lists the status of each control, and of each requirement in the fr
 ```
 
 Each account appears once at most, and must be in the newest answer of a counting source. Its digest must equal `profileDigest` there. Otherwise a verifier rejects the package. Accounts without a name are allowed and counted, because a name can be erased. The names of erased people stay out of the file.
+
+`devices.json` follows the same rules for computers:
+
+```json
+{
+  "devices": [
+    {
+      "device": { "scope": "fleet.example.com/fleet", "deviceId": "7" },
+      "model": "MacBook Air",
+      "serialNumber": "C02X1",
+      "email": "ada@example.org",
+      "salt": "<64 hex digits>"
+    }
+  ]
+}
+```
 
 `names.json` and `texts.json` have one list each, and an empty one when there is nothing:
 
@@ -469,6 +530,7 @@ These rules keep a package unambiguous:
 | Expanded size | 64 MiB plus 100 times the package size |
 | `index.html` | 512 MiB |
 | `profiles.json` | 128 MiB, 200,000 names, and 1,024 characters in each text |
+| `devices.json` | 128 MiB, 200,000 computers, and 1,024 characters in each text |
 | Accounts in the newest answers | 200,000 |
 | `checkpoints.jsonl` | 20,000 lines |
 | Observations with documents | 4 million |

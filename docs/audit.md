@@ -36,7 +36,7 @@ The page `index.html` in the package shows the same statuses for a browser. `xgr
 Read these parts of the report yourself:
 
 - **Look at this** has findings that need an explanation, such as changed rules or a source that waits with failures. An honest company can have them too, so ask about each line.
-- **People and their accounts** lists people who left and can still get in, and accounts that nobody answers for. It also lists computers that did not come back.
+- **People and their accounts** lists people who left and can still get in, and accounts that nobody answers for. It also lists computers that did not come back, and computers in a device management tool that belong to nobody.
 - **Frameworks not in use** lists the ones without results, and who stopped them.
 - **High risks** shows what the company decided, whether a plan is late, and whether working controls really lower the risk.
 - **Who answers for what** counts what has no owner. Add `--json` to see each owner, and "done by" when it is somebody else.
@@ -107,6 +107,8 @@ One person at the company may say whose account it is when it belonged to nobody
 ### What nobody can see in a package
 
 - **Somebody who left without anybody noticing.** XGRC learns it when a directory closes an account or the company marks it. Compare a few people who left with the payroll.
+- **A laptop that the device management tool doesn't know.** Compare the list with what the company bought. The report counts private computers that the
+  collector left out, so ask about a high number.
 - **An account in a service without a collector.** Ask which services the company uses. An access review only has a file or a link for them.
 - **An incident that nobody reported.** The list has only what somebody wrote down. Compare it with support requests, outages, and messages from cloud providers.
 - **Wrong times in an incident.** The company writes them itself. The ledger proves only when it wrote them.

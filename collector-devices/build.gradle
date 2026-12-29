@@ -1,0 +1,47 @@
+plugins {
+    id 'application'
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    implementation project(':collector')
+
+    testFixturesApi project(':collector')
+    testFixturesApi 'org.junit.jupiter:junit-jupiter-api'
+    testFixturesImplementation 'org.testcontainers:testcontainers'
+
+    testImplementation project(':assessment')
+    testImplementation testFixtures(project(':collector'))
+    testImplementation testFixtures(project(':connection'))
+    testImplementation testFixtures(project(':contract'))
+}
+
+application {
+    applicationName = 'collector-devices'
+    mainClass = 'org.exploit.xgrc.collector.devices.Application'
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}
+
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'fleet' }
+}
+
+tasks.register('fleetTest', Test) {
+    group = 'verification'
+    description = 'Reads a real Fleet server in a container with laptops that give fixed answers. Needs Docker.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'fleet' }
+    outputs.upToDateWhen { false }
+
+    if (System.getProperty('os.name').startsWith('Mac')) {
+        def colima = "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
+        environment 'DOCKER_HOST', System.getenv('DOCKER_HOST') ?: colima
+        environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE',
+                System.getenv('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE') ?: '/var/run/docker.sock'
+        environment 'TESTCONTAINERS_HOST_OVERRIDE', System.getenv('TESTCONTAINERS_HOST_OVERRIDE') ?: '127.0.0.1'
+    }
+}

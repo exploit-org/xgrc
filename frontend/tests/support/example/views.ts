@@ -27,6 +27,7 @@ import type {
   PersonDetail,
   PersonSummary,
   ProposalView,
+  ReadComputer,
   RequirementDetail,
   RequirementReference,
   RequirementSummary,
@@ -57,8 +58,8 @@ import { addDays, addMonths, isOver, toDay } from '../../../src/util/calendar.ts
 import { isAboveLimit } from '../../../src/util/rating.ts';
 import { statementsOf } from '../../../src/util/policy-text.ts';
 import { AREAS, CHECKS, controlOf, DATA_TEMPLATES, fixesFor, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
-import { VENDOR_SUGGESTIONS } from './data.ts';
-import { HOUR, type Repaired, type StoredAsset, type StoredCompletion } from './Company.ts';
+import { READ_COMPUTERS, VENDOR_SUGGESTIONS } from './data.ts';
+import { DAY, HOUR, type Repaired, type StoredAsset, type StoredCompletion } from './Company.ts';
 import { gapsOf, recoveryOf, restoreTargets } from './recovery.ts';
 import { ReviewViews } from './reviewViews.ts';
 import { WorkViews } from './workViews.ts';
@@ -593,11 +594,38 @@ export class Views {
 
     if (!summary) throw new Rejection(404, 'PERSON_NOT_FOUND', 'There is no such person');
 
-    return { summary, owns: this.owned(id), findings: this.states.findings().filter(({ owner }) => owner?.personId === id), tasks: this.tasks(null).filter(({ owner }) => owner?.personId === id), waiting: this.states.waitingFor('PERSON', id), responsibilities: this.responsibilitiesOf(id), computers: this.computers().filter(({ holder, returnedOn }) => holder?.personId === id && returnedOn === null) };
+    return { summary, owns: this.owned(id), findings: this.states.findings().filter(({ owner }) => owner?.personId === id), tasks: this.tasks(null).filter(({ owner }) => owner?.personId === id), waiting: this.states.waitingFor('PERSON', id), responsibilities: this.responsibilitiesOf(id), computers: this.computers().filter(({ holder, returnedOn }) => holder?.personId === id && returnedOn === null), readComputers: this.readComputers().filter(({ computerId, person }) => computerId === null && person?.personId === id) };
   }
 
   computers(): readonly Computer[] {
     return [...this.company.computers.values()].map((computer) => ({ ...computer, holderWorksHere: computer.holder === null || (this.company.people.get(computer.holder?.personId ?? '')?.active ?? true) }));
+  }
+
+  /** Joined by the serial number and the address, as the server does it. */
+  readComputers(): readonly ReadComputer[] {
+    const records = [...this.company.computers.values()];
+    const people = this.people();
+
+    return READ_COMPUTERS.map(({ number, model, serialNumber, email, silentDays = 0, reading }) => {
+      const record = records.find((computer) => computer.serialNumber === serialNumber);
+      const person = people.find((item) => item.email === email);
+      const lastContactAt = new Date(this.now - silentDays * DAY - HOUR).toISOString();
+      const isFromBefore = record !== undefined && (record.wipedOn ?? record.returnedOn ?? record.issuedOn ?? '') >= toDay(Date.parse(lastContactAt));
+
+      return {
+        id: `read-${number}`,
+        computerId: record?.id ?? null,
+        model,
+        serialNumber,
+        person: person ? { personId: person.id, subject: null, name: person.name } : null,
+        email,
+        personWorksHere: isFromBefore || (person?.active ?? true),
+        assigned: record !== undefined || person !== undefined,
+        named: true,
+        recordable: true,
+        readings: [{ sourceId: 'fleet', tool: 'Fleet', platform: 'macos', osVersion: 'macOS 15.2', osAccepted: 'yes', diskEncryption: 'on', screenLock: 'on', lastContactAt, silent: silentDays > 30, ...reading }]
+      };
+    });
   }
 
   accounts(): Accounts {

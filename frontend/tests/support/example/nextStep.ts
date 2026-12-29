@@ -8,7 +8,7 @@ type Behind = { readonly states: States; readonly sources: readonly Source[]; re
 const MOST_ITEMS = 100;
 const RESTORE = 'continuity.restore';
 const RESTORE_TEST = 'restore-test';
-const KINDS = ['aws', 'azure', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'] as const;
+const KINDS = ['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'] as const;
 /** Who has one of these does not have to hear about the others. */
 const ALTERNATIVES: readonly (readonly string[])[] = [['aws', 'azure', 'gcp', 'oci'], ['github', 'gitlab']];
 const EMPTY: NextStep = { kind: 'WORKS', fixes: [], care: null, items: [], itemCount: 0, task: null, taskTemplate: null, policy: null, policyTemplateId: null, policyTopic: null, sources: [] };

@@ -11,6 +11,7 @@ dependencies {
     implementation 'software.amazon.awssdk:url-connection-client'
 
     testImplementation project(':assessment')
+    testImplementation testFixtures(project(':collector'))
     testImplementation testFixtures(project(':connection'))
     testImplementation testFixtures(project(':contract'))
     testImplementation 'org.testcontainers:testcontainers'

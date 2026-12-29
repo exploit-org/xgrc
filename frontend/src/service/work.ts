@@ -21,6 +21,8 @@ export async function perform(call: WorkCall): Promise<Outcome> {
   switch (call.operation) {
     case 'addAssets':
       return outcomeOf(await record('POST', itemPath(API.systems, call.systemId, 'assets'), systemDetail, call.body));
+    case 'createComputer':
+      return outcomeOf(await record('POST', API.computers, computer, call.body));
     case 'changeComputer':
       return outcomeOf(await record('PUT', itemPath(API.computers, call.computerId), computer, call.body));
     case 'startAccessReview':

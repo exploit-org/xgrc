@@ -1,0 +1,34 @@
+# What a tool that manages laptops knows about them, such as Fleet, Microsoft Intune, or Jamf Pro. Only laptops and desktops of the company. Serial numbers and users travel separately and never enter the ledger.
+facts:
+  - id: devices.computers
+    title: Laptops and desktops of the company in a device management tool
+    devices: true
+    asset: { type: account, by: scope }
+    attributes: { platform: string, osVersion: string, osAccepted: string, diskEncryption: string, screenLock: string, lastContactAt: string, profileDigest: string }
+  # The four facts below leave out a computer whose value the tool doesn't know. Then the answer is incomplete.
+  - id: devices.disk-encryption
+    title: Disk encryption of laptops and desktops
+    asset: { type: account, by: scope }
+    attributes:
+      platform: string
+      enabled: boolean
+  - id: devices.screen-lock
+    title: Automatic screen lock of laptops and desktops
+    asset: { type: account, by: scope }
+    attributes:
+      platform: string
+      enabled: boolean
+  - id: devices.os-version
+    title: Operating systems of laptops and desktops
+    asset: { type: account, by: scope }
+    attributes:
+      platform: string
+      version: string
+      # The company set a rule in the tool, and the tool says that this computer meets it.
+      accepted: boolean
+  - id: devices.contact
+    title: Last contact of laptops and desktops with the tool
+    asset: { type: account, by: scope }
+    attributes:
+      platform: string
+      lastContactAt: timestamp

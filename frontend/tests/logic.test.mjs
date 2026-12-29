@@ -103,6 +103,7 @@ test('a long cloud name becomes short, and a sentence stays whole', () => {
   assert.equal(shortName('acme/web and 2 more'), 'web and 2 more');
   assert.equal(shortName('/boot/'), 'boot/');
   assert.equal(shortName('staff@id.acme.example:8443'), 'staff@id.acme.example:8443');
+  assert.equal(shortName('fleet.acme.example:8080'), 'fleet.acme.example:8080');
   assert.equal(shortName('arn:aws:sns:eu-west-1:123:4567'), '4567');
 });
 

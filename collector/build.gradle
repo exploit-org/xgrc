@@ -1,7 +1,16 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
 dependencies {
     api project(':catalog')
     api project(':connection')
+    // JSON of providers whose lists are only read.
+    api 'com.fasterxml.jackson.core:jackson-databind'
 
+    testFixturesImplementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testImplementation testFixtures(project(':connection'))
     testImplementation testFixtures(project(':contract'))
 }
 

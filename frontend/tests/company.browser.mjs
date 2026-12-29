@@ -383,13 +383,18 @@ test('a laptop goes to the next person only after it has come back and is wiped'
   const next = (name) => page.evaluate(`([...document.querySelectorAll('.page .computers .button.small')].find((item) => item.textContent.startsWith(${JSON.stringify(name)})).click(), true)`);
   const save = () => page.evaluate(`(document.querySelector('.computers .box .button-main').click(), true)`);
 
-  await page.until(`${text('.computers')}.includes('has left, not returned')`);
+  await page.until(`${text('.computers')}.includes('has left, not returned') && document.querySelectorAll('.computers .button.small').length === 2`);
   await next('Returned');
+  await save();
+  await page.until(`document.querySelectorAll('.computers .button.small').length === 1 && !${text('.computers')}.includes('C01K9')`);
+  // Nobody has recorded this one. Fleet knows its model and its serial number.
+  await next('Returned');
+  assert.equal(await page.evaluate(`document.querySelectorAll('.computers .box input').length`), 1);
   await save();
   await page.until(`!document.querySelector('.computers')`);
 
   await go(page, '/assets?tab=computers');
-  await page.until(`${line('C01K9')}?.textContent.includes('not wiped')`);
+  await page.until(`${line('C01K9')}?.textContent.includes('not wiped') && ${line('C02Q8')}.textContent.includes('not wiped')`);
   await page.evaluate(`([...${line('C01K9')}.querySelectorAll('button')].at(-1).click(), true)`);
   await save();
   await page.until(`${line('C01K9')}.textContent.includes('Available, wiped')`);
@@ -401,6 +406,20 @@ test('a laptop goes to the next person only after it has come back and is wiped'
   await pick(page, 'Assigned to', 'Emma');
   await save();
   await page.until(`${line('C01K9')}.textContent.includes('Emma Fischer')`);
+  await assertClean(page, origin);
+});
+
+test('a laptop from the tool shows what to repair, and one without a person gets one', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/assets?tab=computers');
+
+  await page.until(`${line('PF7T')}?.textContent.includes('disk not encrypted')`);
+  assert.equal(await page.evaluate(`[...${line('PF7T')}.querySelectorAll('a')].find((item) => item.textContent === 'disk not encrypted').pathname`), '/controls/devices.disk-encryption');
+  assert.equal(await page.evaluate(`${line('C02M4')}.querySelector('button') === null`), true, 'nobody has to record a laptop that is fine');
+  await page.evaluate(`(${line('DL44')}.querySelector('button').click(), true)`);
+  await page.until(`!!document.querySelector('.computers .picker input')`);
+  await pick(page, 'Assigned to', 'Emma');
+  await page.evaluate(`(document.querySelector('.computers .box .button-main').click(), true)`);
+  await page.until(`${line('DL44')}.textContent.includes('Emma Fischer since')`);
   await assertClean(page, origin);
 });
 

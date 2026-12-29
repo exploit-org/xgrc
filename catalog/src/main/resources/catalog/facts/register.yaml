@@ -72,13 +72,23 @@ facts:
     attributes:
       # Somebody wrote down what the account is for and who answers for it.
       owned: boolean
+  # Computers that people recorded, and those that a device management tool knows. One with both is one computer.
   - id: register.computers
     title: Computers of the company
     attributes:
-      # Also true while nobody has it. False when the person left or has no record.
+      # Also true while nobody has it. False when the person left, or when somebody recorded a person without a record.
       holderWorksHere: boolean
+  # The same computers. Only a person can say that one came back or was wiped, so both are false without a record.
+  - id: register.computer-returns
+    title: Return and wiping of the computers
+    attributes:
       returned: boolean
       wiped: boolean
+  - id: register.computer-holders
+    title: Computers that a device management tool knows
+    attributes:
+      # The tool names a person whom a company directory knows, or somebody recorded who has it or that it is in stock.
+      assigned: boolean
   - id: register.incident-reports
     title: Reports without an assessment, and those assessed in the last 12 months
     attributes:

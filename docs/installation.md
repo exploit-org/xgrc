@@ -73,14 +73,14 @@ A person appears in the list of people at the first sign-in, or as soon as you c
 
 ## Connect a source
 
-A source is an AWS account, an Azure tenant, a Google Cloud organization, an Oracle Cloud tenancy, a company directory, a GitHub organization, a GitLab group, or a Linux host. Its collector creates a signing key, and the private part stays with the collector.
+A source is an AWS account, an Azure tenant, a Google Cloud organization, an Oracle Cloud tenancy, a company directory, a GitHub organization, a GitLab group, a device management tool, or a Linux host. Its collector creates a signing key, and the private part stays with the collector.
 
 1. As an administrator, open **Assets > Sources**, select **+ Source**, and choose the source. **Download invite.txt** creates an invitation. The code in it works once and for one hour.
 2. Use the invitation as the page of your collector describes:
 
    - [AWS](../deploy/aws/README.md), [Azure](../deploy/azure/README.md), and [Google Cloud](../deploy/gcp/README.md). Terraform passes the code to the collector, which runs `enroll` at its first start.
    - [Oracle Cloud](../deploy/oci/README.md). You save the code in a private bucket. The collector reads it there and runs `enroll` at its first start.
-   - [Company directory](../deploy/directory/README.md), [GitHub](../deploy/github/README.md), and [GitLab](../deploy/gitlab/README.md). You run `enroll` once in the container.
+   - [Company directory](../deploy/directory/README.md), [GitHub](../deploy/github/README.md), [GitLab](../deploy/gitlab/README.md), and [laptops](../deploy/devices/README.md). You run `enroll` once in the container.
    - [Linux](../deploy/linux/README.md). You run `enroll` once on each host, with an invitation for each.
 
 3. Compare the server key ID that the collector prints with the one from `setup.sh`. If they differ, the collector talks to another server. Revoke the source.
@@ -152,4 +152,4 @@ The Compose file has four more settings: `XGRC_LISTEN` is the address on the mac
 - **Timestamps.** Without a timestamp authority, everything works, and the verifier reports that no outside party confirmed the time.
 - **Database.** Back it up as usual, and keep backups only as long as you need them, because they still have [deleted content](personal-data.md#copies-that-remain). The server connects as a role without superuser rights.
 - **Uploaded documents.** The server reads the text of a PDF or Word file in a separate process. This process gets 256 MB of memory and stops after 20 seconds. It doesn't see any password. Leave 512 MB free next to the server, because uploads can overlap.
-- **Network.** The server needs connections only to PostgreSQL, the identity provider, and the timestamp authority. Block the rest. Collectors use `/v1/enrollment`, `/v1/observations`, and `/v1/account-profiles`. Keep them inside your network or behind a VPN, because anyone who reaches them can keep the server busy.
+- **Network.** The server needs connections only to PostgreSQL, the identity provider, and the timestamp authority. Block the rest. Collectors use `/v1/enrollment`, `/v1/observations`, `/v1/account-profiles`, and `/v1/device-profiles`. Keep them inside your network or behind a VPN, because anyone who reaches them can keep the server busy.

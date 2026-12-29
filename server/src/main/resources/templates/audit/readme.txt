@@ -32,6 +32,7 @@ FILES
   checkpoints.jsonl   Signed states of the ledger, with external timestamps when they were available
   catalog/            The exact rules behind the statuses
   profiles.json       The names of accounts
+  devices.json        The serial numbers and users of computers
   names.json          The names of uploaded files
   texts.json          Private texts that are not in the ledger, such as notes about an incident
   files/              Policies that are files and uploaded files, named by their SHA-256. Present only when there are any

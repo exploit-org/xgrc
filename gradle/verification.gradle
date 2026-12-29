@@ -2,11 +2,15 @@ def dockerSocket = System.getenv('DOCKER_HOST') ?: System.getProperty('os.name')
         ? "unix://${System.getProperty('user.home')}/.colima/default/docker.sock"
         : null
 
+// Images with another tag leave an installation on this machine alone: -PimageTag=test
+rootProject.ext.imageTag = findProperty('imageTag') ?: version
+
 def images = [
         server                : 'quarkusBuild',
         cli                   : 'installDist',
         'collector-aws'       : 'installDist',
         'collector-azure'     : 'installDist',
+        'collector-devices'   : 'installDist',
         'collector-directory' : 'installDist',
         'collector-gcp'       : 'installDist',
         'collector-github'    : 'installDist',
@@ -22,7 +26,7 @@ def imageTasks = images.collect { module, packageTask ->
         description = "Builds the container image xgrc/${module}."
         dependsOn ":${module}:${packageTask}"
         commandLine 'docker', 'build', '--quiet', '--file', "${module}/src/main/docker/Dockerfile.jvm",
-                '--tag', "xgrc/${module}:${version}", '.'
+                '--tag', "xgrc/${module}:${imageTag}", '.'
 
         if (dockerSocket != null)
             environment 'DOCKER_HOST', dockerSocket
@@ -92,7 +96,7 @@ tasks.register('releaseGate') {
     description = 'Runs all checks, builds the images and tests them together.'
     dependsOn subprojects.collect { "${it.path}:check" }
     dependsOn frontendTasks
-    dependsOn 'docsLint', 'images', ':collector-aws:flociTest', ':collector-azure:flociTest', ':collector-gcp:flociTest', ':collector-oci:flociTest', ':collector-directory:keycloakTest'
+    dependsOn 'docsLint', 'images', ':collector-aws:flociTest', ':collector-azure:flociTest', ':collector-gcp:flociTest', ':collector-oci:flociTest', ':collector-devices:fleetTest', ':collector-directory:keycloakTest'
     dependsOn ':collector-linux:linuxTest'
     dependsOn ':integration-tests:functional:test'
 }

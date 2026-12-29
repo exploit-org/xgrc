@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
-import { AWS_LIST_COMPLETE_MS, DIRECTORY, EXAMPLE_SOURCE_IDS, INVITATION_FILE, SOURCE_ID_PATTERN, isPeopleSetup, kindOf, MODULE_SETUPS, SETUPS, type Setup } from '../../constant/collector.ts';
+import { AWS_LIST_COMPLETE_MS, EXAMPLE_SOURCE_IDS, INVITATION_FILE, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, SETUPS, type Setup } from '../../constant/collector.ts';
 import { createdInvitation, invitation, source, type Source } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { router } from '../../service/navigation.ts';
@@ -20,6 +20,7 @@ import { FormFailure } from '../form/Form.tsx';
 import { Choices } from '../source/Choices.tsx';
 import { Admission } from '../source/Admission.tsx';
 import { FoundAssets } from '../source/FoundAssets.tsx';
+import { FoundComputers } from '../source/FoundComputers.tsx';
 import { FoundPeople } from '../source/FoundPeople.tsx';
 import { RunStep } from '../source/RunStep.tsx';
 import { Step } from '../source/Step.tsx';
@@ -34,7 +35,7 @@ export function ConnectPage({ kind: name, sourceId }: ConnectPageProps) {
   const sources = useResource(API.sources, SOURCES);
   const kind = SETUPS.find((item) => item === name);
 
-  if (!kind) return <Choices onlyPeople={name === DIRECTORY} />;
+  if (!kind) return <Choices only={name} />;
 
   return <Answer state={sources}>{(all) => <Steps key={kind} kind={kind} sourceId={sourceId} sources={all} onAsk={sources.reload} />}</Answer>;
 }
@@ -51,6 +52,7 @@ function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
   const running = waiting && !expired;
   const counts = known?.state === 'COUNTS';
   const forPeople = isPeopleSetup(kind);
+  const forDevices = isDeviceSetup(kind);
   const serverKeyId = invitations.data?.find((item) => item.sourceId === sourceId)?.serverKeyId ?? '';
 
   usePolling(running, () => {
@@ -73,9 +75,10 @@ function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
           {connected && known.waiting && <WaitingBox waiting={known.waiting} locked />}
         </Step>
         {office && counts && forPeople && <FoundPeople />}
-        {office && counts && !forPeople && <FoundAssets sourceId={sourceId} growing={kind === 'aws' && Date.now() - Date.parse(known.registeredAt) < AWS_LIST_COMPLETE_MS} />}
+        {office && counts && forDevices && <FoundComputers />}
+        {office && counts && !forPeople && !forDevices && <FoundAssets sourceId={sourceId} growing={kind === 'aws' && Date.now() - Date.parse(known.registeredAt) < AWS_LIST_COMPLETE_MS} />}
         {office && !counts && (
-          <Step number={4} state="later" title={forPeople ? text.connect.lookPeople : text.connect.look}>
+          <Step number={4} state="later" title={forDevices ? text.connect.lookDevices : forPeople ? text.connect.lookPeople : text.connect.look}>
             {null}
           </Step>
         )}

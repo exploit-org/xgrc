@@ -61,3 +61,5 @@ tenancy
 Bea
 subservice
 [Oo]ffboard
+Intune
+Jamf

@@ -163,7 +163,7 @@ has left, nobody can, until there is another one.
 | Say whose account it is, when it belonged to nobody | Lead or the owner of People | Nobody |
 | Take an account away from a person, or say that a program or several people use it | Lead or the owner of People | Approver |
 | Hand an item to somebody else | Lead or owner | The new owner |
-| Record that a laptop came back or was wiped | Lead or the owner of People | Nobody |
+| Record that a laptop came back or was wiped, also when only a device management tool knows it | Lead or the owner of People | Nobody |
 | Add a laptop or change its details | Lead | Nobody |
 | **Access reviews** | | |
 | Start and close a review, and choose the reviewers | Lead | Nobody |

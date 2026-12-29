@@ -134,11 +134,13 @@ have access to the server.
 
 ## Personal data
 
-The ledger is permanent, so it has numbers and digests in place of names from your directories, private
-texts, and files. The content is in separate tables and can be deleted. The names of people in decisions
+The ledger is permanent, so it has numbers and digests in place of names from your directories, serial
+numbers from your device management tool, private texts, and files. The content is in separate tables and can be deleted. The names of people in decisions
 that they made stay in the ledger. See [Files and personal data](personal-data.md).
 
 About people, the directory collectors drop phone numbers, addresses, birth dates, photos, and IP addresses.
+The laptop collector drops the name of the computer and its network addresses. It doesn't request apps, browser data, files,
+locations, or recovery keys.
 XGRC sends nothing to its authors.
 
 ## What XGRC can't show

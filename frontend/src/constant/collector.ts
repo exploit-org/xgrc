@@ -5,20 +5,26 @@ import type { IconName } from './icons.ts';
 export const THING_SETUPS = ['aws', 'azure', 'gcp', 'oci', 'github', 'gitlab', 'linux'] as const;
 /** What people sign in through. One program reads all of them. */
 export const PEOPLE_SETUPS = ['google', 'microsoft', 'keycloak', 'aws-people'] as const;
-export const SETUPS = [...THING_SETUPS, ...PEOPLE_SETUPS] as const;
+/** What the company manages its laptops with. One program reads all of them. */
+export const DEVICE_SETUPS = ['fleet', 'intune', 'jamf'] as const;
+export const SETUPS = [...THING_SETUPS, ...PEOPLE_SETUPS, ...DEVICE_SETUPS] as const;
 export type Setup = (typeof SETUPS)[number];
 type PeopleSetup = (typeof PEOPLE_SETUPS)[number];
+type DeviceSetup = (typeof DEVICE_SETUPS)[number];
 
-export const SETUP_ICONS: Readonly<Record<Setup, IconName>> = { aws: 'amazon', azure: 'microsoft', gcp: 'google', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'amazon' };
+export const SETUP_ICONS: Readonly<Record<Setup, IconName>> = { aws: 'amazon', azure: 'microsoft', gcp: 'google', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'amazon', fleet: 'laptop', intune: 'microsoft', jamf: 'laptop' };
 
-/** The kind of all of these sources. */
+/** The kind of all sources that people sign in through. */
 export const DIRECTORY = 'directory';
+/** The kind of all tools that manage laptops. */
+export const DEVICES = 'devices';
 
 export const SOURCE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}$/;
 export const INVITATION_FILE = 'invite.txt';
+const DEVICES_IMAGE = 'xgrc-collector-devices';
 
 /**
- * The commands of deploy/{aws,azure,directory,gcp,github,gitlab,linux,oci}/README.md. The code comes from the file, because a code in the command
+ * The commands of deploy/{aws,azure,devices,directory,gcp,github,gitlab,linux,oci}/README.md. The code comes from the file, because a code in the command
  * line stays in the history of the shell and other processes can see it.
  */
 export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonly string[]>> = {
@@ -38,7 +44,10 @@ export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonl
   google: directoryCommands('google'),
   microsoft: directoryCommands('entra'),
   keycloak: directoryCommands('keycloak'),
-  'aws-people': directoryCommands('aws')
+  'aws-people': directoryCommands('aws'),
+  fleet: containerCommands('collector-fleet', DEVICES_IMAGE),
+  intune: containerCommands('collector-intune', DEVICES_IMAGE),
+  jamf: containerCommands('collector-jamf', DEVICES_IMAGE)
 };
 
 /** In the directory with the module of the cloud. */
@@ -83,6 +92,11 @@ function directorySettings(provider: DirectoryProvider, settings: readonly strin
   return containerSettings(`collector-${provider}`, [`XGRC_DIRECTORY_PROVIDER=${provider}`, ...settings]);
 }
 
+/** The words of XGRC_DEVICES_PROVIDER are the names of the setups. */
+function deviceSettings(provider: DeviceSetup, settings: readonly string[]): SettingsFile {
+  return containerSettings(`collector-${provider}`, [`XGRC_DEVICES_PROVIDER=${provider}`, ...settings]);
+}
+
 function containerSettings(name: string, settings: readonly string[]): SettingsFile {
   return { name: `${name}.env`, place: '/etc/xgrc', content: () => [`XGRC_KEY_FILE=/etc/xgrc/${name}.key`, ...settings, ''].join('\n') };
 }
@@ -97,15 +111,33 @@ export const SETTINGS_FILES: Partial<Record<Setup, SettingsFile>> = {
   google: directorySettings('google', ['XGRC_GOOGLE_CUSTOMER_ID=<customer>', 'XGRC_GOOGLE_KEY_FILE=/etc/xgrc/google.json']),
   microsoft: directorySettings('entra', ['XGRC_ENTRA_TENANT_ID=<tenant>', 'XGRC_ENTRA_CLIENT_ID=<application>', 'XGRC_ENTRA_CERTIFICATE_FILE=/etc/xgrc/entra.crt', 'XGRC_ENTRA_KEY_FILE=/etc/xgrc/entra.key']),
   keycloak: directorySettings('keycloak', ['XGRC_KEYCLOAK_URL=<https://your-keycloak>', 'XGRC_KEYCLOAK_REALM=<realm>', 'XGRC_KEYCLOAK_CLIENT_ID=xgrc-directory', 'XGRC_KEYCLOAK_CLIENT_SECRET_FILE=/etc/xgrc/keycloak-secret']),
-  'aws-people': directorySettings('aws', ['XGRC_AWS_REGION=<region>'])
+  'aws-people': directorySettings('aws', ['XGRC_AWS_REGION=<region>']),
+  fleet: deviceSettings('fleet', [
+    'XGRC_FLEET_URL=<https://your-fleet>',
+    'XGRC_FLEET_TOKEN_FILE=/etc/xgrc/fleet-token',
+    '',
+    '# Remove the # to use one of these. The number is at the end of the address of the policy or label in Fleet',
+    '#XGRC_FLEET_SCREEN_LOCK_POLICY=<policy>',
+    '#XGRC_FLEET_OS_POLICY=<policy>',
+    '# Only laptops with this label, if Fleet manages servers too',
+    '#XGRC_FLEET_LABEL=<label>'
+  ]),
+  intune: deviceSettings('intune', ['XGRC_ENTRA_TENANT_ID=<tenant>', 'XGRC_ENTRA_CLIENT_ID=<application>', 'XGRC_ENTRA_CERTIFICATE_FILE=/etc/xgrc/intune.crt', 'XGRC_ENTRA_KEY_FILE=/etc/xgrc/intune.key']),
+  jamf: deviceSettings('jamf', ['XGRC_JAMF_URL=<https://your-company.jamfcloud.com>', 'XGRC_JAMF_CLIENT_ID=<client>', 'XGRC_JAMF_CLIENT_SECRET_FILE=/etc/xgrc/jamf-secret'])
 };
 
 export function isPeopleSetup(setup: Setup): setup is PeopleSetup {
   return PEOPLE_SETUPS.some((item) => item === setup);
 }
 
+export function isDeviceSetup(setup: Setup): setup is DeviceSetup {
+  return DEVICE_SETUPS.some((item) => item === setup);
+}
+
 /** The kind of source that the server knows. */
 export function kindOf(setup: Setup): NewInvitation['kind'] {
+  if (isDeviceSetup(setup)) return DEVICES;
+
   return isPeopleSetup(setup) ? DIRECTORY : setup;
 }
 
@@ -113,7 +145,7 @@ export function guidePath(setup: Setup): string {
   return `deploy/${kindOf(setup)}/README.md`;
 }
 
-export const EXAMPLE_SOURCE_IDS: Readonly<Record<Setup, string>> = { aws: 'aws', azure: 'azure', gcp: 'google-cloud', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle-cloud', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'aws-people' };
+export const EXAMPLE_SOURCE_IDS: Readonly<Record<Setup, string>> = { aws: 'aws', azure: 'azure', gcp: 'google-cloud', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle-cloud', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'aws-people', fleet: 'fleet', intune: 'intune', jamf: 'jamf' };
 
 /** The options of VerifyCommand.java. */
 export const VERIFY_COMMAND = {

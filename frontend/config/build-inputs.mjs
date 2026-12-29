@@ -16,10 +16,12 @@ const COLLECTOR = 'src/main/java/org/exploit/xgrc/collector';
 /** Every code with which a collector says why it could not read everything. */
 export const REASON_FILES = [
   `collector/${COLLECTOR}/constant/IncompleteReason.java`,
+  `collector/${COLLECTOR}/constant/ProviderReason.java`,
   ...[
     ['aws', 'ExplorerReason'],
     ['aws', 'GapReason'],
     ['azure', 'AzureReason'],
+    ['devices', 'DeviceReason'],
     ['directory', 'DirectoryReason'],
     ['directory', 'EntraConstants'],
     ['directory', 'GoogleConstants'],
@@ -36,7 +38,7 @@ const PROJECT_INPUTS = [
   ...REASON_FILES,
   'catalog/src/main/resources/catalog',
   ...['aws', 'azure', 'gcp', 'oci'].map((cloud) => `deploy/${cloud}/variables.tf`),
-  ...['aws', 'azure', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
+  ...['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
 ];
 const ENV_FILE = /(?:^|\/)\.env(?:\.|$)/;
 
