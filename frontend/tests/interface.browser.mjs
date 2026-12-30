@@ -695,7 +695,7 @@ test('the page of an application says what it has, how its controls are, and whe
 test('a list that nobody can read shows on the source, on its application and as one item of work', TIMEOUT, async (t) => {
   for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
     const { page, origin } = await site(t, '/sources', 'company', size);
-    const step = /People who work in the CRM \(Customer CRM crm\.tinybarge\.example\): [\s\S]*\(secondFactor\)\. It must be on, off, or unknown/;
+    const step = /People who work in the CRM \(Customer CRM crm\.tinybarge\.example\): The developer of the application has to correct the field secondFactor\. It must be on, off, or unknown/;
 
     await page.until(`${line('Customer CRM')}?.textContent.includes('incomplete, ')`);
     assert.equal(await page.evaluate(`${line('Customer CRM')}.querySelector('.square').dataset.color`), 'wait', 'It is not green');

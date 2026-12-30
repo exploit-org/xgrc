@@ -95,7 +95,7 @@ Never pass the code as an argument, because other processes can see it. `enroll`
 
 ### Lists that a source can't read
 
-A source can work and still miss a list, such as the accounts of an application. XGRC then shows this in the same words in three places:
+A source can work and still miss a list, such as the accounts of an application. XGRC then shows it in three places:
 
 - **Assets > Sources**: the source is yellow, with each list and the reason.
 - The page of the application, if it is one.

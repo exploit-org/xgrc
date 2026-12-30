@@ -86,7 +86,7 @@ test('every reason that a guide explains has words on the page too', () => {
 });
 
 test('the field of an application stands behind the sentence, and only as text', () => {
-  assert.equal(explainProblem('FIELD_UNEXPECTED onwer', words), 'The application sent a field that is not in its rules. Its developer has to remove it (onwer)');
+  assert.equal(explainProblem('FIELD_UNEXPECTED onwer', words), 'The developer of the application has to remove the field onwer');
   assert.equal(explainProblem('FIELD_UNEXPECTED ?', words), 'The application sent a field that is not in its rules. Its developer has to remove it');
   assert.equal(explainProblem('PERSONAL_DATA contact', words).endsWith('(contact)'), true);
   assert.equal(explainProblem('NOT A CODE <b>x</b>', words), 'NOT A CODE <b>x</b>');
@@ -114,7 +114,7 @@ test('a gap says which list it is, where, and what its developer has to send', (
 
   assert.equal(gap('All resources', '000000000000/global', 'VIEW_NOT_CONFIGURED'), `All resources (AWS account 000000000000, global services): ${words.codes.VIEW_NOT_CONFIGURED}`);
   assert.equal(gap('IAM users', null, 'LIST_MISSING'), `IAM users: ${words.codes.LIST_MISSING}`);
-  assert.match(gap('People', null, 'FIELD_WRONG secondFactor', 'on, off, or unknown'), /Its developer has to correct it \(secondFactor\)\. It must be on, off, or unknown$/);
+  assert.match(gap('People', null, 'FIELD_WRONG secondFactor', 'on, off, or unknown'), /The developer of the application has to correct the field secondFactor\. It must be on, off, or unknown$/);
 });
 
 test('a scope has the name that people use', () => {

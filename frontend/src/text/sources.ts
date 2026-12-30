@@ -26,6 +26,11 @@ export const sourcesText = {
       unreachable: 'The provider did not answer. Check the network of the collector',
       mustBe: (expected: string) => `It must be ${expected}`,
       other: (code: string) => `The provider sent an unexpected answer (${code}). Look into the log of the collector`,
+      fields: {
+        FIELD_MISSING: (field: string) => `The developer of the application has to add the field ${field}`,
+        FIELD_UNEXPECTED: (field: string) => `The developer of the application has to remove the field ${field}`,
+        FIELD_WRONG: (field: string) => `The developer of the application has to correct the field ${field}`
+      } as Readonly<Record<string, (field: string) => string>>,
       codes: {
         LIST_MISSING: 'It has not arrived yet. If the next read does not bring it, install the newest collector',
         LIST_OUTDATED: 'The last answer is older than two days. Look into the log of the collector',

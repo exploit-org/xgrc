@@ -5,6 +5,8 @@ type Explanations = {
   readonly unreachable: string;
   other(code: string): string;
   readonly codes: Readonly<Record<string, string>>;
+  /** For a mistake in a field with a name. */
+  readonly fields: Readonly<Record<string, (field: string) => string>>;
 };
 
 /** One word that begins with a capital is a code of a collector or of a provider, and regions can follow it. A sentence has more words. */
@@ -37,7 +39,7 @@ function explainReason(text: string, words: Explanations): string {
 
   const [, wrong, field] = WITH_FIELD.exec(reason) ?? [];
 
-  if (wrong && field) return field === '?' ? explainCode(wrong, words) : `${explainCode(wrong, words)} (${field})`;
+  if (wrong && field) return field === '?' ? explainCode(wrong, words) : (words.fields[wrong]?.(field) ?? `${explainCode(wrong, words)} (${field})`);
 
   const [, code, regions] = CODE.exec(reason) ?? [];
 
