@@ -422,9 +422,9 @@ for (const size of [DESKTOP, PHONE]) {
 
     await click(page, 'Not yours?');
     await page.until(`${title('Owners')} && !!${button('Not mine')}`);
-    await become(page, 'theo', origin);
-    await page.until(`${title('My work')} && !!document.querySelector('.area-lines')`);
-    assert.equal(await page.evaluate(`document.querySelector('.new-areas') === null`), true, 'It is said once');
+    await go(page, '/');
+    await page.until(`${title('My work')} && !!document.querySelector('.area-lines') && !document.querySelector('.new-areas')`);
+    assert.deepEqual((await read(page, '/v1/my-work')).work.newAreas, []);
     await assertClean(page, origin);
   });
 
