@@ -232,12 +232,12 @@ function ofTask(id: string, old: StoredTask | undefined, task: StoredTask): Diff
 /** One person may do what only helps. */
 function ofLinks(id: string, before: Picture, after: Picture): Difference {
   const old = before.links.get(id);
-  const { key, controlId, needed, linked, ready, reason } = after.links.get(id)!;
+  const { key, controlId, needed, linked, ready, reason, origin } = after.links.get(id)!;
   const stateOf = (link: { readonly needed: boolean; readonly linked: boolean }) => (!link.linked ? 'off' : link.needed ? 'required' : 'supporting');
   const { title } = controlOf(controlId);
   const reasons = reasonsOf([needed || old?.needed === true, 'LINK_CHANGED']);
 
-  return { keys: [`REQUIREMENT/${key}`, `LINK/${key}/${controlId}`], item: { kind: 'LINK', target: { kind: 'REQUIREMENT', id: key }, name: `${key.split('/')[1]}: ${title}`, reasons, why: newText(reason, old?.reason), changes: [{ field: 'link', from: old || ready ? stateOf(old ?? { needed, linked: true }) : null, to: stateOf({ needed, linked }) }] } };
+  return { keys: [`REQUIREMENT/${key}`, `LINK/${key}/${controlId}`], item: { kind: 'LINK', target: { kind: 'REQUIREMENT', id: key }, name: `${key.split('/')[1]}: ${title}`, reasons, why: newText(reason, old?.reason), changes: [{ field: 'link', from: old || ready ? stateOf(old ?? { needed, linked: true }) : null, to: stateOf({ needed, linked }) }, ...(origin === 'AI' && old?.origin !== 'AI' ? [{ field: 'origin', from: null, to: 'AI' }] : [])] } };
 }
 
 function ofScope(id: string, old: Company['scopes'] extends ReadonlyMap<string, infer S> ? S | undefined : never, scope: NonNullable<typeof old>, { frameworks }: Picture): Difference {

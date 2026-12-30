@@ -47,6 +47,7 @@ export const aiText = {
     removeAll: 'Remove selected',
     tooMany: (most: number) => `Up to ${most} links at once.`,
     waitsForApproval: 'Waits for approval',
+    nothingFits: (count: number) => `${plural(count, 'control', 'controls')} without a fitting requirement`,
     waiting: (count: number) => plural(count, 'suggested link', 'suggested links'),
     unlinked: (count: number, all: number) => `${count} of ${plural(all, 'control has', 'controls have')} no requirement`
   }

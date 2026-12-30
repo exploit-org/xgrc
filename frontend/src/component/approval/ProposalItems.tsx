@@ -11,6 +11,8 @@ import { Scopes } from '../source/Admission.tsx';
 
 const SOURCES = array(source);
 const DECISION = 'CONTROL_DECISION';
+/** Each link has a reason of its own, also one that only comes along. */
+const LINK = 'LINK';
 /** The same sign as in the history. */
 const NOTHING = '–';
 
@@ -52,7 +54,7 @@ export function ProposalItems({ items, limit = Infinity, named = true }: Proposa
             {(named || items.length > 1) && <h3><TargetLink target={target} name={name} /></h3>}
             {!isShared && <p class="effect">{asSentence(sentenceOf({ kind, reasons, changes }))}</p>}
             {kind === 'SOURCE_ADMISSION' && target ? <ReadBySource id={target.id} /> : shown.length > 0 && <Changes changes={shown} />}
-            {why && reasons.length > 0 && <blockquote>{why}</blockquote>}
+            {why && (reasons.length > 0 || kind === LINK) && <blockquote>{why}</blockquote>}
             {lacksReason({ kind, target, name, reasons, why, changes }) && <p class="dim">{words.noReason}</p>}
           </div>
         );

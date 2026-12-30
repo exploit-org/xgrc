@@ -65,13 +65,14 @@ test('the lead corrects what an AI suggests and sends it, and a second person se
     assert.ok(proposal, JSON.stringify(waiting.map(({ items }) => items.map(({ kind }) => kind))));
     // Sending one of them again would replace the whole proposal.
     await page.until(`${text('.suggested')}.includes('Waits for approval')`);
-    assert.equal(await page.evaluate(`document.querySelectorAll('.suggested input[type=checkbox]').length`), 0);
+    assert.equal(await page.evaluate(`document.querySelectorAll('.suggested :is(input, textarea)').length`), 0);
 
     // The link that an AI gives to the approver.
     await become(page, 'anna', origin);
     await page.navigate(`${origin}/approvals?proposal=${proposal.id}`);
     await page.until(`document.querySelector('.proposal[data-marked]')?.dataset.proposal === ${JSON.stringify(proposal.id)}`);
     assert.ok(await page.evaluate(`${text('.proposal[data-marked]')}.includes('Only what is gone cannot leak')`));
+    assert.ok(await page.evaluate(`${text('.proposal[data-marked]')}.includes('Suggested byAI')`));
     await assertClean(page, origin);
   }
 });

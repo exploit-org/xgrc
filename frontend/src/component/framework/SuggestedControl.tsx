@@ -50,7 +50,7 @@ function Suggested({ draft, edit, marked, onMark, onEdit }: SuggestedProps) {
         <p>
           <Link to={pathOf('requirements', { id: frameworkId, part: requirementId })}>{name}</Link> {summary}
         </p>
-        {open ? (
+        {open && marked !== null ? (
           <div class="form">
             <Options
               label={words.strength}

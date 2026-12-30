@@ -1,6 +1,7 @@
 import { API } from '../../constant/api.ts';
 import { linkDraft, linkWork } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
+import { partsOf } from '../../util/link-draft.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { useResource } from '../../util/useResource.ts';
@@ -11,13 +12,14 @@ const DRAFTS = array(linkDraft);
 
 /** Leads to the suggestions while there are any. */
 export function DraftsNote() {
-  const count = useResource(API.linkDrafts, DRAFTS).data?.length ?? 0;
+  const drafts = useResource(API.linkDrafts, DRAFTS).data ?? [];
+  const { links, gaps } = partsOf(drafts);
 
-  if (count === 0) return null;
+  if (drafts.length === 0) return null;
 
   return (
     <Box>
-      <Link to={pathOf('links')}>{text.links.waiting(count)}</Link>
+      <Link to={pathOf('links')}>{links.length > 0 ? text.links.waiting(links.length) : text.links.nothingFits(new Set(gaps.map(({ controlId }) => controlId)).size)}</Link>
     </Box>
   );
 }

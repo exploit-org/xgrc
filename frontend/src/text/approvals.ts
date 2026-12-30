@@ -142,6 +142,7 @@ export const approvalsText = {
       dueDays: 'Days to fix: critical, high, medium, low',
       importanceNames: 'Importance levels',
       link: 'Link',
+      origin: 'Suggested by',
       system: 'System',
       leftOn: 'Left on',
       accounts: 'Accounts',
