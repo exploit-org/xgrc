@@ -32,7 +32,7 @@ export const workText = {
     offers: 'Accept ownership',
     acceptAll: (count: number) => `Accept all ${count}`,
     accepting: (done: number, count: number) => `Accepted ${done} of ${count}…`,
-    acceptedAll: (count: number) => `You own ${count} more`,
+    acceptedAll: (owned: number, waiting: number) => [owned > 0 && `You own ${owned} more`, waiting > 0 && `${waiting} waiting for a second person`].filter(Boolean).join(', '),
     accept: 'Accept',
     decline: 'Decline',
     declined: 'Declined',

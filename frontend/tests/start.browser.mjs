@@ -457,6 +457,25 @@ for (const size of [DESKTOP, PHONE]) {
   });
 }
 
+test('"Accept all" says how many still wait for a second person', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/', 'company', DESKTOP);
+
+  await page.until(title('Home'));
+
+  for (const system of ['shop', 'site', 'map']) assert.equal(await send(page, 'POST', `/v1/ownerships/SYSTEM/${system}/handover`, { to: 'sofia' }), 200, system);
+
+  await become(page, 'sofia', origin);
+  await page.until(`document.querySelectorAll('.offer-lines .line').length === 3`);
+  // Whoever said how important the shop is cannot take it over alone.
+  await page.evaluate(`((ask) => {
+    window.fetch = (path, init) => (String(path).endsWith('/ownerships/SYSTEM/shop') ? Promise.resolve(new Response('{"proposal":"p-1"}', { status: 202, headers: { 'Content-Type': 'application/json' } })) : ask(path, init));
+    return true;
+  })(window.fetch.bind(window))`);
+  await click(page, 'Accept all 3');
+  await page.until(`${text('.toast')} === 'You own 2 more, 1 waiting for a second person' && document.querySelectorAll('.offer-lines .line').length === 1`);
+  await assertClean(page, origin);
+});
+
 test('a person without a role has the same list, their own area and no page for others', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/', 'start', DESKTOP);
 

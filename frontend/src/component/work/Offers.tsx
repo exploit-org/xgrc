@@ -84,8 +84,9 @@ function AcceptAll({ offers }: { readonly offers: readonly OwnershipProposal[] }
       setDone(0);
 
       try {
-        await acceptAll(offers, setDone);
-        say(words.acceptedAll(offers.length));
+        const waiting = await acceptAll(offers, setDone);
+
+        say(words.acceptedAll(offers.length - waiting, waiting));
       } finally {
         setDone(null);
       }
