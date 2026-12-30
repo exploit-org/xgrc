@@ -9,7 +9,7 @@ import { checkDependencyLock } from './check-dependencies.mjs';
 import { checkInstalledDependencies } from './installed-dependencies.mjs';
 import { checkOutput } from './output.mjs';
 
-const BROWSER_TESTS = ['tests/production.browser.mjs', 'tests/interface.browser.mjs', 'tests/start.browser.mjs', 'tests/first-day.browser.mjs', 'tests/access.browser.mjs', 'tests/people.browser.mjs', 'tests/company.browser.mjs', 'tests/incidents.browser.mjs', 'tests/reviews.browser.mjs', 'tests/targets.browser.mjs'];
+const BROWSER_TESTS = ['tests/production.browser.mjs', 'tests/interface.browser.mjs', 'tests/start.browser.mjs', 'tests/first-day.browser.mjs', 'tests/access.browser.mjs', 'tests/people.browser.mjs', 'tests/company.browser.mjs', 'tests/incidents.browser.mjs', 'tests/reviews.browser.mjs', 'tests/targets.browser.mjs', 'tests/ai.browser.mjs'];
 /** Each file has a Firefox of its own. More of them at once than this answer too late on a small machine. */
 const BROWSERS_AT_ONCE = Math.max(1, Math.min(3, Math.floor(availableParallelism() / 3)));
 /** The last guard. A run usually takes a few minutes. */

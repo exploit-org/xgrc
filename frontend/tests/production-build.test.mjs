@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXAMPLE_MARKERS, checkOutput } from '../config/output.mjs';
@@ -90,4 +90,12 @@ test('the policy forbids inline code and other origins, and the proxy target is 
 
   for (const value of ['http://xgrc.example.com', 'https://user:pass@xgrc.example.com', 'https://a.example/path', 'file:///etc'])
     assert.throws(() => backendOrigin(value), /XGRC_BACKEND_URL/);
+});
+
+test('the build runs every browser test that exists', async () => {
+  const build = await readFile(new URL('../config/build.mjs', import.meta.url), 'utf8');
+  const listed = [...build.matchAll(/'tests\/([\w-]+\.browser\.mjs)'/g)].map(([, name]) => name);
+  const files = (await readdir(new URL('.', import.meta.url))).filter((name) => name.endsWith('.browser.mjs'));
+
+  assert.deepEqual(listed.toSorted(), files.toSorted());
 });
