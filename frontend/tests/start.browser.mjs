@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { startBrowser } from './support/browser.mjs';
-import { assertClean, become, fill, go, halfAMinute, line, menu, pick, press, read, send, siteWith, text, title } from './support/page-checks.mjs';
+import { assertClean, become, fill, go, halfAMinute, line, menu, offer, pick, press, read, send, siteWith, text, title } from './support/page-checks.mjs';
 
 const TIMEOUT = { timeout: 120_000 };
 const PHONE = { width: 375, height: 812 };
@@ -158,14 +158,18 @@ test('an area is somebody’s without a question, "Not mine" goes back with a re
   const { page, origin } = await site(t, '/', 'company', DESKTOP);
 
   await become(page, 'theo', origin);
-  await page.until(`[...document.querySelectorAll('.offer b')].some((item) => item.textContent === 'You own Technology')`);
-  await press(page, 'Not mine');
-  await page.until(`!!document.querySelector('.box form textarea')`);
-  await page.evaluate(`(document.querySelector('.box form .button-main').click(), true)`);
-  await page.until(`${text('.box form .problem')} === 'Required'`);
+  await page.until(`${text('.new-areas')} === 'You own Technology. Not yours?'`);
+  await click(page, 'Not yours?');
+  await page.until(title('Owners'));
+  await click(page, 'Not mine');
+  await page.until(`!!document.querySelector('.hands form textarea')`);
+  await page.evaluate(`(document.querySelector('.hands form .button-main').click(), true)`);
+  await page.until(`${text('.hands form .problem')} === 'Required'`);
   await fill(page, { Reason: '<img src=x onerror=alert(1)> I only write the app' });
-  await page.evaluate(`(document.querySelector('.box form .button-main').click(), true)`);
-  await page.until(`![...document.querySelectorAll('.offer b')].some((item) => item.textContent === 'You own Technology') && !document.querySelector('.area-lines')`);
+  await page.evaluate(`(document.querySelector('.hands form .button-main').click(), true)`);
+  await page.until(`!document.querySelector('.hands form') && !${button('Not mine')}`);
+  await go(page, '/');
+  await page.until(`${title('My work')} && !document.querySelector('.new-areas') && !document.querySelector('.area-lines')`);
 
   await become(page, 'dana', origin);
   await page.until(`${text('.page')}.includes('Choose an owner for Technology') && ${text('.page')}.includes('<img src=x onerror=alert(1)> I only write the app')`);
@@ -373,9 +377,9 @@ test('an approval that did not count says why in one sentence and leads on', TIM
     return true;
   })(window.fetch.bind(window))`);
   await go(page, '/policies');
-  await page.until(`${text('.page .box')}.startsWith('Risk management policy didn’t take effect. It was sent back before the time was over.')`);
-  assert.doesNotMatch(await page.evaluate(text('.page .box')), /internal words/);
-  await click(page, 'Open', '.page .box');
+  await page.until(`${line('Risk management policy')}?.textContent.includes('It was sent back before the time was over.') && ${text('.reason-lines')}.includes('Risk management policy')`);
+  assert.doesNotMatch(await page.evaluate(text('.reason-lines')), /internal words/);
+  await click(page, 'Risk management policy', '.reason-lines');
   await page.until(`location.pathname === '/policies/risk-management'`);
   await assertClean(page, origin);
 });
@@ -390,16 +394,75 @@ test('"Assign" at a finding gives the system to somebody, who has to accept it',
   await page.until(`${text('.toast')} === 'Request sent' && ${text('.who-when')}.includes('Sofia Reyes')`);
   assert.deepEqual((await read(page, '/v1/systems/shop')).state.owner, { personId: 'sofia', subject: null, name: 'Sofia Reyes' });
   await become(page, 'sofia', origin);
-  await page.until(`${text('.offer')}.includes('Accept ownership of Shop?')`);
+  await page.until(`!!${offer('Shop')}`);
   await assertClean(page, origin);
 });
+
+const PARTS = `[...document.querySelectorAll('.page > *')].map((item) => (item.matches('header') ? 'title' : (item.querySelector('h2')?.textContent ?? item.className)))`;
+
+for (const size of [DESKTOP, PHONE]) {
+  test(`the most urgent thing is first, also for whoever has just got every area (${size.width})`, TIMEOUT, async (t) => {
+    const { page, origin } = await site(t, '/', 'company', size);
+
+    await page.until(title('Home'));
+
+    for (const { id, revision, owner } of await read(page, '/v1/areas')) {
+      if (id !== 'decisions' && owner?.personId !== 'theo') assert.equal(await send(page, 'PUT', `/v1/areas/${id}`, { revision, personId: 'theo' }), 200, id);
+    }
+
+    await become(page, 'theo', origin);
+    await page.until(`${title('My work')} && !!document.querySelector('.new-areas') && !!document.querySelector('.offer-lines')`);
+    assert.equal(await page.evaluate(`document.querySelector('.page > header').nextElementSibling.className`), 'first-item', (await page.evaluate(PARTS)).join());
+    assert.equal(await page.evaluate(`document.querySelectorAll('.page .box').length`), 0);
+    assert.match(await page.evaluate(text('.new-areas')), /^You own [^.]+, [^.]+ and [^.]+\. Not yours\?$/);
+    assert.deepEqual(await page.evaluate(FITS), []);
+
+    await click(page, 'Not yours?');
+    await page.until(`${title('Owners')} && !!${button('Not mine')}`);
+    await become(page, 'theo', origin);
+    await page.until(`${title('My work')} && !!document.querySelector('.area-lines')`);
+    assert.equal(await page.evaluate(`document.querySelector('.new-areas') === null`), true, 'It is said once');
+    await assertClean(page, origin);
+  });
+
+  test(`twenty offers are one short list, and all of them can be accepted once all names are there (${size.width})`, TIMEOUT, async (t) => {
+    const { page, origin } = await site(t, '/', 'company', size);
+
+    await page.until(title('Home'));
+
+    const assets = [...new Set(JSON.stringify(await read(page, '/v1/assets')).match(/"id":"a-[^"]+"/g))].map((item) => item.slice(6, -1)).slice(0, 18);
+
+    for (const [kind, id] of [...['shop', 'site', 'platform', 'map', 'partner-portal', 'office-backup'].map((system) => ['SYSTEM', system]), ...assets.map((asset) => ['ASSET', asset])]) assert.equal(await send(page, 'POST', `/v1/ownerships/${kind}/${id}/handover`, { to: 'sofia' }), 200, id);
+
+    const offers = `document.querySelectorAll('.offer-lines .line').length`;
+
+    await become(page, 'sofia', origin);
+    await page.until(`${title('My work')} && ${offers} === 4`);
+    assert.match(await page.evaluate(`document.querySelector('.page > header').nextElementSibling.className`), /^(first-item|section)$/);
+    assert.equal(await page.evaluate(`document.querySelectorAll('.page .box').length`), 0);
+    assert.equal(await page.evaluate(`!!${button('Accept all')}`), false, 'Nobody accepts names that are not on the screen');
+    assert.deepEqual(await page.evaluate(FITS), []);
+    const all = (await read(page, '/v1/my-work')).proposals.length;
+
+    assert.ok(all >= 20, String(all));
+    await click(page, `Show ${all - 4} more`);
+    await page.until(`${offers} === ${all} && !!${button('Accept all')}`);
+    assert.deepEqual(await page.evaluate(FITS), []);
+    await page.evaluate(`(document.querySelectorAll('.offer-lines .line button')[1].click(), true)`);
+    await page.until(`${offers} === ${all - 1} && ${text('.toast')} === 'Declined'`);
+    await click(page, `Accept all ${all - 1}`);
+    await page.until(`!document.querySelector('.offer-lines') && ${text('.toast')} === 'You own ${all - 1} more'`);
+    assert.equal((await read(page, '/v1/my-work')).proposals.length, 0);
+    await assertClean(page, origin);
+  });
+}
 
 test('a person without a role has the same list, their own area and no page for others', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/', 'start', DESKTOP);
 
   await startCompany(page);
   await become(page, 'started', origin);
-  await page.until(`${title('My work')} && [...document.querySelectorAll('.offer b')].some((item) => item.textContent === 'You own Technology') && ${text('.first-item-due')} === 'Due today'`);
+  await page.until(`${title('My work')} && ${text('.new-areas')}.startsWith('You own Technology.') && ${text('.first-item-due')} === 'Due today'`);
   assert.equal(await page.evaluate(menu), 'My work,My systems,Incidents,Policies');
   assert.equal(await page.evaluate(`document.querySelectorAll('.area-lines .line').length`), 1);
   await go(page, '/people?tab=owners');

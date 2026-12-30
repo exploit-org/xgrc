@@ -172,6 +172,7 @@ export class ExampleApi {
     if (collection === 'accounts' && id === 'assignments') return ok(this.assignAccounts(call));
     if (collection === 'handbook') return this.handbook(call);
     if (method === 'GET') return this.read(call);
+    if (collection === 'areas' && id === 'opened') return this.company.areas.open(person.id), { status: 204, body: null };
     if (collection === 'proposals' && method === 'POST') return ok(this.confirmations.decide((body as ProposalDecisions).decisions, person, this.now));
     if (collection === 'proposals') return this.confirmations.takeBack(id!, person, this.now), { status: 204, body: null };
 
@@ -308,7 +309,7 @@ export class ExampleApi {
 
 
     if (collection === 'method') return true;
-    if (collection === 'areas') return areas.includes(id as AreaId);
+    if (collection === 'areas') return id === 'opened' || areas.includes(id as AreaId);
     if (id === 'usual' || collection === 'policy-blanks') return areas.includes('security');
     if (collection === 'accounts' || collection === 'computers' || collection === 'read-computers') return areas.includes('people');
     if (collection === 'access-reviews') return id !== undefined && this.isReviewer(id, person);

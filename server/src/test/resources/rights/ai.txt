@@ -8,6 +8,7 @@ confirmHandbookPolicy                         | person
 startCompany                                  | person
 changeArea: Technology                        | person
 changeArea: Decisions                         | person
+openAreas                                     | none
 refuseArea: Technology                        | person
 refuseArea: Decisions                         | person
 decideProposals: an exception                 | person

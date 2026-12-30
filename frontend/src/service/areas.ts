@@ -1,11 +1,16 @@
 import { API } from '../constant/api.ts';
 import { area as areaSchema, myWork, started, type Area, type AreaId, type StartOwner } from '../model/api.gen.ts';
 import { itemPath } from '../util/path.ts';
-import { record, recordAtOnce } from './application.ts';
+import { api, record, recordAtOnce } from './application.ts';
 
 /** The area belongs to the person at once. Only the final decision waits for a second person. */
 export function giveArea({ id, revision }: Pick<Area, 'id' | 'revision'>, personId: string): Promise<Area | null> {
   return record('PUT', itemPath(API.areas, id), areaSchema, { revision, personId });
+}
+
+/** The person has seen what they own, and where they can give it back. */
+export function openedAreas(): Promise<void> {
+  return api.tell(`${API.areas}/opened`);
 }
 
 /** Back to the lead, who reads the reason. */

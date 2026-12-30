@@ -89,6 +89,8 @@ export const NO_PEEK = `document.querySelector('.peek') === null`;
 
 export const text = (selector) => `(document.querySelector(${JSON.stringify(selector)})?.textContent ?? '')`;
 export const line = (name) => `[...document.querySelectorAll('.page .line')].find((item) => item.textContent.includes(${JSON.stringify(name)}))`;
+/** The line where somebody accepts what was offered to them. */
+export const offer = (name) => `[...document.querySelectorAll('.offer-lines .line')].find((item) => item.querySelector('.line-title').textContent === ${JSON.stringify(name)})`;
 export const openLine = (page, name) => page.evaluate(`(${line(name)}.querySelector('[data-row]').click(), true)`);
 export const fact = (name) => `[...document.querySelectorAll('.page .fact')].find((item) => item.querySelector('dt').textContent === ${JSON.stringify(name)})`;
 export const change = (page, name) => page.evaluate(`(${fact(name)}.querySelector('button').click(), true)`);

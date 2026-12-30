@@ -8,7 +8,6 @@ import { array } from '../../util/schema.ts';
 import { countAll } from '../../util/square.ts';
 import { formatDay } from '../../util/time.ts';
 import { useResource } from '../../util/useResource.ts';
-import { IgnoredRole } from '../access/IgnoredRole.tsx';
 import { Answer } from '../common/Answer.tsx';
 import { Icon } from '../common/Icon.tsx';
 import { Line, Lines } from '../common/Lines.tsx';
@@ -56,7 +55,6 @@ function Office() {
   return (
     <>
       <PageTop title={text.home.title} />
-      <IgnoredRole />
       <Answer state={useResource(API.home, home)}>
         {({ work, controls, audits }) => (
           <WorkView work={work} beside={<Link to={pathOf('controls')}>{text.owners.allWorking(controls.works, countAll(controls) + controls.nothing)}</Link>}>

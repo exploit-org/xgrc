@@ -13,6 +13,8 @@ export type StoredArea = {
   /** When the owner opened XGRC for the first time after that. */
   readonly seenAt: number | null;
   readonly refusal: AreaRefusal | null;
+  /** They have opened the page of the owners since then. */
+  readonly opened?: boolean;
 };
 type Person = { readonly id: string; readonly name: string };
 
@@ -75,10 +77,14 @@ export class AreaBook {
       });
   }
 
-  isNew(id: AreaId, now: number): boolean {
-    const { seenAt } = this.get(id);
+  open(personId: string) {
+    this.of(personId).forEach((id) => this.areas.set(id, { ...this.get(id), opened: true }));
+  }
 
-    return seenAt === null || now - seenAt < NEW_DAYS_MS;
+  isNew(id: AreaId, now: number): boolean {
+    const { seenAt, opened } = this.get(id);
+
+    return !opened && (seenAt === null || now - seenAt < NEW_DAYS_MS);
   }
 
   /** An area that somebody refused was given once, so it is a to-do and not a new start. */

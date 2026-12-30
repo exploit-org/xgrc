@@ -1,9 +1,9 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
 import type { IconName } from '../../constant/icons.ts';
 import { area as areaSchema, proposals, systems as systemsSchema, type Area, type AreaId, type PersonSummary, type SystemSummary } from '../../model/api.gen.ts';
-import { giveArea } from '../../service/areas.ts';
+import { giveArea, openedAreas } from '../../service/areas.ts';
 import { giveSystem } from '../../service/systems.ts';
 import { say } from '../../service/toast.ts';
 import { useLead, useUser } from '../../service/user.ts';
@@ -22,7 +22,7 @@ import { FormFailure } from '../form/Form.tsx';
 import { PersonChoice, useOthers } from '../person/PersonChoice.tsx';
 import { isUnseen } from './AreaLines.tsx';
 import { AreaPicker } from './AreaPicker.tsx';
-import { NotMine } from './NewAreas.tsx';
+import { NotMine } from './NotMine.tsx';
 
 const AREAS = array(areaSchema);
 const FOLD = { most: 12, first: 10 };
@@ -35,7 +35,13 @@ export function OwnersTab({ wanted }: { readonly wanted: string }) {
 function Owners({ areas, wanted }: { readonly areas: readonly Area[]; readonly wanted: string }) {
   const { isOwner, roles } = useUser();
   const [open, setOpen] = useState(areas.find(({ id, owner }) => id === wanted && owner === null)?.id ?? null);
+  const hasOwn = areas.some(({ mine }) => mine);
   const holders = Object.fromEntries(areas.flatMap(({ id, owner }) => (owner?.personId ? [[id, owner.personId]] : []))) as Partial<Record<AreaId, string>>;
+
+  useEffect(() => {
+    // Without it Home only says a little longer what is new.
+    if (hasOwn) openedAreas().catch(() => {});
+  }, [hasOwn]);
 
   return (
     <>

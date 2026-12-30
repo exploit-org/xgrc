@@ -58,11 +58,9 @@ test('when the access ends during the work, the next click leads to the same pag
 
   // A change that the server refuses.
   await become(page, 'theo', origin);
-  await page.until(`${title('My work')} && !!document.querySelector('.offer')`);
+  await page.until(`${title('My work')} && !!document.querySelector('.offer-lines .line')`);
   await recordLeaving(page, 'theo');
-  await press(page, 'Not mine');
-  await fill(page, { Reason: 'I only write the app' });
-  await page.evaluate(`(document.querySelector('.box form .button-main').click(), true)`);
+  await page.evaluate(`(document.querySelector('.offer-lines .line button').click(), true)`);
   await page.until(ENDED);
   assert.equal(await page.evaluate(ALONE), true);
 

@@ -42,6 +42,7 @@ listAreas: state of Technology                |     !     -     .     .     +   
 listAreas: state of People                    |     !     -     .     .     +     +     +     -     +     +     -     .     +     .     .     .     .     .     -
 changeArea: Technology                        |     !     -     -     -     +     -     -     -     +     -     -     +     -     -     -     -     -     -     -
 changeArea: Decisions                         |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     2     -     -     -
+openAreas                                     |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
 refuseArea: Technology                        |     !     -     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -
 refuseArea: Decisions                         |     !     -     -     -     -     -     -     -     -     -     -     -     -     -     -     +     -     -     -
 

@@ -14,4 +14,5 @@
     <include file="postgresql/010-devices.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/011-application-rules.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/012-ai-entrance.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/013-area-opened.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

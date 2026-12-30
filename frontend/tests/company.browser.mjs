@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startBrowser } from './support/browser.mjs';
-import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, go, line, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title, write } from './support/page-checks.mjs';
+import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, go, line, offer, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title, write } from './support/page-checks.mjs';
 
 const TIMEOUT = { timeout: 120_000 };
 const PHONE = { width: 390, height: 844 };
@@ -330,9 +330,9 @@ test('everything without an owner is found at one place, and an owner is set the
   await page.until(`${fact('Owner')}.textContent.includes('Theo Brandt, not accepted yet')`);
 
   await become(page, 'theo', origin);
-  await page.until(`${text('.page')}.includes('Accept ownership of Payment data?')`);
-  await press(page, 'Accept');
-  await page.until(`!${text('.page')}.includes('Accept ownership of Payment data?')`);
+  await page.until(`!!${offer('Payment data')}`);
+  await page.evaluate(`(${offer('Payment data')}.querySelector('button').click(), true)`);
+  await page.until(`!${offer('Payment data')}`);
 
   await become(page, 'dana', origin, '/people/theo');
   await page.until(`${line('Payment data')}?.textContent.includes('Owner')`);

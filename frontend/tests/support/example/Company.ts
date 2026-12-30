@@ -572,6 +572,7 @@ export class Company {
     const owner = { personId: target.id, subject: null, name: target.name };
 
     if (book) book.change(id, book.get(id).revision, { ...book.get(id), owner, revision: book.get(id).revision + 1, ...this.recorded(moment) }, moment);
+    else if (kind === 'ASSET') this.assets.set(id, { ...this.asset(id), ownOwner: owner });
     else this.tasks.set(id, { ...this.task(id), owner });
   }
 

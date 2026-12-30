@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SETUPS } from '../src/constant/collector.ts';
 import { startBrowser } from './support/browser.mjs';
-import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, giveReason, go, halfAMinute, line, menu, NO_PEEK, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title } from './support/page-checks.mjs';
+import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, giveReason, go, halfAMinute, line, offer, menu, NO_PEEK, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title } from './support/page-checks.mjs';
 
 /** Some tests have a `pick` of their own. */
 const pickItem = pick;
@@ -1020,9 +1020,9 @@ test('a person agrees before they look after a system', TIMEOUT, async (t) => {
   await page.until(`${fact('Owner')}.textContent.includes('Theo Brandt, not accepted yet')`);
 
   await become(page, 'theo', origin);
-  await page.until(`${text('.page')}.includes('Accept ownership of Truck map?')`);
-  await page.evaluate(`([...document.querySelectorAll('.box')].find((item) => item.textContent.includes('Truck map')).querySelector('.button-main').click(), true)`);
-  await page.until(`!!${line('Truck map')} && !${text('.page')}.includes('Accept ownership of Truck map?')`);
+  await page.until(`!!${offer('Truck map')}`);
+  await page.evaluate(`(${offer('Truck map')}.querySelector('button').click(), true)`);
+  await page.until(`!!${line('Truck map')} && !${offer('Truck map')}`);
   await assertClean(page, origin);
 });
 
@@ -1290,7 +1290,7 @@ test('an owner hands a system to a colleague, who is asked even without having a
   await page.until(`![...document.querySelectorAll('.section')].find((item) => item.textContent.startsWith('Next')).textContent.includes('Website')`);
 
   await become(page, 'sofia', origin);
-  await page.until(`${text('.page')}.includes('Accept ownership of Website?')`);
+  await page.until(`!!${offer('Website')}`);
   await press(page, 'Accept');
   await page.until(`${menu} === 'My work,My systems,Incidents,Policies'`);
   await go(page, '/systems');

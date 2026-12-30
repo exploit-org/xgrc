@@ -56,10 +56,6 @@
   margin-top: 16px;
 }
 
-.box + :is(.first-item, .calm-box) {
-  margin-top: 14px;
-}
-
 .calm-box {
   padding: 22px 24px;
   border-radius: 20px;
@@ -68,16 +64,22 @@
   font-weight: 600;
 }
 
-.offer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+.new-areas {
+  margin-bottom: 6px;
+  font-size: 14px;
 }
 
-.box > div.offer:not(.buttons) > * + * {
-  margin-top: 0;
+:is(.first-item, .calm-box) + .box {
+  margin-top: 14px;
+}
+
+/* A reason is a whole sentence, so nothing of it is cut off. */
+.reason-lines .line {
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.reason-lines .line-detail {
+  display: block;
 }
 
 .work-lines .line {
@@ -319,6 +321,16 @@
   .work-lines .line-end:has(.button) {
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .offer-lines .line-end:has(.button) {
+    flex-flow: row nowrap;
+    align-items: center;
+    max-width: none;
+  }
+
+  .reason-lines .line {
+    grid-template-columns: 18px minmax(0, 1fr);
   }
 
   .line-answer {

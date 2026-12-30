@@ -45,7 +45,7 @@ test('one step of the start gives the areas, the dates and the drafts, and the s
   assert.ok([...weeks.values()].every((tasks) => tasks.length <= 3));
 });
 
-test('an area is somebody’s at once, they see it for a week, and a refusal is a to-do of the lead', () => {
+test('an area is somebody’s at once, they see it until they have opened the owners, and a refusal is a to-do of the lead', () => {
   const own = company('start');
 
   start(own);
@@ -53,6 +53,8 @@ test('an area is somebody’s at once, they see it for a week, and a refusal is 
   own.get('/v1/me', 'theo');
   assert.deepEqual(own.get('/v1/my-work', 'theo').body.work.newAreas, [{ id: 'technology', name: 'Technology' }]);
   assert.equal(own.get('/v1/areas').body[0].seen, true);
+  own.post('/v1/areas/opened', undefined, 'theo');
+  assert.deepEqual(own.get('/v1/my-work', 'theo').body.work.newAreas, [], 'Until they open the page of the owners');
   assert.equal(own.post('/v1/areas/people/refusal', { reason: 'x' }, 'theo').status, 403);
   own.post('/v1/areas/technology/refusal', { reason: 'I only write the app' }, 'theo');
 

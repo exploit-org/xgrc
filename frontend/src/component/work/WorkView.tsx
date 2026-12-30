@@ -3,6 +3,7 @@ import { API } from '../../constant/api.ts';
 import { myWork, type MyWork, type Work, type WorkItem } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
 import { useResource } from '../../util/useResource.ts';
+import { IgnoredRole } from '../access/IgnoredRole.tsx';
 import { AreaLines } from '../area/AreaLines.tsx';
 import { NewAreas } from '../area/NewAreas.tsx';
 import { Section } from '../common/PageTop.tsx';
@@ -18,7 +19,7 @@ type WorkViewProps = {
   readonly children?: ComponentChildren;
 };
 
-/** One list for everybody: the next thing large, then the rest, then what others do, and how the areas stand. */
+/** One list for everybody: the most urgent thing is always first and large, then what waits for an answer and the rest, then what others do, and how the areas stand. */
 export function WorkView({ work: { todo, waiting, upcoming, others, otherCount, newAreas, areas }, beside, children }: WorkViewProps) {
   const words = text.home;
   const offers = useResource(API.myWork, myWork).data?.proposals ?? [];
@@ -26,10 +27,10 @@ export function WorkView({ work: { todo, waiting, upcoming, others, otherCount, 
 
   return (
     <>
-      <NewAreas areas={newAreas} />
-      <Offers offers={offers} />
-      <FailedApprovals />
       {first ? <FirstItem key={first.id} item={first} /> : offers.length === 0 && <Calm />}
+      <IgnoredRole />
+      <FailedApprovals />
+      <Offers offers={offers} />
       {rest.length > 0 && (
         <Section title={words.next} count={rest.length}>
           <TodoLines items={rest} label={words.next} />
@@ -52,6 +53,7 @@ export function WorkView({ work: { todo, waiting, upcoming, others, otherCount, 
       )}
       {areas.length > 0 && (
         <Section title={words.areas} action={beside}>
+          <NewAreas areas={newAreas} />
           <AreaLines areas={areas} />
         </Section>
       )}
@@ -60,7 +62,7 @@ export function WorkView({ work: { todo, waiting, upcoming, others, otherCount, 
   );
 }
 
-/** An offer has its own two buttons above the list. */
+/** An offer has its own line with two buttons. */
 function isOffered({ kind, action: { target } }: WorkItem, offers: MyWork['proposals']): boolean {
   return kind === 'OWNERSHIP' && offers.some(({ id }) => id === target.id);
 }

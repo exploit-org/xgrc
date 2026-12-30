@@ -612,6 +612,18 @@ paths:
                       unknown: { reason: POLICY_WAITING, dueBy: null, target: { kind: POLICY, id: information-security } }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
+  /v1/areas/opened:
+    post:
+      tags: [Areas]
+      operationId: openAreas
+      x-ai: none
+      x-roles: [EMPLOYEE]
+      summary: Say that the person has opened the page of the owners
+      description: From then on, their present areas are no longer in `newAreas`. It isn't written to the ledger.
+      responses:
+        '204': { description: Stored }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /v1/areas/{id}:
     put:
       tags: [Areas]
@@ -4870,7 +4882,7 @@ components:
         upcoming: { type: array, items: { $ref: '#/components/schemas/WorkItem' }, description: At most three planned tasks that are not due yet }
         others: { type: array, items: { $ref: '#/components/schemas/WorkItem' }, description: 'What other people have open, at most 100. The lead and the owner of `decisions` see all of it, everybody else only in their own areas' }
         otherCount: { type: integer, description: All of them }
-        newAreas: { type: array, items: { $ref: '#/components/schemas/NewArea' }, description: Areas that the person got in the last seven days or has not seen yet }
+        newAreas: { type: array, items: { $ref: '#/components/schemas/NewArea' }, description: Areas that the person got in the last seven days or has not seen yet. Empty once they have opened the page of the owners }
         areas: { type: array, items: { $ref: '#/components/schemas/Area' }, description: 'All five for a person with a role, otherwise their own' }
     NewArea:
       type: object

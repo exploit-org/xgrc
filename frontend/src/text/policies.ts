@@ -92,7 +92,7 @@ export const policiesText = {
     stop: 'Stop',
     stopped: 'Stopped. Nothing has changed',
     inEffect: (names: readonly string[]) => (names.length === 1 ? `${names[0]} is in effect` : `${names.length} policies are in effect`),
-    failed: (name: string) => `${name} didn’t take effect`,
+    failed: 'Policies that didn’t take effect',
     sentBack: 'It was sent back before the time was over. After the next change it needs a new approval.',
     remove: 'Dismiss',
     codes: {

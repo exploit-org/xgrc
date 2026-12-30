@@ -62,6 +62,11 @@ export class ApiClient {
     return new Proposed((await decode(response, proposed)).proposal);
   }
 
+  /** Something that has no answer. */
+  async tell(path: string): Promise<void> {
+    await this.sendChange('POST', path);
+  }
+
   async remove(path: string): Promise<void> {
     await this.sendChange('DELETE', path);
   }

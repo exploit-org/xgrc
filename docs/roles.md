@@ -67,8 +67,9 @@ The first match in this list answers for something:
 3. The owner of the area
 4. The lead
 
-An area belongs to its owner at once. Whoever doesn't want it gives it back with **Not mine** and a
-reason. Then the lead chooses somebody else.
+An area belongs to its owner at once. Home names new areas in one line until the owner has opened
+**People** > **Owners**. Whoever doesn't want an area gives it back there with **Not mine** and a reason.
+Then the lead chooses somebody else.
 
 An area doesn't give a role. The owner of Security needs the lead role, and the owner of Decisions needs the
 approver role. When the role is missing, the administrator sees which group to change.
