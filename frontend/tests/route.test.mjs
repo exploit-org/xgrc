@@ -24,7 +24,7 @@ test('an address with missing or extra parts is not another page', () => {
 
 test('every page of the interface is a page of the server too', () => {
   const pages = ['work', 'assets', 'systems', 'risks', 'method', 'policies', 'controls', 'frameworks', 'people', 'sources', 'connect', 'handbook', 'links', 'ai'].map((page) => `/${page}`);
-  const inner = ['/vendors/a', '/controls/a', '/requirements/a/b', '/frameworks/a', '/data/a', '/findings/a', '/sessions/a', '/tasks/a', '/evidence/a', '/new/a'];
+  const inner = ['/vendors/a', '/controls/a', '/requirements/a/b', '/frameworks/a', '/data/a', '/findings/a', '/sessions/a', '/tasks/a', '/evidence/a', '/new/a', '/guide/a'];
 
   for (const path of [...pages, ...inner]) {
     assert.notEqual(parseRoute(path).page, 'missing', path);

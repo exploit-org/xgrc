@@ -1,4 +1,4 @@
-import type { Access, AccountAssignments, AiEntrance, AiEntranceChange, AreaChange, AreaId, AssignmentResult, AuditorAccessInput, BlankValues, CreatedInvitation, CurrentUser, ExceptionInput, Handover, IncidentStatementInput, Invitation, NewInvitation, OwnershipAnswer, PersonChange, PersonDifference, PersonJoining, PolicyApprovalInput, PolicyBlank, ProposalDecisions, ProposalItem, RecordedObservation, RemovedDrafts, SentLinks, Source, StartInput, SystemState, UploadedPolicyFile } from '../../../src/model/api.gen.ts';
+import type { Access, AccountAssignments, AiEntrance, AiEntranceChange, ApplicationRules, AreaChange, AreaId, AssignmentResult, AuditorAccessInput, BlankValues, CreatedInvitation, CurrentUser, ExceptionInput, Handover, IncidentStatementInput, Invitation, NewInvitation, OwnershipAnswer, PersonChange, PersonDifference, PersonJoining, PolicyApprovalInput, PolicyBlank, ProposalDecisions, ProposalItem, RecordedObservation, RemovedDrafts, SentLinks, Source, StartInput, SystemState, UploadedPolicyFile } from '../../../src/model/api.gen.ts';
 import { addDays, addMonths, toDay } from '../../../src/util/calendar.ts';
 import type { Book, Moment } from './Book.ts';
 import { Confirmations } from './Confirmations.ts';
@@ -11,7 +11,7 @@ import { addIncidents } from './incidents.ts';
 import { grow } from './large.ts';
 import { isAllowed } from './permissions.ts';
 import { AreaViews } from './areaViews.ts';
-import { APPLICATION, BLANKS, CHECKS, POLICY_TEMPLATES, POLICY_TOPICS, RISK_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
+import { APPLICATION, BLANKS, CHECKS, isOfApplication, POLICY_TEMPLATES, POLICY_TOPICS, RISK_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import { Company, DAY, HOUR, type Content } from './Company.ts';
 import { ASSETS, ORGANIZATION, SOURCES, type AssetData, type ExampleSource } from './data.ts';
 import { entryHash, exampleKey, sha256, signEnvelope } from './ledger.ts';
@@ -413,7 +413,7 @@ export class ExampleApi {
       case 'sources':
         return ok(this.sources.map((source) => ({ ...source, ...this.stateOf(source), ...(source.application && { rules: this.rules.stateOf(source.kind) }), blindControls: source.silent ? views.blind(source.id) : [], assetCount: [...this.company.assets.values()].filter(({ seen }) => source.id in seen).length })));
       case 'applications':
-        return ok(id ? this.rules.find(id, person.roles.includes('APPROVER')) : this.rules.list([...new Set(this.sources.filter(({ application }) => application).map(({ kind }) => kind))]));
+        return ok(id ? this.applicationOf(id, person.roles.includes('APPROVER')) : this.rules.list([...new Set(this.sources.filter(({ application }) => application).map(({ kind }) => kind))]));
       case 'invitations':
         return ok(this.invitations.map(({ invitation }) => invitation));
       case 'link-work':
@@ -580,7 +580,7 @@ export class ExampleApi {
       case 'applications': {
         const refusal = this.rules.answer(id!, other!, body, person.name, this.time(0));
 
-        return refusal ? problem(409, refusal, '') : ok(this.rules.find(id!, true));
+        return refusal ? problem(409, refusal, '') : ok(this.applicationOf(id!, true));
       }
       case 'sources':
         return this.changeSource(id!, part!);
@@ -1109,10 +1109,18 @@ export class ExampleApi {
       envelope,
       observation,
       sourceName: productOf(observation.source.kind),
+      factTitle: 'What the check needs to know',
       application: observation.source.kind === APPLICATION.kind,
       results: [{ checkId: check.id, controlId: check.controlId, title: check.title, assetId: asset.id, status, reason: null, failedCount: failedItems.length, failedItems }],
       recheck: [{ name: 'Command', kind: 'CODE', language: 'SHELL', text: '# Every database in this region\naws rds describe-db-instances --region <region>' }]
     };
+  }
+
+  private applicationOf(kind: string, mayDecide: boolean): ApplicationRules {
+    const rules = this.rules.find(kind, mayDecide);
+    const isHere = kind === APPLICATION.kind && rules.inUse !== null;
+
+    return { ...rules, controls: isHere ? this.views().controlStates(isOfApplication) : [] };
   }
 
   /** A new decision about the importance remembers what the answers gave at that moment. */

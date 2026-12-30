@@ -19,6 +19,7 @@ const PAGES: Readonly<Record<Exclude<KnownPage, 'home'>, Shape>> = {
   frameworks: { least: 0, most: 1 },
   links: { least: 0, most: 0 },
   ai: { least: 0, most: 0 },
+  guide: { least: 1, most: 1 },
   requirements: { least: 2, most: 2 },
   people: { least: 0, most: 1 },
   reviews: { least: 1, most: 1 },

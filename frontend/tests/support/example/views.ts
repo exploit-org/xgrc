@@ -707,6 +707,10 @@ export class Views {
     return [...ids].map((id) => this.state(id));
   }
 
+  controlStates(matches: (id: string) => boolean): readonly ControlState[] {
+    return CONTROLS.filter(({ id }) => matches(id)).map(({ id }) => this.state(id));
+  }
+
   references(controlId: string): readonly RequirementReference[] {
     return this.inUse().flatMap(({ id, name, sections }) =>
       sections.flatMap(({ requirements }) =>

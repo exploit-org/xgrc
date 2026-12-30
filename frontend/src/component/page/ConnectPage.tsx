@@ -1,12 +1,14 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
-import { APPLICATION_GUIDE, APPLICATION_PATTERN, applicationOf, AWS_LIST_COMPLETE_MS, connectId, ENROLL_COMMANDS, EXAMPLE_SOURCE_IDS, guidePath, INVITATION_FILE, SETTINGS_FILES, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, NEW_APPLICATION, SETUPS, type Setup } from '../../constant/collector.ts';
+import { APPLICATION_PATTERN, applicationOf, AWS_LIST_COMPLETE_MS, connectId, ENROLL_COMMANDS, EXAMPLE_SOURCE_IDS, INVITATION_FILE, MODULE_FILES, SETTINGS_FILES, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, NEW_APPLICATION, SETUP_GUIDES, SETUPS, type Setup } from '../../constant/collector.ts';
+import { DEVELOPER_GUIDE } from '../../constant/guides.ts';
 import { application, createdInvitation, invitation, source, type Source } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { router } from '../../service/navigation.ts';
 import { useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { saveFile } from '../../util/download.ts';
+import { pathOfGuide } from '../../util/guide.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { useAction } from '../../util/useAction.ts';
@@ -66,7 +68,7 @@ function NewApplication() {
           {words.next}
         </button>
         <p class="hint">
-          {words.guide}: <code>{APPLICATION_GUIDE}</code>
+          <Link to={pathOfGuide(DEVELOPER_GUIDE)}>{words.forDeveloper}</Link>
         </p>
       </form>
     </div>
@@ -100,15 +102,13 @@ type Target = {
 };
 
 function targetOf(setup: Setup): Target {
-  const isShared = isPeopleSetup(setup) || isDeviceSetup(setup);
-
   return {
     id: setup,
     kind: kindOf(setup),
     title: text.connect.names[setup],
     suggestedId: EXAMPLE_SOURCE_IDS[setup],
     finds: isPeopleSetup(setup) ? 'people' : isDeviceSetup(setup) ? 'devices' : 'things',
-    run: { before: text.connect.before[setup] ?? [], settings: SETTINGS_FILES[setup] ?? null, commands: ENROLL_COMMANDS[setup](window.location.origin), guide: guidePath(setup), ...(isShared && { guidePart: text.connect.kinds[setup] }) },
+    run: { before: text.connect.before[setup] ?? [], settings: SETTINGS_FILES[setup] ?? null, commands: ENROLL_COMMANDS[setup](window.location.origin), guide: SETUP_GUIDES[setup], module: MODULE_FILES[setup] },
     expired: MODULE_SETUPS.includes(setup) ? text.connect.expiredModule : text.connect.expired
   };
 }

@@ -25,6 +25,7 @@ test('everybody gets the command for their own program, and only an administrato
     await page.navigate(`${origin}/ai`);
     await page.until(`${title('Connect your AI')} && ${text('.command')}.includes('claude mcp add --transport http --client-id xgrc-ai --callback-port 8765 xgrc ${origin}/mcp')`);
     assert.equal(await page.evaluate(`document.querySelector('.page form') === null`), true);
+    assert.doesNotMatch(await page.evaluate(text('.page')), /Client ID|How to set this up/, 'Only the administrator needs these');
     await page.evaluate(`(document.querySelector('input[value=vscode]').click(), true)`);
     await page.until(`${text('.command')}.includes('"clientId": "xgrc-ai"')`);
     await page.evaluate(`(document.querySelector('input[value=other]').click(), true)`);
@@ -37,9 +38,11 @@ test('everybody gets the command for their own program, and only an administrato
     await page.until(`${text('main')}.includes('Nobody works through an AI.')`);
     await fill(page, { 'Client IDs': 'xgrc-ai xgrc-chat' });
     await press(page, 'Turn on');
-    await page.until(`!!document.querySelector('.command') && !!document.querySelector('.ai-setup select')`);
+    await page.until(`!!document.querySelector('.command') && ${text('.command')}.includes('--client-id xgrc-ai ')`);
     assert.deepEqual((await read(page, '/v1/ai-entrance')).clientIds, ['xgrc-ai', 'xgrc-chat']);
     assert.deepEqual(await page.evaluate(FITS), []);
+    await press(page, 'How to set this up');
+    await page.until(`location.pathname === '/guide/ai' && !!document.querySelector('.guide-text')`);
     await assertClean(page, origin);
   }
 });

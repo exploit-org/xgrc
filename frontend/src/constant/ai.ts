@@ -5,7 +5,6 @@ export type AiProgram = (typeof AI_PROGRAMS)[number];
 const NAME = 'xgrc';
 /** The provider takes only addresses that it knows, and this port is in the guide. */
 const PORT = 8765;
-export const AI_GUIDE = 'docs/ai.md';
 
 /** What to run or to put into the settings of the program. Null when the program asks for the address and the client itself. */
 export function setupOf(program: AiProgram, address: string, clientId: string): string | null {

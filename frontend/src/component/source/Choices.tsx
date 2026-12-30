@@ -1,24 +1,16 @@
-import { API } from '../../constant/api.ts';
-import { connectId, DEVICES, DEVICE_SETUPS, DIRECTORY, NEW_APPLICATION, PEOPLE_SETUPS, SETUP_ICONS, THING_SETUPS, type Setup } from '../../constant/collector.ts';
-import { application } from '../../model/api.gen.ts';
-import { useHasRole } from '../../service/user.ts';
+import { DEVICES, DEVICE_SETUPS, DIRECTORY, NEW_APPLICATION, PEOPLE_SETUPS, SETUP_ICONS, THING_SETUPS, type Setup } from '../../constant/collector.ts';
 import { text } from '../../text/text.ts';
 import { pathOf } from '../../util/route.ts';
-import { array } from '../../util/schema.ts';
-import { useResource } from '../../util/useResource.ts';
 import { Icon } from '../common/Icon.tsx';
 import { Link } from '../common/Link.tsx';
 import { PageTop } from '../common/PageTop.tsx';
 import { ArrivalScene } from '../common/Scene.tsx';
 
-const APPLICATIONS = array(application);
-
 /**
- * The first question of a new installation: what the company has, how its people sign in, what manages its laptops, and which
- * applications describe themselves.
+ * The first question of a new installation: what the company has, how its people sign in, and what manages its laptops.
  *
  * @param only the kind of source that the person came for
- * @param asked true when somebody wants to add a source. The start page says nothing about applications that nobody has
+ * @param asked true when somebody wants to add a source. The start page says nothing about own applications
  */
 export function Choices({ only = '', asked = false }: { readonly only?: string; readonly asked?: boolean }) {
   const words = text.connect;
@@ -40,34 +32,23 @@ export function Choices({ only = '', asked = false }: { readonly only?: string; 
       <Tiles setups={PEOPLE_SETUPS} kind="people" />
       <h2 class="choices-title">{words.deviceTitle}</h2>
       <Tiles setups={DEVICE_SETUPS} kind="devices" />
-      <Applications asked={asked} />
+      {asked && <OwnApplication />}
     </div>
   );
 }
 
-/** The server knows the ones that have connected before. Any other one brings its own rules. */
-function Applications({ asked }: { readonly asked: boolean }) {
+/** Every application has the same first step. One that is already here gets another installation on its own page. */
+function OwnApplication() {
   const words = text.connect;
-  const administrator = useHasRole('ADMINISTRATOR');
-  const known = useResource(administrator ? API.applications : null, APPLICATIONS).data;
-
-  if (!known || (known.length === 0 && !asked)) return null;
-
-  const ways = known.map(({ kind, name }) => ({ id: connectId(kind), name }));
 
   return (
     <>
       <h2 class="choices-title">{words.applicationTitle}</h2>
       <div class="choices" data-kind="applications">
-        {[...ways, { id: NEW_APPLICATION, name: words.anotherApplication }].map(({ id, name }) => (
-          <Link key={id} class="choice" to={pathOf('connect', { id })}>
-            <Icon name="machine" />
-            <span>
-              {name}
-              <small>{words.applicationWay}</small>
-            </span>
-          </Link>
-        ))}
+        <Link class="choice" to={pathOf('connect', { id: NEW_APPLICATION })}>
+          <Icon name="machine" />
+          <span>{words.ownApplication}</span>
+        </Link>
       </div>
     </>
   );
@@ -81,10 +62,7 @@ function Tiles({ setups, kind }: { readonly setups: readonly Setup[]; readonly k
       {setups.map((setup) => (
         <Link key={setup} class="choice" to={pathOf('connect', { id: setup })}>
           <Icon name={SETUP_ICONS[setup]} />
-          <span>
-            {words.kinds[setup]}
-            <small>{words.ways[setup]}</small>
-          </span>
+          <span>{words.kinds[setup]}</span>
         </Link>
       ))}
     </div>

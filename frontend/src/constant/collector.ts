@@ -1,4 +1,5 @@
 import type { NewInvitation } from '../model/api.gen.ts';
+import { moduleFile, type GuidePlace } from './guides.ts';
 import type { IconName } from './icons.ts';
 
 /** Where the things of a company are. */
@@ -24,7 +25,7 @@ export const INVITATION_FILE = 'invite.txt';
 const DEVICES_IMAGE = 'xgrc-collector-devices';
 
 /**
- * The commands of deploy/{aws,azure,devices,directory,gcp,github,gitlab,linux,oci}/README.md. The code comes from the file, because a code in the command
+ * The commands of the guides. The code comes from the file, because a code in the command
  * line stays in the history of the shell and other processes can see it.
  */
 export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonly string[]>> = {
@@ -72,6 +73,8 @@ function containerCommands(name: string, image: string): (server: string) => rea
 }
 
 const MODULE_SETTINGS_FILE = 'terraform.tfvars';
+/** What Terraform needs, for a person who has only XGRC. */
+export const MODULE_FILES: Partial<Record<Setup, string>> = { aws: moduleFile('aws'), azure: moduleFile('azure'), gcp: moduleFile('gcp'), oci: moduleFile('oci') };
 /** The sources whose module takes the code from Terraform. */
 export const MODULE_SETUPS: readonly Setup[] = ['aws', 'azure', 'gcp'];
 /** AWS needs up to this time to find all resources of an account for the first time. */
@@ -81,11 +84,11 @@ export const AWS_LIST_COMPLETE_MS = 36 * 3_600_000;
 function moduleSettings(cloud: string, blanks: readonly string[]): SettingsFile {
   const image = ['', '# The collector image in your registry, with its digest', `image = "<registry>/xgrc/collector-${cloud}@sha256:<digest>"`];
 
-  return { name: MODULE_SETTINGS_FILE, place: `deploy/${cloud}`, content: (server) => [`server_url = "${server}"`, ...image, ...blanks, ''].join('\n') };
+  return { name: MODULE_SETTINGS_FILE, place: null, content: (server) => [`server_url = "${server}"`, ...image, ...blanks, ''].join('\n') };
 }
 
-/** @property place where the commands expect the file */
-export type SettingsFile = { readonly name: string; readonly place: string; content(server: string): string };
+/** @property place where the commands expect the file. Null for the folder with the files of Terraform */
+export type SettingsFile = { readonly name: string; readonly place: string | null; content(server: string): string };
 
 /** Blanks look the same everywhere, and every program refuses them. */
 function directorySettings(provider: DirectoryProvider, settings: readonly string[]): SettingsFile {
@@ -160,7 +163,6 @@ export function applicationOf(connectId: string): string | null {
   return connectId.startsWith(APPLICATION_START) ? connectId.slice(APPLICATION_START.length) : null;
 }
 
-export const APPLICATION_GUIDE = 'deploy/app/README.md';
 /** How the collector signs in to an application. */
 export const APPLICATION_SIGN_INS = ['account', 'token'] as const;
 export type ApplicationSignIn = (typeof APPLICATION_SIGN_INS)[number];
@@ -188,9 +190,23 @@ export function applicationCommands(sourceId: string, server: string): readonly 
   ];
 }
 
-export function guidePath(setup: Setup): string {
-  return `deploy/${kindOf(setup)}/README.md`;
-}
+/** The part about this step. A guide about several products has one for each. */
+export const SETUP_GUIDES: Readonly<Record<Setup, GuidePlace>> = {
+  aws: { name: 'aws', part: 'connect-an-account' },
+  azure: { name: 'azure', part: 'connect-a-tenant' },
+  gcp: { name: 'gcp', part: 'connect-an-organization' },
+  oci: { name: 'oci', part: 'connect-a-tenancy' },
+  github: { name: 'github', part: 'create-the-app' },
+  gitlab: { name: 'gitlab', part: 'create-the-token' },
+  linux: { name: 'linux', part: 'install' },
+  google: { name: 'directory', part: 'google-workspace' },
+  microsoft: { name: 'directory', part: 'microsoft-entra' },
+  keycloak: { name: 'directory', part: 'keycloak' },
+  'aws-people': { name: 'directory', part: 'aws-iam-identity-center' },
+  fleet: { name: 'devices', part: 'fleet' },
+  intune: { name: 'devices', part: 'microsoft-intune' },
+  jamf: { name: 'devices', part: 'jamf-pro' }
+};
 
 export const EXAMPLE_SOURCE_IDS: Readonly<Record<Setup, string>> = { aws: 'aws', azure: 'azure', gcp: 'google-cloud', github: 'github', gitlab: 'gitlab', linux: 'server', oci: 'oracle-cloud', google: 'google', microsoft: 'microsoft', keycloak: 'keycloak', 'aws-people': 'aws-people', fleet: 'fleet', intune: 'intune', jamf: 'jamf' };
 

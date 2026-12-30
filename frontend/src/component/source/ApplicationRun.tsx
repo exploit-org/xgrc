@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { APPLICATION_GUIDE, APPLICATION_SIGN_INS, applicationCommands, applicationDirectory, applicationSettings, type ApplicationSignIn } from '../../constant/collector.ts';
+import { APPLICATION_SIGN_INS, applicationCommands, applicationDirectory, applicationSettings, type ApplicationSignIn } from '../../constant/collector.ts';
+import { APPLICATION_GUIDE } from '../../constant/guides.ts';
 import { text } from '../../text/text.ts';
 import { Options } from '../form/Fields.tsx';
 import { RunStep } from './RunStep.tsx';

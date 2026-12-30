@@ -1,27 +1,39 @@
 import { API } from '../../constant/api.ts';
-import { applicationRules, type ApplicationRules, type OfferedRules, type RulesDecision } from '../../model/api.gen.ts';
-import { useLead, useOffice } from '../../service/user.ts';
+import { connectId } from '../../constant/collector.ts';
+import { applicationRules, source as sourceSchema, type ApplicationRules, type OfferedRules, type RulesDecision, type Source } from '../../model/api.gen.ts';
+import { useHasRole, useLead, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { itemPath } from '../../util/path.ts';
 import { pathOf } from '../../util/route.ts';
+import { array } from '../../util/schema.ts';
+import { COLOR_OF } from '../../util/square.ts';
 import { useResource } from '../../util/useResource.ts';
+import { WaitingBox } from '../approval/WaitingBox.tsx';
 import { Answer } from '../common/Answer.tsx';
 import { Moment } from '../common/Day.tsx';
 import { Fact, Facts, More } from '../common/Facts.tsx';
+import { Link } from '../common/Link.tsx';
+import { Line, Lines } from '../common/Lines.tsx';
 import { Box, PageTop, Section } from '../common/PageTop.tsx';
+import { Mark } from '../common/Square.tsx';
 import { UnlinkedNote } from '../framework/LinkNotes.tsx';
+import { Admissions } from '../source/Admission.tsx';
 import { OfferedCard } from '../source/OfferedCard.tsx';
+import { Installations } from '../source/SourceLines.tsx';
 
-/** The rules that an application brings about itself, and what people answered. */
+const SOURCES = array(sourceSchema);
+
+/** What an application brings to the company, how its installations are, and what waits for an answer. */
 export function ApplicationPage({ kind }: { readonly kind: string }) {
   return <Answer state={useResource(itemPath(API.applications, kind), applicationRules)}>{(rules) => <Rules rules={rules} />}</Answer>;
 }
 
 function Rules({ rules }: { readonly rules: ApplicationRules }) {
-  const { kind, name, onServer, inUse, unusable, offered, problems, decisions } = rules;
+  const { kind, name, onServer, inUse, controls, unusable, offered, problems, decisions, mayDecide } = rules;
   const words = text.applications;
   const office = useOffice();
   const lead = useLead();
+  const own = useResource(API.sources, SOURCES).data?.filter((source) => source.kind === kind);
   const waiting = offered.filter(({ state }) => state === 'WAITING');
   const others = offered.filter(({ state }) => state !== 'WAITING');
   const isEmpty = !inUse && offered.length === 0 && problems.length === 0 && !onServer;
@@ -55,35 +67,74 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
         </Box>
       ))}
       {isEmpty && <p class="empty">{words.empty}</p>}
-      {waiting.length > 0 && (
-        <div class="proposals">
-          {waiting.map((version) => (
-            <OfferedCard key={version.digest} version={version} rules={rules} />
-          ))}
-        </div>
-      )}
+      {mayDecide && <Waiting versions={waiting} rules={rules} />}
+      {own && <Things sources={own} />}
+      <Controls controls={controls} />
       {inUse && lead && <UnlinkedNote application={kind} />}
-      {inUse && !onServer && <InUse rules={rules} decision={inUse} />}
+      {own && <Sources kind={kind} own={own} />}
+      {!mayDecide && <Waiting versions={waiting} rules={rules} />}
       {others.length > 0 && <Others versions={others} rules={rules} />}
-      {decisions.length > 0 && <History decisions={decisions} kind={kind} />}
+      {decisions.length > 0 && <Decisions decisions={decisions} inUse={onServer ? null : inUse} />}
     </>
   );
 }
 
-function InUse({ rules: { inUseBy }, decision: { person, at, digest } }: { readonly rules: ApplicationRules; readonly decision: RulesDecision }) {
-  const words = text.applications;
+/** It stands first only for somebody who can answer. */
+function Waiting({ versions, rules }: { readonly versions: readonly OfferedRules[]; readonly rules: ApplicationRules }) {
+  if (versions.length === 0) return null;
 
   return (
-    <Section title={words.inUse}>
-      <Facts>
-        <Fact name={words.approvedBy}>
-          {person}, <Moment value={at} />
-        </Fact>
-        <Fact name={words.sources}>{inUseBy.length > 0 ? inUseBy.join(', ') : words.noSource}</Fact>
-        <Fact name={words.digest}>
-          <code>{digest}</code>
-        </Fact>
-      </Facts>
+    <Section title={text.applications.newRules}>
+      <div class="proposals">
+        {versions.map((version) => (
+          <OfferedCard key={version.digest} version={version} rules={rules} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/** What the application brings to the company. Whoever only connects sources sees the states without the pages. */
+function Controls({ controls }: { readonly controls: ApplicationRules['controls'] }) {
+  const words = text.applications;
+  const office = useOffice();
+
+  if (controls.length === 0) return null;
+
+  return (
+    <Section title={words.controls} count={controls.length}>
+      <Lines label={words.controls}>
+        {controls.map(({ controlId, title, status }) => (
+          <Line key={controlId} name={controlId} to={office ? pathOf('controls', { id: controlId }) : undefined} start={<Mark color={COLOR_OF[status]} />} title={title} end={text.status[status]} />
+        ))}
+      </Lines>
+    </Section>
+  );
+}
+
+function Things({ sources }: { readonly sources: readonly Source[] }) {
+  const things = [...new Set(sources.flatMap(({ sees }) => sees))];
+
+  if (things.length === 0) return null;
+
+  return (
+    <Facts>
+      <Fact name={text.applications.has}>{things.join(', ')}</Fact>
+    </Facts>
+  );
+}
+
+function Sources({ kind, own }: { readonly kind: string; readonly own: readonly Source[] }) {
+  const words = text.applications;
+  const administrator = useHasRole('ADMINISTRATOR');
+
+  return (
+    <Section title={words.installations} action={administrator && <Link to={pathOf('connect', { id: connectId(kind) })}>{text.connect.anotherInstallation}</Link>}>
+      {own.length > 0 ? <Installations sources={own} /> : <p class="empty">{words.noSource}</p>}
+      {own.filter(({ waiting }) => waiting !== null).map((source) => (
+        <WaitingBox key={source.id} waiting={source.waiting} locked named />
+      ))}
+      {administrator && <Admissions sources={own.filter(({ state, lastObservedAt }) => state === 'WAITING' && lastObservedAt !== null)} />}
     </Section>
   );
 }
@@ -103,18 +154,24 @@ function Others({ versions, rules }: { readonly versions: readonly OfferedRules[
   );
 }
 
-function History({ decisions, kind }: { readonly decisions: readonly RulesDecision[]; readonly kind: string }) {
+/** Only an auditor needs to know exactly which file it was. */
+function Decisions({ decisions, inUse }: { readonly decisions: readonly RulesDecision[]; readonly inUse: RulesDecision | null }) {
   const words = text.applications;
 
   return (
-    <Section title={text.approvals.decided}>
-      <ul class="plain" aria-label={`${text.approvals.decided}: ${kind}`}>
+    <More title={words.history}>
+      <ul class="plain technical" aria-label={words.history}>
         {decisions.map(({ digest, agreed, person, at }) => (
           <li key={`${at}/${digest}`}>
-            {agreed ? words.approved : words.rejected} {words.by} {person}, <Moment value={at} /> <code class="dim">{digest.slice(0, 12)}</code>
+            {agreed ? words.approved : words.rejected} {words.by} {person}, <Moment value={at} />
+            {inUse?.at === at && <b> {words.rulesInUse}</b>}
+            <br />
+            <code>
+              {words.digest} {digest}
+            </code>
           </li>
         ))}
       </ul>
-    </Section>
+    </More>
   );
 }

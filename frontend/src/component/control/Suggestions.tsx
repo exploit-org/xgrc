@@ -26,7 +26,7 @@ export function Suggestions({ control: { summary, nist, suggestions, requirement
   if (!lead || (open.length === 0 && !suggestions.some(({ waiting }) => waiting))) return null;
 
   const codes = nist.map(({ code, title }) => `${code} ${title}`).join(', ');
-  const form = <SuggestionForm key={open.map(keyOf).join()} controlId={summary.id} suggestions={suggestions} codes={`${words.nist}: ${codes}`} />;
+  const form = <SuggestionForm key={open.map(keyOf).join()} controlId={summary.id} suggestions={suggestions} codes={words.sameTopics(codes)} />;
 
   // Without any requirement, this is what is left to do. Otherwise it only adds to what is there.
   if (requirements.length === 0)
@@ -56,7 +56,6 @@ function SuggestionForm({ controlId, suggestions, codes }: FormProps) {
     >
       {({ marks, reason }, set, problem) => (
         <>
-          <p class="hint">{codes}</p>
           {groups.map(([name, own]) => (
             <div key={name} class="link-suggestions">
               <h3>{name}</h3>
@@ -73,6 +72,9 @@ function SuggestionForm({ controlId, suggestions, codes }: FormProps) {
               {problem}
             </p>
           )}
+          <More title={words.whySuggested}>
+            <p class="hint">{codes}</p>
+          </More>
         </>
       )}
     </InlineForm>

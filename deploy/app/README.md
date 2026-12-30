@@ -93,7 +93,7 @@ docker run --rm -v /etc/xgrc-crm:/etc/xgrc:ro --env-file /etc/xgrc-crm/collector
   xgrc-collector-app check
 ```
 
-Then invite the collector. An administrator opens **Assets > Sources > + Source** and selects **Another application**. The short name is the first part of all IDs in the rules, such as `crm`. The next page has the invitation, the settings, and both commands for the way in which the collector signs in.
+Then invite the collector. An administrator opens **Assets > Sources > + Source** and selects **Your own application**. The short name is the first part of all IDs in the rules, such as `crm`. Its developer knows it. The next page has the invitation, the settings, and both commands for the way in which the collector signs in.
 
 Then connect the collector:
 
@@ -104,7 +104,7 @@ docker run --rm -i -v /etc/xgrc-crm:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collect
 
 At the end it prints the key ID of the server. Compare this ID with the one that XGRC shows.
 
-For a second installation of the same application, create an invitation with another source name and use another directory, such as `/etc/xgrc-crm-2`.
+For a second installation of the same application, open the page of the application and select **+ Installation**. Give it another source name and use another directory, such as `/etc/xgrc-crm-2`.
 
 ## Read on a schedule
 

@@ -1,9 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import type { SettingsFile } from '../../constant/collector.ts';
+import type { GuidePlace } from '../../constant/guides.ts';
 import { text } from '../../text/text.ts';
 import { saveFile } from '../../util/download.ts';
+import { pathOfGuide } from '../../util/guide.ts';
 import { Waiting } from '../common/Answer.tsx';
 import { CopyButton } from '../common/CopyButton.tsx';
+import { Link } from '../common/Link.tsx';
 
 /** How one collector gets to work. */
 export type Run = {
@@ -12,15 +15,15 @@ export type Run = {
   readonly commands: readonly string[];
   /** What to do after the commands, when they do not already do it. */
   readonly after?: string;
-  readonly guide: string;
-  /** The part of a guide that is about several products. */
-  readonly guidePart?: string;
+  readonly guide: GuidePlace;
+  /** The files that the commands need, when they are more than the settings. */
+  readonly module?: string | undefined;
 };
 
 type RunStepProps = { readonly run: Run; readonly waiting: boolean; readonly serverKeyId: string; readonly children?: ComponentChildren };
 
 /** @param children a choice that changes the rest */
-export function RunStep({ run: { before, settings, commands, after, guide, guidePart }, waiting, serverKeyId, children }: RunStepProps) {
+export function RunStep({ run: { before, settings, commands, after, guide, module }, waiting, serverKeyId, children }: RunStepProps) {
   const command = commands.join('\n');
 
   return (
@@ -33,6 +36,13 @@ export function RunStep({ run: { before, settings, commands, after, guide, guide
           ))}
         </ol>
       )}
+      {module && (
+        <p class="step-part">
+          <a class="button" href={module} download>
+            {text.connect.module}
+          </a>
+        </p>
+      )}
       {settings && <Settings file={settings} />}
       <div class="command">
         <code>{command}</code>
@@ -40,8 +50,7 @@ export function RunStep({ run: { before, settings, commands, after, guide, guide
       </div>
       {after && <p class="hint">{after}</p>}
       <p class="hint">
-        {text.connect.guide}: <code>{guide}</code>
-        {guidePart && `, ${guidePart}`}
+        <Link to={pathOfGuide(guide)}>{text.connect.guide}</Link>
       </p>
       {serverKeyId && (
         <p class="hint">

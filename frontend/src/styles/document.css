@@ -208,3 +208,53 @@
 .box + .purpose {
   margin-top: 18px;
 }
+
+/* A guide opens at one of its parts, so a heading keeps some space above it. */
+.guide-text {
+  max-width: 760px;
+}
+
+.guide-text h2,
+.guide-text h3 {
+  margin: 34px 0 10px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 650;
+  scroll-margin-top: 20px;
+}
+
+.guide-text h3 {
+  margin-top: 24px;
+  font-size: 16px;
+}
+
+.guide-text li > * {
+  margin: 0 0 10px;
+}
+
+.guide-text .command {
+  align-items: flex-start;
+}
+
+.guide-table {
+  overflow-x: auto;
+}
+
+.guide-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.guide-table th,
+.guide-table td {
+  min-width: 130px;
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-table th {
+  color: var(--dim);
+  font-weight: 500;
+}

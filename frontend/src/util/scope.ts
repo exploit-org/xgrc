@@ -7,6 +7,7 @@ type Scope = Pick<Source['scopes'][number], 'name' | 'product' | 'place'>;
 type Read = Pick<Source, 'kind' | 'kindName'> & { readonly scopes: readonly Scope[] };
 
 const GLOBAL = 'global';
+const MAIN_PART = /\/main$/;
 /** An OCID has more than 80 characters, and only the last ones differ. */
 const OCID_END = 6;
 
@@ -37,7 +38,8 @@ function placeOf(kind: string, { name: scope, product, place }: Scope): Place {
     case 'linux':
       return whole(words.linux(scope));
     default:
-      return whole(`${product} ${place}`);
+      // Every application has a part with this name, so it says nothing.
+      return whole(`${product} ${place.replace(MAIN_PART, '')}`);
   }
 }
 

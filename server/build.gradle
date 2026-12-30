@@ -104,9 +104,36 @@ def verifyDocumentLibraries = tasks.register('verifyDocumentLibraries') {
 
 tasks.named('compileJava') { dependsOn generateJooq, verifyDocumentLibraries }
 
+// Whoever connects a source reads these in XGRC, also without the internet. The files stay the only copy of the texts.
+def guides = copySpec {
+    includeEmptyDirs = false
+    from(rootProject.file('docs')) { include '*.md' }
+    from(rootProject.file('deploy')) {
+        include '*/README.md'
+        eachFile { it.path = it.path.replaceFirst('/README.md$', '.md') }
+    }
+    from(rootProject.file('deploy')) { include '*/permissions*.json' }
+}
+
+/** What Terraform needs in one folder. The person adds only the settings. */
+['aws', 'azure', 'gcp', 'oci'].each { cloud ->
+    def module = tasks.register("${cloud}Module", Zip) {
+        from(rootProject.file("deploy/${cloud}")) { include '*.tf', '*.tftpl', 'permissions.json' }
+        archiveFileName = "xgrc-collector-${cloud}.zip"
+        destinationDirectory = layout.buildDirectory.dir('modules')
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+
+    tasks.named('processResources') {
+        from(module) { into 'META-INF/resources/guides' }
+    }
+}
+
 // Without a built frontend the directory does not exist, and the server has only its API.
 tasks.named('processResources') {
     from(frontendDist) { into 'META-INF/resources' }
+    into('META-INF/resources/guides') { with guides }
     // Says what an AI can do with each operation and what the operation needs.
     from(rootProject.file('openapi.yaml'))
 }

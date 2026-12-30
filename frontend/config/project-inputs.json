@@ -25,6 +25,7 @@
     "deploy/azure/variables.tf",
     "deploy/gcp/variables.tf",
     "deploy/oci/variables.tf",
+    "docs",
     "deploy/app/README.md",
     "deploy/aws/README.md",
     "deploy/azure/README.md",
@@ -34,6 +35,13 @@
     "deploy/github/README.md",
     "deploy/gitlab/README.md",
     "deploy/linux/README.md",
-    "deploy/oci/README.md"
+    "deploy/oci/README.md",
+    "deploy/tickets-github/README.md",
+    "deploy/tickets-gitlab/README.md",
+    "deploy/aws/permissions.json",
+    "deploy/azure/permissions.json",
+    "deploy/gcp/permissions.json",
+    "deploy/oci/permissions.json",
+    "deploy/directory/permissions-aws.json"
   ]
 }

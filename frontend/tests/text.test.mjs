@@ -45,6 +45,11 @@ test('no text talks about the page or about what something means', () => {
   for (const item of strings(text)) assert.doesNotMatch(item, /\bthis (?:page|screen|list|tab)\b|\b(?:here you|you can|you will|means that|this means|in other words|what this)\b/i, item);
 });
 
+/** Whoever sits in front of a browser has no repository. The guides are pages of XGRC. */
+test('no text and no command leads into the repository', () => {
+  for (const item of strings(text)) assert.doesNotMatch(item, /\bREADME\b|\.md\b|\b(?:docs|deploy)\//, item);
+});
+
 test('the interface makes no claim that an auditor must make', () => {
   for (const item of strings(text)) {
     assert.doesNotMatch(item, /complian(?:t|ce)|certified|guarantee/i, item);

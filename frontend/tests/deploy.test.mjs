@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APPLICATION_GUIDE, APPLICATION_SIGN_INS, applicationCommands, applicationOf, applicationSettings, connectId, DEVICE_SETUPS, ENROLL_COMMANDS, guidePath, kindOf, MODULE_SETUPS, SETTINGS_FILES, SETUPS, THING_SETUPS } from '../src/constant/collector.ts';
+import { APPLICATION_SIGN_INS, applicationCommands, applicationOf, applicationSettings, connectId, DEVICE_SETUPS, ENROLL_COMMANDS, kindOf, MODULE_FILES, MODULE_SETUPS, SETTINGS_FILES, SETUP_GUIDES, SETUPS, THING_SETUPS } from '../src/constant/collector.ts';
+import { APPLICATION_GUIDE } from '../src/constant/guides.ts';
 
 const SERVER = 'https://xgrc.example.com';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const guidePath = (setup) => `deploy/${SETUP_GUIDES[setup].name}/README.md`;
 
 /** Every variable of a Terraform module, and whether it works without a value. */
 function variablesOf(cloud) {
@@ -28,7 +30,7 @@ test('terraform.tfvars has exactly the names that each module reads', () => {
     assert.deepEqual([...variables].filter(([name, optional]) => !optional && !names.includes(name)), [], `${cloud}: the module needs another value`);
     assert.match(settings, /^server_url = "https:\/\/xgrc\.example\.com"$/m);
     assert.equal(variables.has('invitation_code') && variables.has('invitation_number'), !CODE_APART.includes(cloud));
-    assert.equal(SETTINGS_FILES[cloud].place, `deploy/${cloud}`);
+    assert.equal(MODULE_FILES[cloud], `/guides/xgrc-collector-${cloud}.zip`);
   }
 });
 
@@ -109,7 +111,7 @@ test('the commands and settings of each laptop tool are the ones of the guide, w
 });
 
 test('the commands and settings of an application are the ones of the guide, which shows them for a CRM', () => {
-  const guide = read(APPLICATION_GUIDE);
+  const guide = read(`deploy/${APPLICATION_GUIDE.name}/README.md`);
   const shown = guide.replaceAll(/\\\n\s+/g, '');
 
   for (const command of applicationCommands('crm', SERVER)) assert.ok(shown.includes(command), command);

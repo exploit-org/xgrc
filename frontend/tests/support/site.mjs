@@ -30,6 +30,7 @@ export const PAGES = new Set([
   'connect',
   'links',
   'ai',
+  'guide',
   'findings',
   'sessions',
   'tasks',

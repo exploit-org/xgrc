@@ -6,6 +6,7 @@ import { shortName } from '../../util/name.ts';
 import { itemPath } from '../../util/path.ts';
 import { explainProblem } from '../../util/problem.ts';
 import { pathOf } from '../../util/route.ts';
+import { nameOfScope } from '../../util/scope.ts';
 import { COLOR_OF } from '../../util/square.ts';
 import { useResource } from '../../util/useResource.ts';
 import { Answer } from '../common/Answer.tsx';
@@ -22,7 +23,7 @@ export function EvidencePage({ id }: { readonly id: string }) {
   return <Answer state={useResource(itemPath(API.observations, id), recordedObservation)}>{(recorded) => <Evidence recorded={recorded} />}</Answer>;
 }
 
-function Evidence({ recorded: { observation, sourceName, application, results, recheck, sequence, hash, previousHash, keyId, envelope } }: { readonly recorded: RecordedObservation }) {
+function Evidence({ recorded: { observation, sourceName, application, factTitle, results, recheck, sequence, hash, previousHash, keyId, envelope } }: { readonly recorded: RecordedObservation }) {
   const words = text.answer;
   const { source, fact, scope, query, finishedAt, completeness, items } = observation;
   const assetId = results.find((result) => result.assetId !== null)?.assetId;
@@ -39,8 +40,8 @@ function Evidence({ recorded: { observation, sourceName, application, results, r
         <Fact name={words.source}>
           {sourceName} <span class="dim">{source.id}</span> <Reported by={application} />
         </Fact>
-        <Fact name={words.fact}>{fact}</Fact>
-        <Fact name={words.scope}>{scope}</Fact>
+        <Fact name={words.fact}>{factTitle ?? fact}</Fact>
+        <Fact name={words.scope}>{nameOfScope({ kind: source.kind, kindName: sourceName, scopes: [] }, scope)}</Fact>
         <Fact name={words.time}>
           <Moment value={finishedAt} />
         </Fact>
@@ -68,7 +69,9 @@ function Evidence({ recorded: { observation, sourceName, application, results, r
           <code>
             {words.signature}: ed25519 {keyId}
           </code>
-          <code>{query.operations.join(', ')}</code>
+          <code>
+            {fact} {scope} {query.operations.join(', ')}
+          </code>
         </div>
       </More>
     </>

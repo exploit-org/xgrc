@@ -84,7 +84,7 @@ A source is an AWS account, an Azure tenant, a Google Cloud organization, an Ora
    - [Oracle Cloud](../deploy/oci/README.md). You save the code in a private bucket. The collector reads it there and runs `enroll` at its first start.
    - [Company directory](../deploy/directory/README.md), [GitHub](../deploy/github/README.md), [GitLab](../deploy/gitlab/README.md), and [laptops](../deploy/devices/README.md). You run `enroll` once in the container.
    - [Linux](../deploy/linux/README.md). You run `enroll` once on each host, with an invitation for each.
-   - [Your own application](../deploy/app/README.md). Select **Another application** under **+ Source**. It brings its own rules, and an approver reads them first.
+   - [Your own application](../deploy/app/README.md). Select it under **+ Source**. It brings its own rules, and an approver reads them first.
 
 3. Compare the server key ID that the collector prints with the one from `setup.sh`. If they differ, the collector talks to another server. Revoke the source.
 4. When the first answer has arrived, select **Send for approval**. An approver sees what the source reads and approves it. Until then, statuses don't use its answers.

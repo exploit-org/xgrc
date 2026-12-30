@@ -1,16 +1,19 @@
 import { useState } from 'preact/hooks';
-import { AI_GUIDE, AI_PROGRAMS, setupOf, type AiProgram } from '../../constant/ai.ts';
+import { AI_PROGRAMS, setupOf, type AiProgram } from '../../constant/ai.ts';
 import { API } from '../../constant/api.ts';
+import { AI_GUIDE } from '../../constant/guides.ts';
 import { aiEntrance, type AiEntrance } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { text } from '../../text/text.ts';
+import { pathOfGuide } from '../../util/guide.ts';
 import { useResource } from '../../util/useResource.ts';
 import { Answer } from '../common/Answer.tsx';
 import { CopyButton } from '../common/CopyButton.tsx';
 import { Moment } from '../common/Day.tsx';
 import { Fact, Facts } from '../common/Facts.tsx';
+import { Link } from '../common/Link.tsx';
 import { PageTop, Section } from '../common/PageTop.tsx';
-import { AreaField, Options, SelectField } from '../form/Fields.tsx';
+import { AreaField, Options } from '../form/Fields.tsx';
 import { InlineForm } from '../form/InlineForm.tsx';
 
 /** How a person works with XGRC in a chat, and for the administrator the switch that allows it. */
@@ -23,7 +26,7 @@ export function AiPage() {
       <Answer state={useResource(API.aiEntrance, aiEntrance)}>
         {(entrance) => (
           <>
-            {entrance.open ? <Setup clientIds={entrance.clientIds} /> : <Closed mayChange={entrance.mayChange} />}
+            {entrance.open ? <Setup clientId={entrance.clientIds[0]!} /> : <Closed mayChange={entrance.mayChange} />}
             {entrance.mayChange && <Setting key={entrance.revision} entrance={entrance} />}
             <Section title={words.limits}>
               <p>{words.rights}</p>
@@ -46,18 +49,17 @@ function Closed({ mayChange }: { readonly mayChange: boolean }) {
   );
 }
 
-function Setup({ clientIds }: { readonly clientIds: readonly string[] }) {
+/** The first client is the one for programs on a computer. The others belong to programs that keep a secret. */
+function Setup({ clientId }: { readonly clientId: string }) {
   const words = text.ai;
   const [program, setProgram] = useState<AiProgram>('claude');
-  const [picked, setPicked] = useState(clientIds[0]!);
-  const clientId = clientIds.includes(picked) ? picked : clientIds[0]!;
   const address = `${window.location.origin}/mcp`;
   const setup = setupOf(program, address, clientId);
 
   return (
     <div class="form ai-setup">
       <Options<AiProgram> label={words.program} value={program} options={AI_PROGRAMS.map((name) => [name, words.programs[name]] as const)} onChange={setProgram} />
-      {clientIds.length > 1 && <SelectField label={words.client} value={clientId} options={clientIds.map((id) => [id, id] as const)} onChange={setPicked} />}
+      <p class="hint">{words.where[program]}</p>
       {setup === null ? (
         <Facts>
           <Fact name={words.address}>
@@ -68,13 +70,10 @@ function Setup({ clientIds }: { readonly clientIds: readonly string[] }) {
           </Fact>
         </Facts>
       ) : (
-        <>
-          <p class="hint">{words.where[program]}</p>
-          <div class="command">
-            <code>{setup}</code>
-            <CopyButton value={setup} />
-          </div>
-        </>
+        <div class="command">
+          <code>{setup}</code>
+          <CopyButton value={setup} />
+        </div>
       )}
       <p>
         {words.signIn} {words.tryIt}
@@ -109,7 +108,7 @@ function Setting({ entrance: { open, clientIds, revision, changedBy, changedAt }
         {(value, set, problem) => (open ? <ClientList clientIds={clientIds} /> : <AreaField label={words.clients} hint={words.clientsHint} value={value} problem={problem} onChange={set} />)}
       </InlineForm>
       <p class="hint">
-        {words.guide}: <code>{AI_GUIDE}</code>
+        <Link to={pathOfGuide(AI_GUIDE)}>{text.connect.guide}</Link>
       </p>
     </Section>
   );

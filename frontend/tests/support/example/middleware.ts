@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { REQUEST_HEADER, REQUEST_HEADER_VALUE, SIGN_OUT_PATH } from '../../../src/constant/api.ts';
 import { ExampleApi, SCENARIOS, type ExampleResponse, type Scenario } from './ExampleApi.ts';
+import { guideAt } from './guides.ts';
 import type { PersonId } from './people.ts';
 
 type View = { readonly api: ExampleApi; readonly person: PersonId };
@@ -66,7 +67,14 @@ export function exampleMiddleware(name = 'company') {
       // The real server leads a page without a session through the sign-in and back.
       if (request.headers['sec-fetch-dest'] === 'document') api.renewSession();
 
-      return next();
+      const guide = await guideAt(url);
+
+      if (guide === null) return next();
+
+      response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      response.end(guide);
+
+      return;
     }
 
     if (scenario === 'slow') await delay(SLOW_ANSWER_MS);

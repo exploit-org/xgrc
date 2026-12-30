@@ -41,7 +41,8 @@ export class RulesBook {
     return kinds.map((kind) => ({ kind, name: nameOf(kind), known: this.isKnown(kind), waiting: this.stateOf(kind) === 'WAITING' }));
   }
 
-  find(kind: string, mayDecide: boolean): ApplicationRules {
+  /** Without the controls, whose state only the company knows. */
+  find(kind: string, mayDecide: boolean): Omit<ApplicationRules, 'controls'> {
     const decisions = this.decisions.get(kind) ?? [];
     const inUse = this.inUse(kind);
 

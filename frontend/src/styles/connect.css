@@ -41,13 +41,6 @@
   height: 30px;
 }
 
-.choice small {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
 
 .steps {
   margin: 0;

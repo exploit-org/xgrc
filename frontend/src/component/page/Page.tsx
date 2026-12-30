@@ -19,6 +19,7 @@ import { EvidencePage } from './EvidencePage.tsx';
 import { FindingPage } from './FindingPage.tsx';
 import { FrameworkPage } from './FrameworkPage.tsx';
 import { FrameworksPage } from './FrameworksPage.tsx';
+import { GuidePage } from './GuidePage.tsx';
 import { HandbookPage } from './HandbookPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { IncidentPage } from './IncidentPage.tsx';
@@ -52,7 +53,7 @@ import { WorkPage } from './WorkPage.tsx';
 
 type PageProps = { readonly route: Route };
 
-const FOR_EVERYBODY: readonly PageName[] = ['home', 'handbook', 'incidents', 'ai', 'missing'];
+const FOR_EVERYBODY: readonly PageName[] = ['home', 'handbook', 'incidents', 'ai', 'guide', 'missing'];
 const FOR_OWNERS: readonly PageName[] = [...FOR_EVERYBODY, 'work', 'approvals', 'systems', 'assets', 'vendors', 'findings', 'tasks', 'sessions', 'data', 'reviews'];
 /** The server knows who looks after one of these or decides about it. Their list is for people with a role. */
 const ONE_BY_ONE: readonly PageName[] = ['risks', 'controls', 'policies', 'people'];
@@ -125,6 +126,8 @@ function Content({ route }: PageProps) {
       return <LinksPage />;
     case 'ai':
       return <AiPage />;
+    case 'guide':
+      return <GuidePage id={id} part={rule} />;
     case 'requirements':
       return <RequirementPage frameworkId={id} id={part} />;
     case 'controls':

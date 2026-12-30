@@ -564,7 +564,7 @@ test('an administrator sees sources and nothing else, and a new source counts on
   await go(page, '/connect/github');
   await page.until(`document.querySelectorAll('.step').length === 3`);
   await press(page, 'Download invite.txt');
-  await page.until(`${text('.steps')}.includes('Compare the server key')`);
+  await page.until(`${text('.steps')}.includes('must show this key of the server')`);
   await page.until(`${text('.steps')}.includes('Reads GitHub organization tinybarge')`);
   await press(page, 'Send for approval');
   await page.until(`${text('.waiting-box')}.includes('Waiting for Mira Okafor or Anna Kraus')`);
@@ -586,15 +586,19 @@ test('an application is connected from the screen, and its sign-in changes the s
   const { page, origin } = await site(t, '/');
 
   await become(page, 'kaan', origin, '/connect');
-  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Customer CRMDocker,Another applicationDocker'`);
-  await page.evaluate(`(document.querySelector('[data-kind="applications"] .choice').click(), true)`);
+  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Your own application'`);
+  assert.doesNotMatch(await page.evaluate(text('.page')), /Docker|Terraform|Customer CRM/, 'Nobody can know there what these mean');
+  // A second installation begins on the page of the application.
+  await go(page, '/applications/crm');
+  await page.until(`${text('.page')}.includes('+ Installation')`);
+  await press(page, '+ Installation');
   await page.until(`location.pathname === '/connect/app.crm' && ${title('Connect Customer CRM')}`);
   // The first installation has this name already, and the second one gets files of its own.
   await page.until(`${text('.command')}.includes('/etc/xgrc-crm-2:/etc/xgrc')`);
   await fill(page, { 'Source name': 'crm-eu' });
   await page.until(`${text('.command')}.includes('--name xgrc-collector-crm-eu ')`);
-  assert.match(await page.evaluate(text('.steps')), /create a client for programs[\s\S]*\/etc\/xgrc-crm-eu\/secret/);
-  await choose(page, { 'Sign in to the application with': 'a fixed token' });
+  assert.match(await page.evaluate(text('.steps')), /create an account for a program[\s\S]*\/etc\/xgrc-crm-eu\/secret/);
+  await choose(page, { 'Sign in to the application with': 'a token of the application' });
   await page.until(`${text('.steps')}.includes('Save it as /etc/xgrc-crm-eu/token')`);
   await press(page, 'Download invite.txt');
   await page.until(`${text('.steps')}.includes('Reads Customer CRM')`);
@@ -605,7 +609,7 @@ test('an application is connected from the screen, and its sign-in changes the s
 test('without an application, only the page for a new source offers one', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/connect', 'empty');
 
-  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Another applicationDocker'`);
+  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Your own application'`);
 
   for (const path of ['/', '/controls', '/frameworks', '/sources']) {
     await go(page, path);
@@ -621,10 +625,10 @@ test('an application that nobody knows brings its rules, and an approver reads t
     const { page, origin } = await site(t, '/', 'company', size);
 
     await become(page, 'kaan', origin, '/connect/app');
-    await page.until(title('Connect an application'));
-    await fill(page, { 'Short name': 'Back Office' });
+    await page.until(title('Connect your own application'));
+    await fill(page, { 'Short name of the application': 'Back Office' });
     await page.until(`${text('.form')}.includes('Lowercase letters, digits and hyphens') && document.querySelector('.form .button-main').disabled`);
-    await fill(page, { 'Short name': 'back-office' });
+    await fill(page, { 'Short name of the application': 'back-office' });
     await press(page, 'Next');
     await page.until(`location.pathname === '/connect/app.back-office' && ${title('Connect back-office')}`);
     assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.step h2')].map((step) => step.textContent)`), ['Create an invitation', 'Run the collector', 'Approve the rules', 'Approve the source']);
@@ -646,7 +650,44 @@ test('an application that nobody knows brings its rules, and an approver reads t
     assert.match(await page.evaluate(text('.rules')), /Valid for2 days/);
     assert.deepEqual(await page.evaluate(FITS), []);
     await press(page, 'Approve');
-    await page.until(`${text('.page')}.includes('In use') && ${text('.page')}.includes('Approved by')`);
+    await page.until(`!document.querySelector('.rules') && ${text('.page')}.includes('in use now')`);
+    await assertClean(page, origin);
+  }
+});
+
+test('a step opens the part of its guide, with commands to copy and links to other guides', TIMEOUT, async (t) => {
+  for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+    const { page, origin } = await site(t, '/', 'company', size);
+
+    await become(page, 'kaan', origin, '/connect/microsoft');
+    await press(page, 'How to set this up');
+    await page.until(`location.pathname + location.hash === '/guide/directory#microsoft-entra' && !!document.querySelector('.guide-text')`);
+    await page.until(`Math.abs(document.querySelector('#microsoft-entra').getBoundingClientRect().top - document.querySelector('main').getBoundingClientRect().top) < 60`);
+    assert.ok(await page.evaluate(`document.querySelectorAll('.guide-text table').length > 0 && document.querySelectorAll('.guide-text .command .button').length > 0`));
+    assert.deepEqual(await page.evaluate(FITS), []);
+    await page.evaluate(`([...document.querySelectorAll('.guide-text a')].find((link) => link.getAttribute('href').startsWith('/guide/installation')).click(), true)`);
+    await page.until(`location.pathname === '/guide/installation' && document.querySelector('h1')?.textContent.length > 3`);
+
+    await go(page, '/connect/azure');
+    await page.until(`document.querySelector('a[download]')?.getAttribute('href') === '/guides/xgrc-collector-azure.zip'`);
+    assert.doesNotMatch(await page.evaluate(text('.page')), /deploy|README/);
+    await go(page, '/guide/nothing');
+    await page.until(`!!document.querySelector('.page h1') && !document.querySelector('.guide-text')`);
+    await assertClean(page, origin);
+  }
+});
+
+test('the page of an application says what it has, how its controls are, and when it was read', TIMEOUT, async (t) => {
+  for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+    const { page, origin } = await site(t, '/applications/crm', 'company', size);
+
+    await page.until(`${text('.page')}.includes('Installations')`);
+    assert.match(await page.evaluate(`[...document.querySelectorAll('.section')].find((item) => item.textContent.startsWith('Controls')).innerText`), /Exports of customer data are deleted in time\s+Nothing to check/);
+    assert.match(await page.evaluate(`[...document.querySelectorAll('.section')].find((item) => item.textContent.startsWith('Installations')).innerText`), /crm\s+\d+ assets?\s+[\s\S]*ago/);
+    assert.match(await page.evaluate(`${fact('What it has')}.textContent`), /Exports of customer data from the CRM/);
+    assert.equal(await page.evaluate(`/[0-9a-f]{64}/.test(document.querySelector('.page').innerText)`), false, 'The digest is for an auditor, who opens it');
+    assert.match(await page.evaluate(text('.page details')), /in use now[\s\S]*SHA-256 [0-9a-f]{64}/);
+    assert.deepEqual(await page.evaluate(FITS), []);
     await assertClean(page, origin);
   }
 });
@@ -680,7 +721,7 @@ test('weaker rules stand first in red, with every command in full, and a no keep
   await press(page, 'Use this version');
   await page.until(`!document.querySelector('.rules')`);
   assert.notEqual((await read(page, '/v1/applications/crm')).inUse.digest, before);
-  assert.match(await page.evaluate(text('.page')), /History[\s\S]*Approved by Anna Kraus[\s\S]*Rejected by Anna Kraus[\s\S]*Approved by Anna Kraus/);
+  assert.match(await page.evaluate(text('.page')), /Approved rules[\s\S]*Approved by Anna Kraus[\s\S]*Rejected by Anna Kraus[\s\S]*Approved by Anna Kraus/);
   await assertClean(page, origin);
 });
 
@@ -705,6 +746,7 @@ test('suggestions change nothing before a person marks them, and then they wait 
   await become(page, 'anna', origin, '/approvals');
   const waiting = (await read(page, '/v1/proposals')).waiting.find(({ items }) => items.some(({ name }) => name.includes('Administrators of customers')));
   assert.equal(waiting.items.length, 2);
+  await page.until(`!!${card(waiting.items[0].name)}`);
   await pressIn(page, waiting.items[0].name, 'Approve');
   await become(page, 'dana', origin, '/controls/crm.customer-admins-protected');
   await page.until(`${text('.requirement-links')}.includes('A.8.5') && ${text('.requirement-links')}.includes('CC6.6')`);

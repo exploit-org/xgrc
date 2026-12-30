@@ -1,16 +1,17 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
 import { connectId } from '../../constant/collector.ts';
+import { APPLICATION_GUIDE } from '../../constant/guides.ts';
 import { source as sourceSchema, type Source } from '../../model/api.gen.ts';
 import { record } from '../../service/application.ts';
 import { useHasRole, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
+import { guideOf, pathOfGuide } from '../../util/guide.ts';
 import { itemPath } from '../../util/path.ts';
 import { explainProblem } from '../../util/problem.ts';
 import { nameOfScope } from '../../util/scope.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
-import type { SquareColor } from '../../util/square.ts';
 import { useAction } from '../../util/useAction.ts';
 import { useResource } from '../../util/useResource.ts';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
@@ -18,17 +19,12 @@ import { Answer } from '../common/Answer.tsx';
 import { Moment } from '../common/Day.tsx';
 import { More } from '../common/Facts.tsx';
 import { Link } from '../common/Link.tsx';
-import { Line, Lines } from '../common/Lines.tsx';
-import { agoOf } from '../common/Names.tsx';
 import { Box, PageTop } from '../common/PageTop.tsx';
-import { Reported } from '../common/Reported.tsx';
-import { Mark } from '../common/Square.tsx';
 import { Admissions, Removal } from '../source/Admission.tsx';
 import { FormFailure } from '../form/Form.tsx';
+import { isSilent, SourceLines } from '../source/SourceLines.tsx';
 
 const SOURCES = array(sourceSchema);
-/** Enough to know what kind of source it is. */
-const FIRST_FACTS = 3;
 
 /** Every source, what it sees, and what nobody knows while one of them is silent. */
 export function SourcesPage() {
@@ -71,6 +67,7 @@ export function SourcesPage() {
                       <li key={problem}>{explainProblem(problem, words.reasons, (scope) => nameOfScope(source, scope))}</li>
                     ))}
                   </ul>
+                  <SetupGuide source={source} />
                 </Box>
               ))}
             {sources.length > 0 && (
@@ -84,52 +81,6 @@ export function SourcesPage() {
         )}
       </Answer>
     </>
-  );
-}
-
-function isSilent({ silent, state }: Source): boolean {
-  return silent && state === 'COUNTS';
-}
-
-function colorOf(source: Source): SquareColor {
-  if (source.state === 'REMOVED') return 'empty';
-  if (source.state !== 'COUNTS') return 'wait';
-  if (!source.lastObservedAt) return 'none';
-
-  return isSilent(source) ? 'bad' : 'ok';
-}
-
-function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
-  const words = text.sources;
-
-  function endOf(source: Source): string {
-    if (source.rules === 'UNUSABLE') return words.rulesBad;
-    if (source.rules === 'WAITING' && !source.lastObservedAt) return words.rulesWait;
-    if (!source.lastObservedAt) return words.never;
-    if (source.state !== 'COUNTS') return words.states[source.state];
-
-    return isSilent(source) ? words.silentFor(agoOf(source.lastObservedAt)) : agoOf(source.lastObservedAt);
-  }
-
-  return (
-    <Lines label={words.title}>
-      {sources.map((source) => (
-        <Line
-          key={source.id}
-          name={`source/${source.id}`}
-          faded={source.state === 'REMOVED'}
-          to={source.application ? pathOf('applications', { id: source.kind }) : undefined}
-          start={<Mark color={colorOf(source)} />}
-          title={
-            <>
-              {source.kindName} <span class="dim">{source.id}</span> <Reported by={source.application} />
-            </>
-          }
-          detail={source.sees.length > 0 && words.sees(source.sees.slice(0, FIRST_FACTS), source.sees.length - FIRST_FACTS)}
-          end={endOf(source)}
-        />
-      ))}
-    </Lines>
   );
 }
 
@@ -158,6 +109,14 @@ function NewRules({ sources }: { readonly sources: readonly Source[] }) {
       </div>
     </Box>
   );
+}
+
+/** Most of these are a missing permission, and the guide has all of them. */
+function SetupGuide({ source: { kind, application } }: { readonly source: Source }) {
+  const administrator = useHasRole('ADMINISTRATOR');
+  const name = application ? APPLICATION_GUIDE.name : guideOf(kind);
+
+  return administrator && name ? <Link to={pathOfGuide({ name })}>{text.connect.guide}</Link> : null;
 }
 
 function SilentBox({ source: { id, kind, kindName, blindControls } }: { readonly source: Source }) {

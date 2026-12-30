@@ -154,7 +154,7 @@ export type OfferedRules = Infer<typeof offeredRules>;
 export const rulesProblem = /* @__PURE__ */ object({ sourceId: string, problem: string, receivedAt: string });
 export type RulesProblem = Infer<typeof rulesProblem>;
 
-export const applicationRules = /* @__PURE__ */ object({ kind: string, name: string, onServer: boolean, revision: integer, inUse: nullable(rulesDecision), inUseBy: array(string), unusable: nullable(string), offered: array(offeredRules), problems: array(rulesProblem), decisions: array(rulesDecision), mayDecide: boolean, approvers: array(string), missingRole: nullable(missingRole) });
+export const applicationRules = /* @__PURE__ */ object({ kind: string, name: string, onServer: boolean, revision: integer, inUse: nullable(rulesDecision), inUseBy: array(string), controls: array(controlState), unusable: nullable(string), offered: array(offeredRules), problems: array(rulesProblem), decisions: array(rulesDecision), mayDecide: boolean, approvers: array(string), missingRole: nullable(missingRole) });
 export type ApplicationRules = Infer<typeof applicationRules>;
 
 export const approvedPolicy = /* @__PURE__ */ object({ policyId: string, title: string, revision: integer, state: oneOf(['WAITING', 'IN_EFFECT', 'FAILED']), code: nullable(string), details: nullable(string) });
@@ -670,7 +670,7 @@ export type Proposed = Infer<typeof proposed>;
 export const protectionPosition = /* @__PURE__ */ object({ controlId: string, title: string, key: boolean, status: proofStatus, vouched: boolean });
 export type ProtectionPosition = Infer<typeof protectionPosition>;
 
-export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, sourceName: string, application: boolean, recheck: array(instruction), results: array(observationResult) });
+export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, sourceName: string, factTitle: nullable(string), application: boolean, recheck: array(instruction), results: array(observationResult) });
 export type RecordedObservation = Infer<typeof recordedObservation>;
 
 export const recoveryResult = /* @__PURE__ */ object({ at: string, recoveryMinutes: integer, lossMinutes: nullable(integer), recoveryFits: nullable(boolean), lossFits: nullable(boolean), taskId: nullable(string), incidentId: nullable(string), current: boolean });

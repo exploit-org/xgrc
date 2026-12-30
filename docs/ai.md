@@ -12,7 +12,7 @@ It is off until an administrator turns it on.
 
 1. Add a client for AI programs to your identity provider, as described for [Keycloak](#keycloak) or [Entra ID](#entra-id).
 2. In XGRC, open **Connect your AI** at the bottom of the menu.
-3. Enter the client ID, and select **Turn on**. You can enter several, one per line.
+3. Enter the client ID, and select **Turn on**. You can enter several, one per line. The first one is in the commands that everybody sees.
 
 The ledger records who did it. From then on, everybody sees **Connect your AI** with the command for their own program.
 

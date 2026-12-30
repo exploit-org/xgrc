@@ -19,6 +19,7 @@ export type PageName =
   | 'frameworks'
   | 'links'
   | 'ai'
+  | 'guide'
   | 'requirements'
   | 'people'
   | 'reviews'

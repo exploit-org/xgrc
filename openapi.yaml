@@ -7780,7 +7780,7 @@ components:
     RecordedObservation:
       type: object
       additionalProperties: false
-      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, sourceName, application, results, recheck]
+      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, sourceName, factTitle, application, results, recheck]
       properties:
         sequence: { type: integer }
         recordedAt: { type: string, format: date-time }
@@ -7790,6 +7790,7 @@ components:
         envelope: { type: string, description: The signed envelope exactly as received }
         observation: { $ref: '#/components/schemas/Observation' }
         sourceName: { type: string, description: What people call the product that answered }
+        factTitle: { type: [string, 'null'], description: What people call the fact. Null when the rules no longer have it }
         application: { type: boolean, description: 'It describes itself, so its developer says what counts as good' }
         recheck: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: How a person sees the same thing. Empty when the catalog no longer has the fact }
         results:
@@ -8259,7 +8260,7 @@ components:
     ApplicationRules:
       type: object
       additionalProperties: false
-      required: [kind, name, onServer, revision, inUse, inUseBy, unusable, offered, problems, decisions, mayDecide, approvers, missingRole]
+      required: [kind, name, onServer, revision, inUse, inUseBy, controls, unusable, offered, problems, decisions, mayDecide, approvers, missingRole]
       properties:
         kind: { type: string }
         name: { type: string }
@@ -8267,6 +8268,7 @@ components:
         revision: { type: integer, description: Number of answers so far }
         inUse: { oneOf: [{ $ref: '#/components/schemas/RulesDecision' }, { type: 'null' }], description: The answer that put the present rules in use }
         inUseBy: { type: array, items: { type: string }, description: IDs of the sources that bring these rules now }
+        controls: { type: array, items: { $ref: '#/components/schemas/ControlState' }, description: 'What the application brings to the company, by title' }
         unusable: { type: [string, 'null'], description: 'Why the rules with a yes do not count, such as after an update of XGRC' }
         offered: { type: array, items: { $ref: '#/components/schemas/OfferedRules' }, description: 'Other versions, the ones that wait first' }
         problems: { type: array, items: { $ref: '#/components/schemas/RulesProblem' }, description: Files that nobody can use }
