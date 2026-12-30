@@ -9,6 +9,7 @@ import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, f
 /** Some tests have a `pick` of their own. */
 const pickItem = pick;
 const TIMEOUT = { timeout: 120_000 };
+const FITS = `[document.documentElement, ...document.querySelectorAll('.page')].filter((item) => item.scrollWidth > item.clientWidth + 1).map((item) => item.className || 'window')`;
 const [ENTER, ESCAPE, DOWN, UP] = ['\uE007', '\uE00C', '\uE015', '\uE013'];
 const NARROW = { width: 1073, height: 800 };
 const PHONE = { width: 390, height: 844 };
@@ -667,7 +668,7 @@ test('weaker rules stand first in red, with every command in full, and a no keep
   assert.match(changed, /SeverityHigh → Low/);
   assert.match(changed, /RuleendsAt > observedAt → endsAt > observedAt \|\| !shared/);
   assert.match(changed, /Valid for2 days → 90 days/);
-  assert.match(await page.evaluate(text('.rules-instructions')), /New command to fix[\s\S]*# Deletes the export and its copies\s*crm exports delete \$\{item\} --with-copies[\s\S]*Placeholders: item: name of the export/);
+  assert.match(await page.evaluate(text('.rules-instructions')), /New command to fix: No export of customer data is past its date \(Command\)# Deletes the export and its copies\s*crm exports delete \$\{item\} --with-copies[\s\S]*Placeholders: item: name of the export/);
   assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.rules-instruction pre')).whiteSpaceCollapse + getComputedStyle(document.querySelector('.rules-instruction pre')).textWrapMode`), 'preservewrap', 'No end of a line is out of sight');
 
   const before = (await read(page, '/v1/applications/crm')).inUse.digest;

@@ -136,6 +136,8 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
 /** Rules that wait, once for each application, however many instances bring them. */
 function NewRules({ sources }: { readonly sources: readonly Source[] }) {
   const words = text.applications;
+  const approver = useHasRole('APPROVER');
+  const label = approver ? words.review : words.open;
   const kinds = new Map(sources.filter(({ rules }) => rules === 'WAITING').map((source) => [source.kind, source]));
   const isFirst = [...kinds.keys()].every((kind) => sources.every((source) => source.kind !== kind || !source.lastObservedAt));
 
@@ -149,8 +151,8 @@ function NewRules({ sources }: { readonly sources: readonly Source[] }) {
       <p>{isFirst ? words.waitFirst : words.waitText}</p>
       <div class="buttons">
         {[...kinds].map(([kind, { kindName }]) => (
-          <Link key={kind} class="button" to={pathOf('applications', { id: kind })}>
-            {kinds.size === 1 ? words.review : `${words.review}: ${kindName}`}
+          <Link key={kind} class={approver ? 'button' : 'link'} to={pathOf('applications', { id: kind })}>
+            {kinds.size === 1 ? label : `${label}: ${kindName}`}
           </Link>
         ))}
       </div>

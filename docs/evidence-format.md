@@ -605,7 +605,7 @@ Verification repeats the whole calculation:
 3. Check the signature of each document with the key registered for its source at that point.
 4. Match every checkpoint with the ledger, and check its signature and timestamp.
 5. Compare files, filenames, and private texts with the records.
-6. Build the rules of applications from the decisions in the ledger, and compare them with `catalog/applications/`. Reject the package when one of them has no yes, differs, or is missing.
+6. Build the rules of applications from the decisions in the ledger, and compare them with `catalog/applications/`. Reject the package when one of them has no yes, differs, or is missing. An answer of an application that didn't fit the rules at its place in the ledger is counted in a warning. Its status always comes from the packaged rules.
 7. Evaluate the checks from the packaged rules and compare the statuses with the manifest.
 8. Compare each name with the digest that the collector signed.
 

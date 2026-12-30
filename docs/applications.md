@@ -124,6 +124,9 @@ controls:
 - **A rule compares values.** Regular expressions with `matches` aren't allowed, because a short one can use up the memory of a machine. A fact can't have an `alias` or `restorePoints`.
 - **After release, don't change the attributes of a fact.** Give the new set another ID.
 - **Every text is what it looks like.** The file can't have invisible characters or ones that turn the direction of a text. A command in `fixes` or `recheck` has only plain letters, digits, and signs, without a long gap in a line. Otherwise somebody could approve and paste something else than they see.
+- **A rule is what it looks like.** Write `expression` and `appliesTo` in one line, with plain letters and without a comment.
+- **The file names nobody.** XGRC can never delete it, so a file with an email address or a phone number is refused. Write the name of a team. Commands can have a sign-in such as `root@crm.example.com`.
+- **An identity begins with the name of the application and a colon**, such as `crm:q4`. XGRC refuses a list with another one, because it could mean a thing of another system.
 - **The name isn't taken.** `GitHub` or `AWS` as the `name` of your application is refused.
 
 The file has these limits:
@@ -135,7 +138,7 @@ The file has these limits:
 | Checks | 100 |
 | Titles, labels, and actions | One line with 120 characters |
 | `objective`, `remediation` | 1,000 characters |
-| `expression`, `appliesTo` | 1,024 characters. Texts and lists can't be joined with `+` |
+| `expression`, `appliesTo` | One line with 1,000 plain characters and no comment. Texts and lists can't be joined with `+` |
 
 [Add a check](catalog.md#add-a-check) explains every field.
 
@@ -178,14 +181,14 @@ The file has these limits:
 | Field | Value |
 | --- | --- |
 | `fact` | The ID of a fact in your rules. Each fact needs a list, also when it's empty |
-| `scope` | The part of the application. Use `main` |
+| `scope` | The part of the application, without a slash. Use `main` |
 | `completeness` | `complete` says whether this is the whole list. `pages` is the number of reads that you needed for it, usually 1. For a list that isn't complete, add a `reason`, which is a short code such as `DATABASE_TIMEOUT` |
 | `items` | The things. Each has a permanent `id` and exactly the attributes of the fact |
 
 - **Say so when a list isn't complete.** XGRC then shows the status as unknown. If something is missing from a "complete" list, nobody notices the problem.
 - **Send important things one by one, and masses as a group.** For a million payments, list each kind of payment with the number that nobody approved.
 - **An `identity` names one thing in the world.** It begins with the name of the application and a colon. Your application may run twice in one company. Then add the name of the installation, such as `crm:eu/exports/q4`.
-- **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. Keep the names of the parts.
+- **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. Keep the names of the parts, because XGRC takes 1,000 lists of one source at most, counted over all facts and all time.
 
 ## People
 

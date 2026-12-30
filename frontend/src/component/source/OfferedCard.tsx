@@ -27,7 +27,7 @@ export function OfferedCard({ version, rules }: OfferedCardProps) {
         </span>
       </header>
       <p class="weight" data-weaker={weaker.length > 0 || undefined}>
-        {!rules.inUse ? words.first : weaker.length > 0 ? words.weaker(weaker.length) : words.notWeaker}
+        {rules.unusable !== null ? words.cannotCompare : !rules.inUse ? words.first : weaker.length > 0 ? words.weaker(weaker.length) : words.notWeaker}
       </p>
       {rules.inUse && changes.length === 0 && instructions.length === 0 && <p>{words.onlyComments}</p>}
       <Changes changes={weaker} />
@@ -54,7 +54,7 @@ function Changes({ changes }: { readonly changes: readonly RulesChange[] }) {
       {changes.map((change) => (
         <section key={`${change.part}/${change.id}`} class="rules-change" data-weaker={change.weaker || undefined}>
           <h3>
-            <span class="dim">{words.kinds[change.change](words.parts[change.part])}</span> {change.title}
+            <span class="dim">{words.kinds[change.change](words.parts[change.part])}:</span> {change.title}
           </h3>
           <dl>
             {fieldsOf(change).map(({ field, before, after, weaker }) => (
@@ -85,7 +85,10 @@ function Instruction({ instruction: { change, title, repairs, name, language, wh
   return (
     <div class="rules-instruction" data-change={change}>
       <p>
-        <b>{words.kinds[change](language ? words.command : words.steps)}</b> {repairs ? words.repairs(title) : words.looks(title)} <span class="dim">{name}</span>
+        <b>
+          {words.kinds[change](language ? words.command : words.steps)} {repairs ? words.repairs : words.looks}:
+        </b>{' '}
+        {title} <span class="dim">({name})</span>
       </p>
       {when.length > 0 && <p class="hint">{words.onlyFor(when)}</p>}
       {change === 'CHANGED' && before !== content && (

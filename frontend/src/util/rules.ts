@@ -4,12 +4,12 @@ import { formatSpan } from './span.ts';
 
 type FieldName = RulesField['field'];
 
-/** Of something new, these say what it is about. The rest repeats it in other words. */
-const OF_NEW: readonly FieldName[] = ['VENDOR', 'THINGS', 'ACCOUNTS', 'ATTRIBUTES', 'OBJECTIVE', 'NIST', 'CONTROL', 'WHY', 'SEVERITY', 'FACT', 'APPLIES_TO', 'EXPRESSION', 'QUANTIFIER', 'MAX_AGE', 'WHEN_EMPTY'];
+/** Of something new, the title is already in the heading. */
+const IN_HEADING: readonly FieldName[] = ['NAME', 'TITLE'];
 const DURATION = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:[\d.]+S)?$/;
 
 export function fieldsOf({ change, fields }: RulesChange): readonly RulesField[] {
-  return change === 'CHANGED' ? fields : fields.filter(({ field }) => OF_NEW.includes(field));
+  return change === 'CHANGED' ? fields : fields.filter(({ field }) => !IN_HEADING.includes(field));
 }
 
 export function nameOfField(field: FieldName): string {

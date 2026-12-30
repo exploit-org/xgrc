@@ -103,6 +103,7 @@ export const sourcesText = {
         FACT_UNEXPECTED: 'The application sent a list that is not in its rules. Its developer has to correct it',
         FACT_MISSING: 'The application left out a list. Its developer has to add it, also when it is empty',
         MAIN_SCOPE_MISSING: 'The application left out its part main. Its developer has to add it',
+        TOKEN_INSIDE: 'The answer of the application has the token of the collector in it. Its developer has to correct it',
         SCOPE_REPEATED: 'The application sent one part twice. Its developer has to correct it',
         HOSTNAME_NOT_SET: 'The server has no name of its own. Set one with hostnamectl'
       } as Readonly<Record<string, string>>
@@ -219,10 +220,11 @@ export const sourcesText = {
     from: (sources: readonly string[]) => sources.join(', '),
     first: 'New application',
     weaker: (count: number) => `${plural(count, 'change may lower', 'changes may lower')} protection`,
-    notWeaker: 'No change lowers protection',
+    notWeaker: 'No change that would lower protection',
+    cannotCompare: 'The version in use cannot be read, so check all of this one',
     onlyComments: 'Only comments or the order differ.',
     parts: { APPLICATION: 'name', FACT: 'list', CONTROL: 'control', CHECK: 'check' },
-    kinds: { ADDED: (what: string) => `New ${what}:`, REMOVED: (what: string) => `Removed ${what}:`, CHANGED: (what: string) => `Changed ${what}:` },
+    kinds: { ADDED: (what: string) => `New ${what}`, REMOVED: (what: string) => `Removed ${what}`, CHANGED: (what: string) => `Changed ${what}` },
     fields: {
       NAME: 'Name',
       VENDOR: 'Vendor',
@@ -257,8 +259,8 @@ export const sourcesText = {
     instructionsHint: 'XGRC shows them to people who fix or check something. It never runs them.',
     command: 'command',
     steps: 'steps',
-    repairs: (title: string) => `to fix: ${title}`,
-    looks: (title: string) => `to check: ${title}`,
+    repairs: 'to fix',
+    looks: 'to check',
     onlyFor: (conditions: readonly string[]) => `Only for ${conditions.join('; ')}`,
     places: (places: readonly string[]) => `Placeholders: ${places.join('; ')}`,
     nowInUse: 'These rules count from now on',

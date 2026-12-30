@@ -144,6 +144,7 @@ After the first run, an approver [reads the rules](#the-rules-need-an-approver).
 | `HTTP_` with a number from 300 to 399 | The application redirects. Set `XGRC_APP_URL` to the final address |
 | `FIELD_UNEXPECTED`, `FIELD_MISSING`, `FIELD_WRONG` | The list doesn't fit the rules. The name of the field follows. A question mark stands for a name that isn't one. An `identity` must begin with the name of the application and a colon |
 | `PERSONAL_DATA` | The field after it has an email address or a phone number. The application must not send it |
+| `TOKEN_INSIDE` | `assets` repeats the token of the collector, so nothing of it is sent |
 | `ID_REPEATED` | Items of the same list share an `id` |
 | `FACT_MISSING` | The application has no list for this fact. An empty list is fine |
 | `FACT_UNEXPECTED` | The answer has a fact that isn't in the rules, so everything is unknown |
