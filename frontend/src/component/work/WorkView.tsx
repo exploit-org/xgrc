@@ -22,12 +22,15 @@ type WorkViewProps = {
 /** One list for everybody: the most urgent thing is always first and large, then what waits for an answer and the rest, then what others do, and how the areas stand. */
 export function WorkView({ work: { todo, waiting, upcoming, others, otherCount, newAreas, areas }, beside, children }: WorkViewProps) {
   const words = text.home;
-  const offers = useResource(API.myWork, myWork).data?.proposals ?? [];
-  const [first, ...rest] = todo.filter((item) => !isOffered(item, offers));
+  const { data, failure } = useResource(API.myWork, myWork);
+  const offers = data?.proposals ?? [];
+  const isLoading = data === null && failure === null;
+  // Until the offers are there, their items stay out. Otherwise the list would change before the eyes, as if something was done.
+  const [first, ...rest] = todo.filter((item) => !(isLoading ? item.kind === 'OWNERSHIP' : isOffered(item, offers)));
 
   return (
     <>
-      {first ? <FirstItem key={first.id} item={first} /> : offers.length === 0 && <Calm />}
+      {first ? <FirstItem key={first.id} item={first} /> : offers.length === 0 && !isLoading && <Calm />}
       <IgnoredRole />
       <FailedApprovals />
       <Offers offers={offers} />

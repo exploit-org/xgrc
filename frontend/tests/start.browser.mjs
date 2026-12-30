@@ -479,6 +479,38 @@ test('"Accept all" says how many still wait for a second person', TIMEOUT, async
   await assertClean(page, origin);
 });
 
+test('Home does not change its first item when the offers arrive later', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/', 'company', DESKTOP);
+
+  await page.until(title('Home'));
+  assert.equal(await send(page, 'POST', '/v1/ownerships/SYSTEM/map/handover', { to: 'dana' }), 200);
+  await become(page, 'dana', origin, '/policies');
+  await page.until(title('Policies'));
+  await page.evaluate(`((ask) => {
+    window.firsts = [];
+    window.leaving = 0;
+    window.fetch = async (path, init) => {
+      if (String(path).endsWith('/v1/my-work')) await new Promise((resolve) => setTimeout(resolve, 1_000));
+
+      return ask(path, init);
+    };
+    new MutationObserver(() => {
+      const first = document.querySelector('.first-item h2')?.textContent;
+
+      if (first && window.firsts.at(-1) !== first) window.firsts.push(first);
+      window.leaving += document.querySelectorAll('.line[data-leaving]').length;
+    }).observe(document.body, { childList: true, subtree: true, attributes: true });
+    return true;
+  })(window.fetch.bind(window))`);
+  await go(page, '/');
+  await page.until(`!!document.querySelector('.first-item')`);
+  assert.equal(await page.evaluate(`document.querySelector('.offer-lines') === null`), true, 'The offers are not there yet');
+  await page.until(`!!${offer('Truck map')}`);
+  assert.equal(await page.evaluate('window.firsts.length'), 1, JSON.stringify(await page.evaluate('window.firsts')));
+  assert.equal(await page.evaluate('window.leaving'), 0, 'Nothing looks done');
+  await assertClean(page, origin);
+});
+
 test('a person without a role has the same list, their own area and no page for others', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/', 'start', DESKTOP);
 
