@@ -13,6 +13,8 @@ const CODE = /^([A-Z][\w.]*)(?: in ([\w-]+(?:, [\w-]+)*))?$/;
 const WITH_CAUSE = /^([A-Z][A-Z_]+): ([A-Z][\w.]*)$/;
 /** What is wrong with which field of an application, such as `FIELD_MISSING owner`. A question mark stands for a name that is none. */
 const WITH_FIELD = /^([A-Z]+(?:_[A-Z]+)+) ([A-Za-z]\w*|\?)$/;
+/** Before the code, when a check has nothing to look at. */
+const PARTLY = /^The source did not return the full answer: /;
 /** The question, and where it was asked. */
 const WITH_FACT = /^(.+) \(([^()]*)\): (.+)$/;
 const NOT_READ = /^(.*?)( \(not read: \d+\))?$/;
@@ -33,7 +35,8 @@ export function explainProblem(problem: string, words: Explanations, placeOf = (
   return reasons.split('; ').map((reason) => explainReason(reason, words)).join('. ') + count;
 }
 
-function explainReason(reason: string, words: Explanations): string {
+function explainReason(text: string, words: Explanations): string {
+  const reason = text.replace(PARTLY, '');
   const [, gap, cause] = WITH_CAUSE.exec(reason) ?? [];
 
   if (gap && cause) return words.codes[gap] ?? explainCode(cause, words);

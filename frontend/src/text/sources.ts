@@ -215,7 +215,7 @@ export const sourcesText = {
     unusable: 'These rules no longer count, because this version of XGRC cannot use them',
     problem: (sourceId: string) => `The rules from ${sourceId} cannot be used`,
     problemNext: 'The developer of the application has to correct them.',
-    problemNextKept: 'The developer of the application has to correct them. Until then, the earlier rules count.',
+    problemNextKept: 'The developer of the application has to correct them. Until then, the earlier rules count, and what the application has is unknown.',
     empty: 'No rules yet. They come with the first run of the collector.',
     from: (sources: readonly string[]) => sources.join(', '),
     first: 'New application',

@@ -70,6 +70,12 @@ test('every code of every collector has a sentence and the way on', () => {
   }
 });
 
+test('a code after the sentence of a check gets its words too', () => {
+  const sentence = explainProblem('Exports (Customer CRM crm-1/main): The source did not return the full answer: RULES_INVALID', words);
+
+  assert.equal(sentence, `Exports (Customer CRM crm-1/main): ${words.codes.RULES_INVALID}`);
+});
+
 test('every reason that a guide explains has words on the page too', () => {
   for (const kind of ['aws', 'azure', 'directory', 'gcp', 'oci']) {
     const codes = read(`deploy/${kind}/README.md`).split('\n').filter((line) => line.startsWith('| `')).flatMap((line) => [...line.split('|')[1].matchAll(/`([A-Za-z]+(?:_[A-Za-z]+)+|[A-Z][a-z]+[A-Z]\w+)`/g)].map(([, code]) => code)).filter((code) => /^[A-Z][A-Za-z_]+$/.test(code) && !SETTING.test(code));
