@@ -369,6 +369,9 @@ test('an approval that did not count says why in one sentence and leads on', TIM
 
   await startCompany(page);
   await become(page, 'decides', origin);
+  // An answer that is still on its way would replace the one below.
+  await page.until(`${title('Home')} && !!document.querySelector('.first-item, .calm-box')`);
+  await read(page, '/v1/policy-approvals');
   await page.evaluate(`((ask) => {
     const policies = [{ policyId: 'risk-management', title: 'Risk management policy', revision: 2, state: 'FAILED', code: 'DRAFT_NOT_SUBMITTED', details: 'internal words' }];
     const failed = [{ id: 'a-1', approver: 'Anna Kraus', mine: true, approvedAt: new Date().toISOString(), effectiveAt: new Date().toISOString(), secondsLeft: 0, policies }];
