@@ -42,6 +42,7 @@ const PLACE: Partial<Record<PageName, PageName>> = {
   vendors: 'assets',
   sources: 'assets',
   connect: 'assets',
+  applications: 'assets',
   method: 'risks',
   requirements: 'frameworks',
   evidence: 'controls',
@@ -49,7 +50,7 @@ const PLACE: Partial<Record<PageName, PageName>> = {
   data: 'assets',
   handbook: 'policies'
 };
-const PLACE_OF_OWNER: Partial<Record<PageName, PageName>> = { work: 'home', findings: 'home', tasks: 'home', sessions: 'home', risks: 'home', connect: 'sources', assets: 'systems', vendors: 'systems', data: 'systems', controls: 'home', reviews: 'home' };
+const PLACE_OF_OWNER: Partial<Record<PageName, PageName>> = { work: 'home', findings: 'home', tasks: 'home', sessions: 'home', risks: 'home', connect: 'sources', applications: 'sources', assets: 'systems', vendors: 'systems', data: 'systems', controls: 'home', reviews: 'home' };
 
 /** Only what the person needs. Everything else still opens by its address when the role allows it. */
 function itemsFor(user: CurrentUser): readonly Item[] {
@@ -72,7 +73,7 @@ function itemsFor(user: CurrentUser): readonly Item[] {
 /** The entry of the menu that a page belongs to: its own one, the one above it, or the first one of the person. */
 function placeOf(page: PageName, items: readonly Item[], office: boolean): PageName | undefined {
   const above = (office ? PLACE : PLACE_OF_OWNER)[page];
-  const places: readonly (PageName | undefined)[] = [page, above, page === 'connect' ? 'sources' : undefined, above === 'home' ? 'work' : undefined, page === 'home' ? items[0]?.page : undefined];
+  const places: readonly (PageName | undefined)[] = [page, above, page === 'connect' || page === 'applications' ? 'sources' : undefined, above === 'home' ? 'work' : undefined, page === 'home' ? items[0]?.page : undefined];
 
   return places.find((place) => items.some((item) => item.page === place));
 }

@@ -12,15 +12,25 @@ The program is the same for each application. Run one collector for each, with i
 
 XGRC shows what the application says about itself. Somebody who controls the application can make it lie.
 
-## Give the server the rules
+## The rules need an approver
 
-The server needs the same file with the rules as the application:
+The application says what counts as good, so it could also make its own check weaker. Its rules count only after a person has read them:
 
-1. Save the answer of `<base>/controls` as a file, such as `crm.yaml` or `crm.json`, and read it. It says what counts as good, and its commands are shown to administrators.
-2. Put it into the directory in [`XGRC_CATALOG_DIRECTORY`](../../docs/installation.md#settings). The directory can only have files that end with `.yaml` or `.json`.
-3. Restart the server.
+1. The collector sends the rules with each read, before the lists. You don't copy a file to the server.
+2. An approver finds **Read the new rules** on the home page. The page shows what's new, removed, or changed, and marks what may lower protection. The commands stand apart, because somebody may paste them later.
+3. With **Approve**, the rules count at once. With **Reject**, nothing changes.
 
-Do the same when a new version of the application has other rules. If only the rules differ, the ones on the server count. If the attributes differ, the server refuses the answers, and the log of the collector has the reason `OBSERVATION_INVALID`.
+Until then, the earlier rules count. For a new application, there are none, so XGRC takes no lists yet. One approval is enough for all installations that bring the same file.
+
+| Situation | What happens |
+| --- | --- |
+| An installation still has an earlier version that somebody approved | Nobody is asked again. Its lists count by the rules in use, if they fit |
+| Installations have different versions | The version that somebody approved last counts for both |
+| The application goes back to an earlier version | An approver opens the application under **Assets > Sources** and selects **Use this version** |
+| The file changes while somebody reads it | The approval is refused, and the person reads the new file |
+| The file has a mistake | The earlier rules stay. The source in XGRC and the log of the collector say what's wrong |
+| You remove the application | Its rules stay. A requirement that needs them says that the proof is missing, until somebody turns off the link |
+| The [catalog directory](../../docs/catalog.md) of the server has a file for the same application | The file on the server counts, and the page of the application says so. Remove it and restart the server to use the rules that the application brings |
 
 ## Sign in to the application
 
@@ -47,7 +57,7 @@ Use one of the two ways:
 
 The collector reads the files again each time, so you can replace a token or a secret without a restart.
 
-XGRC keeps two applications apart by their name and host. If you run the same application twice, give each installation its own host name.
+XGRC keeps two installations of an application apart by their host, port, and path. The usual path `/v1/xgrc` isn't shown. Don't change the address of an installation without a reason, because XGRC then takes it for another one.
 
 ## Check and connect
 
@@ -83,7 +93,7 @@ docker run --rm -v /etc/xgrc-crm:/etc/xgrc:ro --env-file /etc/xgrc-crm/collector
   xgrc-collector-app check
 ```
 
-Then invite the collector. An administrator chooses the application under **Assets > Sources > + Source**. The page has the invitation, the settings, and both commands for the way in which the collector signs in. An application is only there after the server has its rules.
+Then invite the collector. An administrator opens **Assets > Sources > + Source** and selects **Another application**. The short name is the first part of all IDs in the rules, such as `crm`. The next page has the invitation, the settings, and both commands for the way in which the collector signs in.
 
 Then connect the collector:
 
@@ -102,18 +112,20 @@ Let a timer start the collector with `once`, such as every six hours. Between tw
 
 ```shell
 docker run --rm --name xgrc-collector-crm --read-only --tmpfs /tmp --cap-drop ALL \
-  --security-opt no-new-privileges -v /etc/xgrc-crm:/etc/xgrc:ro \
+  --security-opt no-new-privileges -v /etc/xgrc-crm:/etc/xgrc \
   --env-file /etc/xgrc-crm/collector.env xgrc-collector-app once
 ```
 
-The exit code is 0 when the server accepted everything, also when a list was unknown. It's 1 when the application doesn't even give its rules. The collector then doesn't send anything, and the last answers stop counting after the `maxAge` of each rule, so let the timer report a failure. Without `once`, the collector stays and reads every `XGRC_INTERVAL`.
+The collector keeps the last good rules next to its key, as `collector.key.rules`, so it has to be able to write there. With this file, it can report everything as unknown when the application doesn't answer at the next start.
+
+The exit code is 0 when the server accepted everything, also when a list was unknown or the rules wait for an approver. It's 1 when the rules have a mistake, or when the application doesn't answer at the first start. Let the timer report a failure. Without `once`, the collector stays and reads every `XGRC_INTERVAL`. While rules wait, it asks XGRC once a minute, and reads again soon after the approval.
 
 Limit what a stolen token can do:
 
 - Let the application accept the account of the collector only from the address of its machine.
 - Allow the machine to connect only to the application, the identity provider, and XGRC.
 
-After the first answer, [send the source for approval](../../docs/installation.md#connect-a-source). Until somebody approves it, its answers don't count. Then link the controls of the application to your requirements. The page of each control [suggests some](../../docs/audit-preparation.md#link-suggested-requirements).
+After the first run, an approver [reads the rules](#the-rules-need-an-approver). With `once`, run the last command again after that. After the first answer, [send the source for approval](../../docs/installation.md#connect-a-source). Until somebody approves it, its answers don't count. Then link the controls of the application to your requirements. The page of each control [suggests some](../../docs/audit-preparation.md#link-suggested-requirements).
 
 ## If something is missing
 
@@ -121,8 +133,12 @@ After the first answer, [send the source for approval](../../docs/installation.m
 
 | Reason | What to do |
 | --- | --- |
-| "The rules of the application cannot be used" | The text after it says what's wrong in `controls`. The collector doesn't send anything until it's repaired |
-| "The rules of the application cannot be read" | `controls` didn't answer. The collector doesn't send anything, unless this process has read the rules before |
+| "The rules of the application cannot be used" | The text after it says what's wrong in `controls`. Everything is unknown with the reason `RULES_INVALID` until it's repaired |
+| "The rules of the application cannot be read" | `controls` didn't answer, also not at an earlier start. The collector doesn't send anything |
+| "XGRC did not take the rules" | The text after it says why, such as a name that's already taken |
+| `RULES_WAITING` | An approver has to read the new rules first |
+| `OBSERVATION_INVALID` | The list doesn't fit the rules in use. This happens when the installation has an earlier version with other fields |
+| `NOT_UTF_8` | `controls` isn't a text in UTF-8 |
 | `SIGN_IN_FAILED` | Check the token file, or the client and its secret. The log has a second line about it |
 | `HTTP_401`, `HTTP_403` | The application doesn't accept the token |
 | `HTTP_` with a number from 300 to 399 | The application redirects. Set `XGRC_APP_URL` to the final address |

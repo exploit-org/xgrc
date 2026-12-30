@@ -58,7 +58,10 @@ takeBackProposal: of le+ap                    |     !     -     -     -     -   
 
 # Sources
 listSources                                   |     !     -     -     +     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
-listApplications                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
+listApplications                              |     !     -     -     +     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+getApplicationRules                           |     !     -     -     +     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+answerApplicationRules: agree                 |     !     -     -     -     -     +     -     -     +     +     -     -     -     -     -     -     -     -     -
+answerApplicationRules: refuse                |     !     -     -     -     -     +     -     -     +     +     -     -     -     -     -     -     -     -     -
 listInvitations                               |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 createInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 cancelInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -

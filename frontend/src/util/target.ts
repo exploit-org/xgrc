@@ -20,6 +20,7 @@ const PAGES: Readonly<Record<TargetKind, (id: string) => string | undefined>> = 
   POLICY: (id) => pathOf('policies', { id }),
   TASK: (id) => pathOf('tasks', { id }),
   SOURCE: () => pathOf('sources'),
+  APPLICATION: (id) => pathOf('applications', { id }),
   CONTROL: (id) => pathOf('controls', { id }),
   REQUIREMENT: pathOfRequirement,
   FINDING: (id) => pathOf('findings', { id }),
@@ -41,6 +42,7 @@ const PAGES: Readonly<Record<TargetKind, (id: string) => string | undefined>> = 
 
 /** Where a whole list is, for kinds whose list has another address than their pages. */
 const LISTS: Partial<Readonly<Record<TargetKind, string>>> = {
+  APPLICATION: pathOf('sources'),
   SYSTEM: pathOf('assets'),
   VENDOR: pathOf('assets', { tab: 'vendors' }),
   DATA: pathOf('assets', { tab: 'data' }),

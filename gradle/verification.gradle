@@ -53,6 +53,10 @@ def frontendInputs = fileTree('frontend') {
     exclude 'node_modules/**', 'dist/**'
 }
 
+// The same list as in frontend/config/build-inputs.mjs. Without it, a change of the contract or a guide would skip the tests.
+def frontendProjectInputs = new groovy.json.JsonSlurper().parse(file('frontend/config/project-inputs.json'))
+        .values().flatten()
+
 def frontendTasks = [frontendCheck: 'check', frontendTest: 'test', frontendBuild: 'build'].collect { name, script ->
     tasks.register(name, Exec) {
         group = 'verification'
@@ -61,6 +65,9 @@ def frontendTasks = [frontendCheck: 'check', frontendTest: 'test', frontendBuild
         workingDir 'frontend'
         commandLine 'npm', 'run', script
         inputs.files frontendInputs
+        inputs.files(frontendProjectInputs.collect { file(it).directory ? fileTree(it) : file(it) })
+                .withPropertyName('projectInputs')
+                .withPathSensitivity(PathSensitivity.RELATIVE)
 
         if (script == 'build')
             outputs.dir('frontend/dist')

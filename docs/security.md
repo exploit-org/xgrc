@@ -40,8 +40,19 @@ collector takes, such as the startup scripts of machines. See
 [Azure](../deploy/azure/README.md#permissions), [Google Cloud](../deploy/gcp/README.md#permissions),
 [Oracle Cloud](../deploy/oci/README.md#rights), and [GitLab](../deploy/gitlab/README.md#role-of-the-token).
 
-An [application](../deploy/app/README.md) says itself what it has. Its rules come from a file that somebody at your
-company puts on the server, so the application can't make them weaker. It can still lie about what it has.
+An [application](../deploy/app/README.md) says itself what it has, and it brings the rules for it. These rules count
+only after an approver has read them, so the application can't make its own check weaker without anybody noticing. It can
+still lie about what it has.
+
+The rules are a file of a stranger. The server takes it only from a connected source. It keeps the last file of each
+source and checks one file at a time. It refuses:
+
+- names that XGRC uses itself
+- rules for anything else than the application
+- texts with invisible characters
+- expressions that could take any amount of time or memory
+
+XGRC shows the commands in the file to people and never runs them. Read them before you approve.
 
 To connect, a collector needs a code that works once and for one hour, and it doesn't send this code
 over plain HTTP to another machine. Afterwards, the signature identifies the collector. Its answers

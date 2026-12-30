@@ -160,10 +160,6 @@
   overflow-wrap: anywhere;
 }
 
-.no-applications {
-  max-width: 560px;
-}
-
 .first .lead + .choices {
   margin-top: 16px;
 }

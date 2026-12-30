@@ -391,3 +391,86 @@
     gap: 10px;
   }
 }
+
+/* The rules of an application. What gets weaker has a red edge, so nobody overlooks it in a long list. */
+.rules {
+  max-width: 860px;
+}
+
+.rules-change,
+.rules-instruction {
+  margin-top: 14px;
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+}
+
+.rules-change[data-weaker] {
+  border-left-color: var(--bad);
+}
+
+.rules-change dl {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+
+.rules-change dl > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.rules-change dt {
+  color: var(--dim);
+}
+
+.rules-change dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rules-change [data-weaker] dd {
+  color: var(--bad-text);
+}
+
+.rules-change del {
+  color: var(--dim);
+}
+
+.rules-change ins {
+  text-decoration: none;
+}
+
+.rules-instructions {
+  margin-top: 22px;
+}
+
+.rules-instruction p {
+  margin: 0;
+}
+
+/* Every line wraps, so nothing of a command can hide behind the edge. */
+.rules-instruction pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rules-instruction pre.before {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+
+.rules .buttons {
+  margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+  .rules-change dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

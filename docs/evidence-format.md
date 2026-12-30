@@ -51,7 +51,7 @@ The envelope text is stored and passed on unchanged. A reader checks the signatu
 
 | Payload type | Signed by |
 | --- | --- |
-| `application/vnd.xgrc.observation.v1+json` | The source's collector |
+| `application/vnd.xgrc.observation.v1+json`, `application/vnd.xgrc.application-rules.v1+json` | The source's collector |
 | `application/vnd.xgrc.source-registration.v1+json` | The server |
 | `application/vnd.xgrc.source-revocation.v1+json` | The server |
 | `application/vnd.xgrc.policy-publication.v1+json`, `application/vnd.xgrc.policy-retirement.v1+json` | The server |
@@ -72,6 +72,7 @@ The envelope text is stored and passed on unchanged. A reader checks the signatu
 | `application/vnd.xgrc.content-erasure.v1+json`, `application/vnd.xgrc.access-review.v1+json` | The server |
 | `application/vnd.xgrc.access-decisions.v1+json`, `application/vnd.xgrc.other-access-result.v1+json` | The server |
 | `application/vnd.xgrc.access-review-closing.v1+json`, `application/vnd.xgrc.access-removal.v1+json` | The server |
+| `application/vnd.xgrc.rules-decision.v1+json` | The server |
 | `application/vnd.xgrc.checkpoint.v1+json` | The server |
 | `application/vnd.xgrc.package-manifest.v1+json` | The server |
 
@@ -83,6 +84,7 @@ A collector registers its public key once and then sends envelopes. [`openapi.ya
 | --- | --- |
 | `POST /v1/enrollment` | The invitation code, the public key, and the signature of `xgrc-enrollment-v1`, a line feed, and the code. The answer has the source ID and the key ID of the server |
 | `POST /v1/observations` | The envelope with the observation. Sending the same text again returns the entry that exists |
+| `POST /v1/application-rules` | The envelope with the [rules of an application](#rules-of-an-application). The answer says whether they count or wait |
 | `POST /v1/account-profiles` | An envelope with the names of the accounts in one observation, after the observation itself |
 | `POST /v1/device-profiles` | The same for the serial numbers and users of computers |
 
@@ -165,6 +167,7 @@ The server adds each accepted envelope to one append-only ledger. Entries are nu
 | 38 | `ACCESS_REMOVED` | `application/vnd.xgrc.access-removal.v1+json` |
 | 39 | `AREA_RECORDED` | `application/vnd.xgrc.area.v1+json` |
 | 40 | `LINK_DRAFTED` | `application/vnd.xgrc.link-draft.v1+json` |
+| 41 | `RULES_DECIDED` | `application/vnd.xgrc.rules-decision.v1+json` |
 
 Source registrations are in the same ledger. A key can sign observations only between its registration and its revocation. Whether the answers of a source count is a separate decision, described in [Second person](#second-person).
 
@@ -461,6 +464,33 @@ A link record needs a second person when it has `needed: true`, or when the revi
 
 A link draft has the same fields without `linked`. `closed: true` says that nobody wants it any more. A draft also ends when the company records the link itself.
 
+### Rules of an application
+
+The collector of an application signs the file with its rules, exactly as the application gave it:
+
+```json
+{ "content": "format: 1\nfacts: ...", "sentAt": "2026-12-30T10:00:00Z" }
+```
+
+The file counts for nothing until an approver has agreed. A rules decision has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `application` | The kind of the source, which begins every ID in the rules |
+| `revision` | Number of this decision about the application, from 1 |
+| `digest` | SHA-256 of `content` in UTF-8, in lower-case hex |
+| `agreed` | `true` for a yes, `false` for a no |
+| `envelope` | For a yes, the envelope of the collector as a text. `null` for a no |
+| `decidedBy`, `decidedAt` | An approver, and the time |
+
+- The envelope is signed with the key of a source of this kind that was active at this entry.
+- The last yes counts. A no changes nothing about it.
+- `decidedBy` has the approver role at this entry. A second person isn't needed.
+
+The rules in use at any point of the ledger are the files in `catalog/`, and on top of them the file of the last yes for each application, in the order of their names. An application is left out when a file in `catalog/` already has facts of this kind, or when its rules can't be loaded.
+
+An observation has to match the rules in use at its own entry. When later rules no longer have its fact, or have it with other attributes, the observation is still valid, but it says nothing about the present statuses. It also replaces the answer before it.
+
 ### Digest of the statement of applicability
 
 The statement has one row for each requirement that its framework allows to leave out, in the order of the packaged catalog. A row consists of these texts:
@@ -486,7 +516,7 @@ A ZIP file with these entries. All are required, except that `files/…` appears
 | `manifest.json` | Signed envelope with the package manifest. It has the SHA-256 of every other file |
 | `ledger.jsonl` | One ledger entry per line, from 1 to the head. Observations recorded before `evidenceFrom` keep their hashes and omit `document`. All other entries have it |
 | `checkpoints.jsonl` | One stored checkpoint per line |
-| `catalog/…` | The exact rules used for the statuses |
+| `catalog/…` | The exact rules used for the statuses. `catalog/applications/` has the [rules of applications](#rules-of-an-application) in use, as `<application>.yaml` or `<application>.json` |
 | `files/…` | The files of policies and uploaded files. The filename is the SHA-256 of the content, without an extension. Every file that a record refers to is present unless it was erased, and no other |
 | `profiles.json` | The names of accounts |
 | `devices.json` | The serial numbers and users of computers |
@@ -575,7 +605,8 @@ Verification repeats the whole calculation:
 3. Check the signature of each document with the key registered for its source at that point.
 4. Match every checkpoint with the ledger, and check its signature and timestamp.
 5. Compare files, filenames, and private texts with the records.
-6. Evaluate the checks from the packaged rules and compare the statuses with the manifest.
-7. Compare each name with the digest that the collector signed.
+6. Build the rules of applications from the decisions in the ledger, and compare them with `catalog/applications/`. Reject the package when one of them has no yes, differs, or is missing.
+7. Evaluate the checks from the packaged rules and compare the statuses with the manifest.
+8. Compare each name with the digest that the collector signed.
 
 The auditor compares the server key ID and the source key IDs with the values the company gives through another channel. Without that step, the package proves only that it is consistent with itself.

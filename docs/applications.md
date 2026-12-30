@@ -11,7 +11,9 @@ You add two addresses to the application. You don't change XGRC or its collector
 
 Choose the start of the address yourself, such as `https://crm.example.com/v1/xgrc`. Both addresses answer `GET` without parameters, with status 200, and directly, because the collector doesn't follow a redirect.
 
-A separate program, the [application collector](../deploy/app/README.md), reads both addresses. It signs the answer for XGRC.
+A separate program, the [application collector](../deploy/app/README.md), reads both addresses. It signs the answers for XGRC and sends them.
+
+A person at the company [reads your rules](../deploy/app/README.md#the-rules-need-an-approver) before they count, and again each time they change. So a release without changes in `controls` needs nobody. Leave out texts that change by themselves, such as a build date.
 
 ## The rules
 
@@ -121,6 +123,19 @@ controls:
 - **Each rule has `fixes`**, the ways to repair it. **Each fact has `recheck`**, the way to look at the same thing without XGRC. XGRC shows these texts and never runs them.
 - **A rule compares values.** Regular expressions with `matches` aren't allowed, because a short one can use up the memory of a machine. A fact can't have an `alias` or `restorePoints`.
 - **After release, don't change the attributes of a fact.** Give the new set another ID.
+- **Every text is what it looks like.** The file can't have invisible characters or ones that turn the direction of a text. A command in `fixes` or `recheck` has only plain letters, digits, and signs, without a long gap in a line. Otherwise somebody could approve and paste something else than they see.
+- **The name isn't taken.** `GitHub` or `AWS` as the `name` of your application is refused.
+
+The file has these limits:
+
+| Part | Limit |
+| --- | --- |
+| File | 128 KiB |
+| Facts | 50 |
+| Checks | 100 |
+| Titles, labels, and actions | One line with 120 characters |
+| `objective`, `remediation` | 1,000 characters |
+| `expression`, `appliesTo` | 1,024 characters. Texts and lists can't be joined with `+` |
 
 [Add a check](catalog.md#add-a-check) explains every field.
 

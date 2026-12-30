@@ -17,6 +17,7 @@ import { ASSETS, ORGANIZATION, SOURCES, type AssetData, type ExampleSource } fro
 import { entryHash, exampleKey, sha256, signEnvelope } from './ledger.ts';
 import { asPerson, isReader, PEOPLE, type ExamplePerson, type PersonId, type Role } from './people.ts';
 import { blankNamesIn, EXAMPLE_FILE } from './PolicyBook.ts';
+import { RulesBook } from './RulesBook.ts';
 import { PolicyViews } from './policyViews.ts';
 import { Rejection, requireRule } from './rejection.ts';
 import { partsOfScope, productOf } from './products.ts';
@@ -59,6 +60,7 @@ export class ExampleApi {
   private repairs: readonly { readonly findingId: string; readonly at: number }[] = [];
   private sessionLost = false;
   private readonly confirmations: Confirmations;
+  private readonly rules: RulesBook;
   /** While the example tells what happened before today. */
   private hoursBack = 0;
 
@@ -70,6 +72,7 @@ export class ExampleApi {
     this.sources = scenario === 'empty' ? [] : SOURCES.map((source) => this.toSource(source));
     this.files.set(sha256(EXAMPLE_FILE), { name: 'Incidents.pdf', content: Buffer.from(EXAMPLE_FILE) });
 
+    this.rules = new RulesBook(scenario === 'company', PEOPLE.anna.name, [PEOPLE.mira.name, PEOPLE.anna.name], (days) => this.time(days * DAY));
     this.confirmations = new Confirmations(this.company, (action) => this.attempt(action));
 
     if (scenario === 'large') grow(this.company, this.now);
@@ -399,9 +402,9 @@ export class ExampleApi {
       case 'tasks':
         return ok(id ? views.taskDetail(id, person) : views.tasks(person));
       case 'sources':
-        if (id === 'applications') return ok(this.company.hasApplication ? [APPLICATION] : []);
-
-        return ok(this.sources.map((source) => ({ ...source, ...this.stateOf(source), blindControls: source.silent ? views.blind(source.id) : [], assetCount: [...this.company.assets.values()].filter(({ seen }) => source.id in seen).length })));
+        return ok(this.sources.map((source) => ({ ...source, ...this.stateOf(source), ...(source.application && { rules: this.rules.stateOf(source.kind) }), blindControls: source.silent ? views.blind(source.id) : [], assetCount: [...this.company.assets.values()].filter(({ seen }) => source.id in seen).length })));
+      case 'applications':
+        return ok(id ? this.rules.find(id, person.roles.includes('APPROVER')) : this.rules.list([...new Set(this.sources.filter(({ application }) => application).map(({ kind }) => kind))]));
       case 'invitations':
         return ok(this.invitations.map(({ invitation }) => invitation));
       case 'proposals':
@@ -550,6 +553,11 @@ export class ExampleApi {
         return this.upload(call);
       case 'invitations':
         return method === 'DELETE' ? this.cancelInvitation(id!) : this.invite(body, person.name);
+      case 'applications': {
+        const refusal = this.rules.answer(id!, other!, body, person.name, this.time(0));
+
+        return refusal ? problem(409, refusal, '') : ok(this.rules.find(id!, true));
+      }
       case 'sources':
         return this.changeSource(id!, part!);
       case 'access':
@@ -950,9 +958,13 @@ export class ExampleApi {
     this.invitations = this.invitations.filter((item) => !ready.includes(item));
 
     for (const { invitation } of ready) {
-      const example = exampleOf(invitation.kind);
+      const example = SOURCES.find((source) => source.kind === invitation.kind) ?? { ...exampleOf(APPLICATION.kind), kind: invitation.kind };
+      const source = { ...this.toSource({ ...example, silentHours: 0, registeredDays: 0, waits: true }), id: invitation.sourceId, registeredBy: invitation.createdBy };
 
-      this.sources = [...this.sources, { ...this.toSource({ ...example, silentHours: 0, registeredDays: 0, waits: true }), id: invitation.sourceId, registeredBy: invitation.createdBy }];
+      if (source.application) this.rules.bring(source.kind, source.id, this.time(0));
+
+      // Without rules in use, the server takes no data of an application.
+      this.sources = [...this.sources, source.application && !this.rules.isKnown(source.kind) ? { ...source, lastObservedAt: null, scopes: [], sees: [] } : source];
     }
   }
 
@@ -1097,7 +1109,9 @@ export class ExampleApi {
       id,
       kind,
       kindName: productOf(kind),
-      application: kind === APPLICATION.kind,
+      application: !SOURCES.some((source) => source.kind === kind) || kind === APPLICATION.kind,
+      rules: null,
+      rulesProblem: null,
       keyId: exampleKey(id).keyId,
       registeredBy: PEOPLE.mira.name,
       registeredAt: this.time(registeredDays * DAY),

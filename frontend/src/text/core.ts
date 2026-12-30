@@ -123,6 +123,7 @@ export const coreText = {
       DRAFT_NOT_FOUND: 'The draft no longer exists. Load the page again.',
       DRAFT_NOT_SUBMITTED: 'It no longer waits for an approval. Load the page again.',
       SOURCE_SILENT: 'The source has not sent any data yet. Check that its collector is running.',
+      RULES_REPLACED: 'The application brought other rules in the meantime. Load the page again and read them.',
       EVIDENCE_DAMAGED: 'Stored evidence was changed from outside. Tell your administrator now.'
     } as Readonly<Record<string, string>>,
     /** The server usually says it more exactly. These stand there when it says nothing. */
@@ -137,6 +138,10 @@ export const coreText = {
       SOURCE_NOT_FOUND: 'The source no longer exists. Load the page again.',
       FILE_HAS_SECRET: 'The file has a key or password. Remove it and select the file again.',
       REGISTER_RULE_BROKEN: 'It breaks a rule of the company. Check the values.',
+      RULES_INVALID: 'These rules cannot be used. The developer of the application has to correct them.',
+      RULES_TOO_SLOW: 'The rules need too much time. The developer of the application has to make them simpler.',
+      RULES_WAITING: 'An approver has to read the new rules of the application first.',
+      APPLICATION_NOT_FOUND: 'The application no longer exists. Load the page again.',
       REVISION_OUTDATED: 'Somebody changed it in the meantime. Load the page again.'
     } as Readonly<Record<string, string>>,
     forbidden: 'Only the owner and the security team can open it.',

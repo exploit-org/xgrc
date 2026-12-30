@@ -150,6 +150,11 @@ export function connectId(kind: string): string {
   return OWN_KINDS.includes(kind) ? kind : `${APPLICATION_START}${kind}`;
 }
 
+/** The part of the address where somebody names an application that XGRC does not know yet. */
+export const NEW_APPLICATION = 'app';
+/** The first part of every ID in the rules of an application. The server knows which ones are taken. */
+export const APPLICATION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+
 /** The application that an address of the connection is about, or null. */
 export function applicationOf(connectId: string): string | null {
   return connectId.startsWith(APPLICATION_START) ? connectId.slice(APPLICATION_START.length) : null;
@@ -179,7 +184,7 @@ export function applicationCommands(sourceId: string, server: string): readonly 
 
   return [
     `docker run --rm -i -v ${directory}:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector.key xgrc-collector-app enroll ${server} < ${INVITATION_FILE}`,
-    `docker run --rm --name xgrc-collector-${sourceId} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v ${directory}:/etc/xgrc:ro --env-file ${directory}/collector.env xgrc-collector-app once`
+    `docker run --rm --name xgrc-collector-${sourceId} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v ${directory}:/etc/xgrc --env-file ${directory}/collector.env xgrc-collector-app once`
   ];
 }
 

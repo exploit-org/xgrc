@@ -100,6 +100,7 @@ has left, nobody can, until there is another one.
 | Connect a source | Administrator | Approver, who sees what it reads |
 | Revoke a source, such as after a leaked key | Administrator | Nobody |
 | Remove a revoked source from the audit | Administrator | Approver |
+| Approve or reject the [rules of an application](../deploy/app/README.md#the-rules-need-an-approver) | Approver | Nobody |
 | **Systems and assets** | | |
 | Add a system and answer how important it is | Lead | Its owner, by accepting it. An approver, when the owner gave the answers |
 | Add assets to a system | Lead or owner | Nobody |
@@ -181,6 +182,10 @@ You can approve your own proposal with a reason, but only when no other approver
 An approver who left still counts for that time. Otherwise, a lead could record the leaving to get around the
 second person. The risk decider can never approve alone what they proposed about a high risk. The auditor sees
 these approvals in a list of their own.
+
+The rules of an application need only one person. The application is the first side, because it brings the rules, and it
+can never approve them. It has to be an approver, because other rules change what everything is measured by. This is
+the only way in which rules from a collector begin to count.
 
 An approver sees the state before, the state after, and the reason. Repairs, usual risks, and stronger
 protection never wait.

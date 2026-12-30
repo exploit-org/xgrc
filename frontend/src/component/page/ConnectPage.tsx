@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
-import { applicationOf, AWS_LIST_COMPLETE_MS, ENROLL_COMMANDS, EXAMPLE_SOURCE_IDS, guidePath, INVITATION_FILE, SETTINGS_FILES, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, SETUPS, type Setup } from '../../constant/collector.ts';
+import { APPLICATION_GUIDE, APPLICATION_PATTERN, applicationOf, AWS_LIST_COMPLETE_MS, connectId, ENROLL_COMMANDS, EXAMPLE_SOURCE_IDS, guidePath, INVITATION_FILE, SETTINGS_FILES, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, NEW_APPLICATION, SETUPS, type Setup } from '../../constant/collector.ts';
 import { application, createdInvitation, invitation, source, type Source } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { router } from '../../service/navigation.ts';
@@ -13,7 +13,8 @@ import { useAction } from '../../util/useAction.ts';
 import { usePolling } from '../../util/usePolling.ts';
 import { useResource } from '../../util/useResource.ts';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
-import { Answer } from '../common/Answer.tsx';
+import { Answer, Waiting } from '../common/Answer.tsx';
+import { Link } from '../common/Link.tsx';
 import { PageTop } from '../common/PageTop.tsx';
 import { TextField } from '../form/Fields.tsx';
 import { FormFailure } from '../form/Form.tsx';
@@ -39,18 +40,47 @@ export function ConnectPage({ kind: name, sourceId }: ConnectPageProps) {
 
   if (setup) return <Steps key={name} target={targetOf(setup)} sourceId={sourceId} />;
   if (kind) return <ApplicationSteps key={name} id={name} kind={kind} sourceId={sourceId} />;
+  if (name === NEW_APPLICATION) return <NewApplication />;
 
   return <Choices only={name} asked />;
 }
 
-/** The file of an application can disappear from the server. Then nothing can be connected here. */
+/** Only its developer knows the name that begins all IDs in its rules. */
+function NewApplication() {
+  const words = text.connect;
+  const [kind, setKind] = useState('');
+  const isGood = APPLICATION_PATTERN.test(kind);
+
+  return (
+    <div class="connect">
+      <PageTop title={words.newTitle} crumbs={[[text.assets.sources, pathOf('sources')]]} here={words.newTitle} lead={words.newText} />
+      <form
+        class="form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (isGood) router().open(pathOf('connect', { id: connectId(kind) }));
+        }}
+      >
+        <TextField label={words.newName} hint={words.newNameHint} value={kind} problem={kind === '' || isGood ? undefined : words.newNameProblem} onChange={setKind} />
+        <button type="submit" class="button button-main" disabled={!isGood}>
+          {words.next}
+        </button>
+        <p class="hint">
+          {words.guide}: <code>{APPLICATION_GUIDE}</code>
+        </p>
+      </form>
+    </div>
+  );
+}
+
+/** One that XGRC does not know yet has only the short name. */
 function ApplicationSteps({ id, kind, sourceId }: { readonly id: string; readonly kind: string; readonly sourceId: string }) {
   return (
     <Answer state={useResource(API.applications, APPLICATIONS)}>
       {(all) => {
-        const found = all.find((item) => item.kind === kind);
+        const title = all.find((item) => item.kind === kind)?.name ?? kind;
 
-        return found ? <Steps target={{ id, kind, title: found.name, suggestedId: kind, finds: 'things', run: null, expired: text.connect.expired }} sourceId={sourceId} /> : <Choices asked />;
+        return <Steps target={{ id, kind, title, suggestedId: kind, finds: 'things', run: null, expired: text.connect.expired }} sourceId={sourceId} />;
       }}
     </Answer>
   );
@@ -105,6 +135,11 @@ function StepList({ target, sourceId, sources, onAsk }: StepsProps & { readonly 
   const expired = waiting && !known && invitations.data !== null && !invitations.data.some((item) => item.sourceId === sourceId);
   const running = waiting && !expired;
   const counts = known?.state === 'COUNTS';
+  // The rules of an application come before its first data.
+  const isApplication = run === null;
+  const hasRules = known != null && (known.rules !== null || connected);
+  const rulesCount = connected || known?.rules === 'IN_USE' || known?.rules === 'ON_SERVER' || known?.rules === 'EARLIER';
+  const steps = isApplication ? { rules: 3, count: 4, look: 5 } : { rules: 0, count: 3, look: 4 };
   const serverKeyId = invitations.data?.find((item) => item.sourceId === sourceId)?.serverKeyId ?? '';
 
   usePolling(running, () => {
@@ -119,10 +154,15 @@ function StepList({ target, sourceId, sources, onAsk }: StepsProps & { readonly 
         <Step number={1} state={sourceId === '' || expired ? 'now' : 'done'} title={text.connect.save}>
           <Invite target={target} sourceId={sourceId} name={name} problem={nameProblem} expired={expired} onName={setName} />
         </Step>
-        <Step number={2} state={connected ? 'done' : running ? 'now' : 'later'} title={text.connect.run}>
-          {run ? <RunStep run={run} waiting={running} serverKeyId={serverKeyId} /> : <ApplicationRun sourceId={sourceId || (nameProblem ? freeName(suggestedId, taken) : name)} waiting={running} serverKeyId={serverKeyId} />}
+        <Step number={2} state={connected || (isApplication && hasRules) ? 'done' : running ? 'now' : 'later'} title={text.connect.run}>
+          {run ? <RunStep run={run} waiting={running} serverKeyId={serverKeyId} /> : <ApplicationRun sourceId={sourceId || (nameProblem ? freeName(suggestedId, taken) : name)} waiting={running && !hasRules} serverKeyId={serverKeyId} />}
         </Step>
-        <Step number={3} state={counts ? 'done' : connected ? 'now' : 'later'} title={text.connect.count}>
+        {isApplication && (
+          <Step number={steps.rules} state={rulesCount ? 'done' : hasRules ? 'now' : 'later'} title={text.connect.rules}>
+            {hasRules && !connected && <RulesStep kind={target.kind} source={known} counts={rulesCount} />}
+          </Step>
+        )}
+        <Step number={steps.count} state={counts ? 'done' : connected ? 'now' : 'later'} title={text.connect.count}>
           {connected && known.state === 'WAITING' && <Admission source={known} />}
           {connected && known.waiting && <WaitingBox waiting={known.waiting} locked />}
         </Step>
@@ -130,12 +170,37 @@ function StepList({ target, sourceId, sources, onAsk }: StepsProps & { readonly 
         {office && counts && finds === 'devices' && <FoundComputers />}
         {office && counts && finds === 'things' && <FoundAssets sourceId={sourceId} growing={id === 'aws' && Date.now() - Date.parse(known.registeredAt) < AWS_LIST_COMPLETE_MS} />}
         {office && !counts && (
-          <Step number={4} state="later" title={{ things: text.connect.look, people: text.connect.lookPeople, devices: text.connect.lookDevices }[finds]}>
+          <Step number={steps.look} state="later" title={{ things: text.connect.look, people: text.connect.lookPeople, devices: text.connect.lookDevices }[finds]}>
             {null}
           </Step>
         )}
       </ol>
     </div>
+  );
+}
+
+/** Somebody has to read what the application says about itself. After that the collector has to come again. */
+function RulesStep({ kind, source: { rules, rulesProblem }, counts }: { readonly kind: string; readonly source: Source; readonly counts: boolean }) {
+  const words = text.connect;
+
+  if (counts)
+    return (
+      <>
+        <p>{words.rulesAgain}</p>
+        <Waiting>{words.waiting}</Waiting>
+      </>
+    );
+
+  return (
+    <>
+      {rules === 'UNUSABLE' && rulesProblem && <p class="problem">{rulesProblem}</p>}
+      <p>
+        <Link class="button button-main" to={pathOf('applications', { id: kind })}>
+          {rules === 'WAITING' ? text.applications.review : text.applications.open}
+        </Link>
+      </p>
+      {rules === 'WAITING' && <p class="hint">{text.applications.waitFirst}</p>}
+    </>
   );
 }
 

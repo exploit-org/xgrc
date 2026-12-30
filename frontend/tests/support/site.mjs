@@ -26,6 +26,7 @@ export const PAGES = new Set([
   'applicability',
   'people',
   'sources',
+  'applications',
   'connect',
   'findings',
   'sessions',

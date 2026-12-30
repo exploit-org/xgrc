@@ -43,6 +43,7 @@ Read these parts of the report yourself:
 - **Incidents** lists every report, also those that somebody dismissed. It shows who wasn't told and the days of the audit period that nobody confirmed. It also lists erased files and texts.
 - **Access reviews** shows who decided about administrators and people who left, and whether accounts to remove are gone. Systems whose accounts nobody looked at have a list of their own.
 - **Reported by the application** stands next to a source and a control when an application describes itself, such as a CRM of the company. Its developer wrote the rules and the application sent the answers, so look at some of these things yourself.
+- **Rules of applications** lists who approved the rules of each application and when, which source brought them, and how many versions there were. The package is invalid when nobody approved the rules in it. A warning says when the rules are a file on the server, because the ledger doesn't show who agreed to that.
 - **Decisions of the company** has every link between a requirement and a control that the company added or turned off, with the reason and the people who recorded and confirmed it. It also says when a link began as a suggestion of NIST SP 800-53. The ready links come with XGRC and aren't in this list.
 - **Late** lists each step that came too late, with its last moment. A status is good again as soon as the work is done, so only this list shows it.
 - **Second person** lists who decided together and who decided alone. The next section explains it.

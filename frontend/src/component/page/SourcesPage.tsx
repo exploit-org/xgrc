@@ -50,10 +50,11 @@ export function SourcesPage() {
           <>
             {sources.length === 0 && <p class="empty">{words.empty}</p>}
             <SourceLines sources={sources} />
+            <NewRules sources={sources} />
             {sources.filter(({ waiting }) => waiting !== null).map((source) => (
               <WaitingBox key={source.id} waiting={source.waiting} locked named />
             ))}
-            {administrator && <Admissions sources={sources.filter(({ state }) => state === 'WAITING')} />}
+            {administrator && <Admissions sources={sources.filter(({ state, rules, scopes }) => state === 'WAITING' && (rules === null || scopes.length > 0))} />}
             {administrator && sources.filter(({ state, waiting }) => state === 'REVOKED' && !waiting).map((source) => <Removal key={source.id} source={source} />)}
             {sources.filter(isSilent).map((source) => (
               <SilentBox key={source.id} source={source} />
@@ -102,6 +103,8 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
   const words = text.sources;
 
   function endOf(source: Source): string {
+    if (source.rules === 'UNUSABLE') return words.rulesBad;
+    if (source.rules === 'WAITING' && !source.lastObservedAt) return words.rulesWait;
     if (!source.lastObservedAt) return words.never;
     if (source.state !== 'COUNTS') return words.states[source.state];
 
@@ -115,6 +118,7 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
           key={source.id}
           name={`source/${source.id}`}
           faded={source.state === 'REMOVED'}
+          to={source.application ? pathOf('applications', { id: source.kind }) : undefined}
           start={<Mark color={colorOf(source)} />}
           title={
             <>
@@ -126,6 +130,31 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
         />
       ))}
     </Lines>
+  );
+}
+
+/** Rules that wait, once for each application, however many instances bring them. */
+function NewRules({ sources }: { readonly sources: readonly Source[] }) {
+  const words = text.applications;
+  const kinds = new Map(sources.filter(({ rules }) => rules === 'WAITING').map((source) => [source.kind, source]));
+  const isFirst = [...kinds.keys()].every((kind) => sources.every((source) => source.kind !== kind || !source.lastObservedAt));
+
+  if (kinds.size === 0) return null;
+
+  return (
+    <Box tone="ask">
+      <p>
+        <b>{words.waitTitle([...kinds.values()].map(({ kindName }) => kindName))}</b>
+      </p>
+      <p>{isFirst ? words.waitFirst : words.waitText}</p>
+      <div class="buttons">
+        {[...kinds].map(([kind, { kindName }]) => (
+          <Link key={kind} class="button" to={pathOf('applications', { id: kind })}>
+            {kinds.size === 1 ? words.review : `${words.review}: ${kindName}`}
+          </Link>
+        ))}
+      </div>
+    </Box>
   );
 }
 

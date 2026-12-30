@@ -12,6 +12,8 @@ const NONE = new URLSearchParams();
 const SKIPPED = ['/v1/handbook/{id}/file', '/v1/policy-files/{hash}', '/v1/audit-package', '/v1/tickets', '/v1/evidence-files/{hash}', '/v1/incident-statements/preview', '/v1/access-reviews/{id}/accounts'];
 
 /** One ID for each address with a place for it. */
+const idsOfApplications = (read) => read('/v1/applications').map(({ kind }) => kind);
+
 function examplesOf(api) {
   const read = (path) => api.request('GET', path, NONE).body;
   const idsOf = (path) => read(path).map(({ id }) => id);
@@ -41,6 +43,7 @@ function examplesOf(api) {
     '/v1/requirements/{framework}': ['soc2', 'iso27001'],
     '/v1/requirements/{framework}/{id}': ['soc2/CC6.1', 'soc2/CC1.2', 'iso27001/A.8.13'],
     '/v1/applicability/{framework}': ['iso27001'],
+    '/v1/applications/{kind}': idsOfApplications(read),
     '/v1/observations/{id}': checks.map(({ observationId }) => observationId)
   };
 }
@@ -132,6 +135,11 @@ test('changes of the example take and give the shapes of the contract', () => {
   dana('PUT', '/v1/requirements/soc2/CC1.2/links/operations.backups', linkPath, link, '202');
   dana('POST', '/v1/control-decisions', '/v1/control-decisions', { controlId: 'operations.time-sync', target: 'COMPANY', targetId: '', kind: 'VOUCHED', reason: 'NTP is on', until: '2027-06-01' }, '202');
   dana('POST', '/v1/people', '/v1/people', { name: 'Nora Field', email: 'nora@tinybarge.example' }, '201');
+  const { offered, revision: decided } = anna('GET', '/v1/applications/crm', '/v1/applications/{kind}');
+
+  assert.equal(offered[0].state, 'WAITING');
+  assert.equal(anna('POST', `/v1/applications/crm/rules/${offered[0].digest}`, '/v1/applications/{kind}/rules/{digest}', { revision: decided, agreed: false }).offered[0].state, 'DECLINED');
+  assert.equal(anna('POST', `/v1/applications/crm/rules/${offered[0].digest}`, '/v1/applications/{kind}/rules/{digest}', { revision: decided + 1, agreed: true }).inUse.digest, offered[0].digest);
   kaan('POST', '/v1/sources/edge-1/revocation', '/v1/sources/{id}/revocation', undefined);
   kaan('POST', '/v1/sources/edge-1/removal', '/v1/sources/{id}/removal', { reason: 'The server is gone' }, '202');
   dana('PUT', '/v1/access/auditors/lena', '/v1/access/auditors/{personId}', { until: '2027-02-01' });

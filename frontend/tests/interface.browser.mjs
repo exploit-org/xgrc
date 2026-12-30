@@ -585,7 +585,7 @@ test('an application is connected from the screen, and its sign-in changes the s
   const { page, origin } = await site(t, '/');
 
   await become(page, 'kaan', origin, '/connect');
-  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Customer CRMDocker'`);
+  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Customer CRMDocker,Another applicationDocker'`);
   await page.evaluate(`(document.querySelector('[data-kind="applications"] .choice').click(), true)`);
   await page.until(`location.pathname === '/connect/app.crm' && ${title('Connect Customer CRM')}`);
   // The first installation has this name already, and the second one gets files of its own.
@@ -601,10 +601,10 @@ test('an application is connected from the screen, and its sign-in changes the s
   await assertClean(page, origin);
 });
 
-test('without an application, the page says what to do first and nothing else reminds of it', TIMEOUT, async (t) => {
+test('without an application, only the page for a new source offers one', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/connect', 'empty');
 
-  await page.until(`${text('.no-applications')}.includes('First put the rules of your application into the catalog directory of the server and restart the server. Guide: deploy/app/README.md')`);
+  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Another applicationDocker'`);
 
   for (const path of ['/', '/controls', '/frameworks', '/sources']) {
     await go(page, path);
@@ -612,6 +612,74 @@ test('without an application, the page says what to do first and nothing else re
     assert.doesNotMatch(await page.evaluate(text('.page')), /application/i, path);
   }
 
+  await assertClean(page, origin);
+});
+
+test('an application that nobody knows brings its rules, and an approver reads them first', TIMEOUT, async (t) => {
+  for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+    const { page, origin } = await site(t, '/', 'company', size);
+
+    await become(page, 'kaan', origin, '/connect/app');
+    await page.until(title('Connect an application'));
+    await fill(page, { 'Short name': 'Back Office' });
+    await page.until(`${text('.form')}.includes('Lowercase letters, digits and hyphens') && document.querySelector('.form .button-main').disabled`);
+    await fill(page, { 'Short name': 'back-office' });
+    await press(page, 'Next');
+    await page.until(`location.pathname === '/connect/app.back-office' && ${title('Connect back-office')}`);
+    assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.step h2')].map((step) => step.textContent)`), ['Create an invitation', 'Run the collector', 'Approve the rules', 'Approve the source']);
+    await press(page, 'Download invite.txt');
+    await page.until(`document.querySelector('.step[aria-current] h2')?.textContent === 'Approve the rules'`);
+    assert.match(await page.evaluate(text('.step[aria-current]')), /An approver has to read them\. Until then, XGRC takes no data/);
+
+    await go(page, '/sources');
+    await page.until(`${text('.page')}.includes('rules not approved')`);
+    assert.doesNotMatch(await page.evaluate(text('.page')), /Use evidence from back-office/, 'There is nothing to ask for yet');
+
+    await go(page, '/applications/back-office');
+    await page.until(`${text('.rules')}.includes('Waiting for Mira Okafor or Anna Kraus')`);
+    assert.equal(await page.evaluate(`document.querySelectorAll('.rules .button').length`), 0);
+
+    await become(page, 'anna', origin, '/applications/back-office');
+    await page.until(`${text('.rules .weight')} === 'New application'`);
+    assert.match(await page.evaluate(text('.rules')), /New control: Exports of customer data are deleted in time[\s\S]*Commands and steps[\s\S]*It never runs them[\s\S]*In the CRM, open Data and then Exports/);
+    assert.match(await page.evaluate(text('.rules')), /Valid for2 days/);
+    assert.deepEqual(await page.evaluate(FITS), []);
+    await press(page, 'Approve');
+    await page.until(`${text('.page')}.includes('In use') && ${text('.page')}.includes('Approved by')`);
+    await assertClean(page, origin);
+  }
+});
+
+test('weaker rules stand first in red, with every command in full, and a no keeps the earlier ones', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/');
+
+  await become(page, 'anna', origin, '/sources');
+  await page.until(`${text('.page')}.includes('New rules of Customer CRM')`);
+  await press(page, 'Review');
+  await page.until(`location.pathname === '/applications/crm' && ${text('.rules .weight')} === '2 changes may lower protection'`);
+  assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.rules-change')].map((change) => [change.hasAttribute('data-weaker'), change.querySelector('h3').textContent])`), [
+    [true, 'Changed check: No export of customer data is past its date'],
+    [true, 'Removed check: Every administrator of a customer has a second factor'],
+    [false, 'New control: The CRM has a backup of each day']
+  ]);
+  const changed = await page.evaluate(text('.rules-change[data-weaker]'));
+
+  assert.match(changed, /SeverityHigh → Low/);
+  assert.match(changed, /RuleendsAt > observedAt → endsAt > observedAt \|\| !shared/);
+  assert.match(changed, /Valid for2 days → 90 days/);
+  assert.match(await page.evaluate(text('.rules-instructions')), /New command to fix[\s\S]*# Deletes the export and its copies\s*crm exports delete \$\{item\} --with-copies[\s\S]*Placeholders: item: name of the export/);
+  assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.rules-instruction pre')).whiteSpaceCollapse + getComputedStyle(document.querySelector('.rules-instruction pre')).textWrapMode`), 'preservewrap', 'No end of a line is out of sight');
+
+  const before = (await read(page, '/v1/applications/crm')).inUse.digest;
+
+  await press(page, 'Reject');
+  await page.until(`${text('.page')}.includes('Other versions')`);
+  assert.equal((await read(page, '/v1/applications/crm')).inUse.digest, before);
+  await page.evaluate(`(document.querySelector('.section details summary').click(), true)`);
+  await press(page, 'Use this version');
+  await page.until(`!document.querySelector('.rules')`);
+  assert.notEqual((await read(page, '/v1/applications/crm')).inUse.digest, before);
+  assert.match(await page.evaluate(text('.page')), /History[\s\S]*Approved by Anna Kraus[\s\S]*Rejected by Anna Kraus[\s\S]*Approved by Anna Kraus/);
   await assertClean(page, origin);
 });
 

@@ -21,6 +21,7 @@ export type PageName =
   | 'people'
   | 'reviews'
   | 'sources'
+  | 'applications'
   | 'connect'
   | 'findings'
   | 'sessions'

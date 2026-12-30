@@ -4,6 +4,7 @@ import { isReader, useHasRole, useOffice, useUser, type Role } from '../../servi
 import { PASTE_KINDS } from '../../util/paste.ts';
 import { NotForYou } from '../common/Answer.tsx';
 import { AddAssetsPage } from './AddAssetsPage.tsx';
+import { ApplicationPage } from './ApplicationPage.tsx';
 import { ApprovalsPage } from './ApprovalsPage.tsx';
 import { AssetPage } from './AssetPage.tsx';
 import { AssetsPage } from './AssetsPage.tsx';
@@ -57,7 +58,7 @@ const ONE_BY_ONE: readonly PageName[] = ['risks', 'controls', 'policies', 'peopl
 const OF_AREA: Partial<Record<PageName, Partial<Readonly<Record<string, AreaId>>>>> = { people: { accounts: 'people' }, policies: { blanks: 'security' } };
 /** Everybody sees who answers for what. */
 const OWNERS = 'owners';
-const FOR_ADMINISTRATORS: readonly PageName[] = ['sources', 'connect'];
+const FOR_ADMINISTRATORS: readonly PageName[] = ['sources', 'connect', 'applications'];
 /** Everybody else sees the same pages without a way to make something new. */
 const ONLY_FOR: Partial<Record<PageName, Role>> = { new: 'LEAD', connect: 'ADMINISTRATOR' };
 
@@ -132,6 +133,8 @@ function Content({ route }: PageProps) {
       return <EvidencePage id={id} />;
     case 'connect':
       return <ConnectPage kind={id} sourceId={tab} />;
+    case 'applications':
+      return <ApplicationPage key={id} kind={id} />;
     case 'sources':
       return <SourcesPage />;
     case 'new':

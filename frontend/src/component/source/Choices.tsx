@@ -1,5 +1,5 @@
 import { API } from '../../constant/api.ts';
-import { APPLICATION_GUIDE, connectId, DEVICES, DEVICE_SETUPS, DIRECTORY, PEOPLE_SETUPS, SETUP_ICONS, THING_SETUPS, type Setup } from '../../constant/collector.ts';
+import { connectId, DEVICES, DEVICE_SETUPS, DIRECTORY, NEW_APPLICATION, PEOPLE_SETUPS, SETUP_ICONS, THING_SETUPS, type Setup } from '../../constant/collector.ts';
 import { application } from '../../model/api.gen.ts';
 import { useHasRole } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
@@ -45,7 +45,7 @@ export function Choices({ only = '', asked = false }: { readonly only?: string; 
   );
 }
 
-/** Only the server knows them, by the files that somebody gave it. */
+/** The server knows the ones that have connected before. Any other one brings its own rules. */
 function Applications({ asked }: { readonly asked: boolean }) {
   const words = text.connect;
   const administrator = useHasRole('ADMINISTRATOR');
@@ -53,17 +53,14 @@ function Applications({ asked }: { readonly asked: boolean }) {
 
   if (!known || (known.length === 0 && !asked)) return null;
 
+  const ways = known.map(({ kind, name }) => ({ id: connectId(kind), name }));
+
   return (
     <>
       <h2 class="choices-title">{words.applicationTitle}</h2>
-      {known.length === 0 && (
-        <p class="no-applications">
-          {words.noApplication} {words.guide}: <code>{APPLICATION_GUIDE}</code>
-        </p>
-      )}
       <div class="choices" data-kind="applications">
-        {known.map(({ kind, name }) => (
-          <Link key={kind} class="choice" to={pathOf('connect', { id: connectId(kind) })}>
+        {[...ways, { id: NEW_APPLICATION, name: words.anotherApplication }].map(({ id, name }) => (
+          <Link key={id} class="choice" to={pathOf('connect', { id })}>
             <Icon name="machine" />
             <span>
               {name}

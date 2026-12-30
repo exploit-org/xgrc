@@ -13,7 +13,7 @@ export type AuditorAccess = Infer<typeof auditorAccess>;
 export const roleChange = /* @__PURE__ */ object({ at: string, name: string, from: array(role), to: array(role) });
 export type RoleChange = Infer<typeof roleChange>;
 
-export const target = /* @__PURE__ */ object({ kind: oneOf(['AREA', 'START', 'POLICY_BLANKS', 'POLICY_APPROVALS', 'PROPOSALS', 'ASSET', 'SYSTEM', 'VENDOR', 'RISK', 'POLICY', 'TASK', 'SOURCE', 'CONTROL', 'REQUIREMENT', 'FINDING', 'COMPUTER', 'METHOD', 'APPLICABILITY', 'SCOPE', 'PERSON', 'ACCOUNTS', 'DATA', 'FRAMEWORK', 'INCIDENT', 'INCIDENT_RULES', 'RETENTION', 'HOLD', 'EVIDENCE', 'ACCESS_REVIEW']), id: string });
+export const target = /* @__PURE__ */ object({ kind: oneOf(['AREA', 'START', 'POLICY_BLANKS', 'POLICY_APPROVALS', 'PROPOSALS', 'ASSET', 'SYSTEM', 'VENDOR', 'RISK', 'POLICY', 'TASK', 'SOURCE', 'APPLICATION', 'CONTROL', 'REQUIREMENT', 'FINDING', 'COMPUTER', 'METHOD', 'APPLICABILITY', 'SCOPE', 'PERSON', 'ACCOUNTS', 'DATA', 'FRAMEWORK', 'INCIDENT', 'INCIDENT_RULES', 'RETENTION', 'HOLD', 'EVIDENCE', 'ACCESS_REVIEW']), id: string });
 export type Target = Infer<typeof target>;
 
 export const ownConfirmation = /* @__PURE__ */ object({ at: string, person: string, title: string, reason: string, target: target });
@@ -127,8 +127,32 @@ export type ApplicabilityLine = Infer<typeof applicabilityLine>;
 export const applicability = /* @__PURE__ */ object({ frameworkId: string, revision: integer, digest: string, approved: boolean, changedSinceApproval: boolean, approvedBy: nullable(person), approvedAt: nullable(string), lines: array(applicabilityLine) });
 export type Applicability = Infer<typeof applicability>;
 
-export const application = /* @__PURE__ */ object({ kind: string, name: string });
+export const application = /* @__PURE__ */ object({ kind: string, name: string, known: boolean, waiting: boolean });
 export type Application = Infer<typeof application>;
+
+export const rulesDecision = /* @__PURE__ */ object({ digest: string, agreed: boolean, person: string, at: string });
+export type RulesDecision = Infer<typeof rulesDecision>;
+
+export const rulesState = /* @__PURE__ */ oneOf(['WAITING', 'IN_USE', 'EARLIER', 'DECLINED', 'UNUSABLE', 'ON_SERVER']);
+export type RulesState = Infer<typeof rulesState>;
+
+export const rulesField = /* @__PURE__ */ object({ field: oneOf(['NAME', 'VENDOR', 'TITLE', 'THINGS', 'ACCOUNTS', 'ATTRIBUTES', 'OBJECTIVE', 'TOPIC', 'NIST', 'CONTROL', 'WHY', 'SEVERITY', 'FACT', 'APPLIES_TO', 'EXPRESSION', 'QUANTIFIER', 'MAX_AGE', 'WHEN_EMPTY', 'LABEL', 'ACTION', 'REMEDIATION', 'CARE', 'EXAMPLES']), before: nullable(string), after: nullable(string), weaker: boolean });
+export type RulesField = Infer<typeof rulesField>;
+
+export const rulesChange = /* @__PURE__ */ object({ change: oneOf(['ADDED', 'REMOVED', 'CHANGED']), part: oneOf(['APPLICATION', 'FACT', 'CONTROL', 'CHECK']), id: string, title: string, weaker: boolean, fields: array(rulesField) });
+export type RulesChange = Infer<typeof rulesChange>;
+
+export const rulesInstruction = /* @__PURE__ */ object({ change: oneOf(['ADDED', 'REMOVED', 'CHANGED']), id: string, title: string, repairs: boolean, name: string, language: nullable(oneOf(['SHELL', 'TERRAFORM'])), when: array(string), places: array(string), before: nullable(string), text: nullable(string) });
+export type RulesInstruction = Infer<typeof rulesInstruction>;
+
+export const offeredRules = /* @__PURE__ */ object({ digest: string, state: rulesState, sources: array(string), receivedAt: string, changes: array(rulesChange), instructions: array(rulesInstruction) });
+export type OfferedRules = Infer<typeof offeredRules>;
+
+export const rulesProblem = /* @__PURE__ */ object({ sourceId: string, problem: string, receivedAt: string });
+export type RulesProblem = Infer<typeof rulesProblem>;
+
+export const applicationRules = /* @__PURE__ */ object({ kind: string, name: string, onServer: boolean, revision: integer, inUse: nullable(rulesDecision), inUseBy: array(string), unusable: nullable(string), offered: array(offeredRules), problems: array(rulesProblem), decisions: array(rulesDecision), mayDecide: boolean, approvers: array(string), missingRole: nullable(missingRole) });
+export type ApplicationRules = Infer<typeof applicationRules>;
 
 export const approvedPolicy = /* @__PURE__ */ object({ policyId: string, title: string, revision: integer, state: oneOf(['WAITING', 'IN_EFFECT', 'FAILED']), code: nullable(string), details: nullable(string) });
 export type ApprovedPolicy = Infer<typeof approvedPolicy>;
@@ -706,6 +730,9 @@ export type RiskDetail = Infer<typeof riskDetail>;
 export const riskTemplate = /* @__PURE__ */ object({ id: string, title: string, description: string, first: boolean, systems: array(string), protections: array(riskProtection), question: string, blind: string });
 export type RiskTemplate = Infer<typeof riskTemplate>;
 
+export const rulesReceipt = /* @__PURE__ */ object({ digest: string, state: rulesState });
+export type RulesReceipt = Infer<typeof rulesReceipt>;
+
 export const scopeSection = /* @__PURE__ */ object({ id: string, title: string, optional: boolean, chosen: boolean, excludable: boolean, uncovered: integer });
 export type ScopeSection = Infer<typeof scopeSection>;
 
@@ -718,7 +745,7 @@ export type Scope = Infer<typeof scope>;
 export const sourceScope = /* @__PURE__ */ object({ name: string, product: string, place: string, complete: boolean, problem: nullable(string) });
 export type SourceScope = Infer<typeof sourceScope>;
 
-export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, application: boolean, keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
+export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, application: boolean, rules: nullable(rulesState), rulesProblem: nullable(string), keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
 export type Source = Infer<typeof source>;
 
 export const startArea = /* @__PURE__ */ object({ id: areaId, name: string, summary: string, revision: integer, owner: nullable(owner), controls: array(namedLink), suggestions: array(areaSuggestion) });
@@ -906,6 +933,8 @@ export type RiskAcceptanceInput = { readonly reason: string; readonly until: str
 export type RiskChange = { readonly changeReason?: string | null; readonly revision: number; readonly title: string; readonly description: string; readonly owner: OwnerInput | null; readonly rated: boolean; readonly level: RiskLevel; readonly treatment: 'MITIGATE' | 'ACCEPT' | 'TRANSFER' | 'AVOID'; readonly residual: RiskLevel; readonly reason: string | null; readonly systems: readonly string[]; readonly protections: readonly RiskProtection[]; readonly statements: readonly string[]; readonly acceptance: RiskAcceptanceInput | null; readonly money: RiskMoney | null; readonly closed: boolean; readonly dueBy: string | null; readonly transfer: RiskTransferInput | null; readonly doneOn: string | null; readonly avoidance: string | null };
 
 export type RiskTransferInput = { readonly to: string | null; readonly vendorId: string | null; readonly reference: string | null };
+
+export type RulesAnswer = { readonly revision: number; readonly agreed: boolean };
 
 export type ScopeChange = { readonly reason?: string | null; readonly revision: number; readonly sections: readonly string[]; readonly exclusions: readonly Exclusion[]; readonly periodFrom: string | null; readonly periodTo: string | null; readonly inUse: boolean };
 

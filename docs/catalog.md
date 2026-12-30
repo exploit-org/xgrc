@@ -1,6 +1,10 @@
 # Catalog
 
-Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. They are YAML or JSON and end with `.yaml` or `.json`. The server refuses to start with any other file there, except hidden ones. It also refuses a catalog that has an error, and the message gives the reason.
+Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. They are YAML or JSON and end with `.yaml` or `.json`. The server refuses to start with any other file there, except hidden ones. It also refuses a catalog that has an error, and the message gives the reason. A change needs a restart.
+
+You don't need a file for an application that [describes itself](applications.md). Its collector brings the rules, and they count after an approval. If the directory has a file for the same application, this file counts. Your files can't refer to facts and controls that an application brings, because the server doesn't know them at the start. Link such a control to your framework [on its page](audit-preparation.md#link-suggested-requirements).
+
+The whole catalog can have 400 files with 16 MiB together and 5,000 checks, including the built-in ones and those of applications. One file can have 512 KiB.
 
 Each file begins with the version of the format:
 
@@ -108,7 +112,7 @@ controls:
 
 | Field | Meaning |
 | --- | --- |
-| `expression` | Uses the attributes of the fact and `observedAt`, the time of the observation |
+| `expression` | Uses the attributes of the fact and `observedAt`, the time of the observation. Numbers can be added, and texts and lists can't |
 | `label`, `action` | Short texts for people. `label` is the protection in a few words. `action` is the button when it fails |
 | `why` | What can happen while the check fails, as a fact. It's one sentence with at most 100 characters. When the harm needs something else too, the sentence says it. For something that the provider always does, it says what would be different |
 | `severity` | `critical`, `high`, `medium`, or `low`. The method of the company says how many days each may take |

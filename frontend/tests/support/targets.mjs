@@ -21,6 +21,7 @@ export const EXAMPLE_TARGETS = {
   POLICY: 'access-control',
   TASK: 'restore-test',
   SOURCE: 'aws-production',
+  APPLICATION: 'crm',
   CONTROL: 'continuity.restore',
   REQUIREMENT: 'soc2/CC6.1',
   FINDING: 'a-orders.aws.rds-backups',

@@ -1,0 +1,38 @@
+{
+  "reasons": [
+    "collector/src/main/java/org/exploit/xgrc/collector/constant/IncompleteReason.java",
+    "collector/src/main/java/org/exploit/xgrc/collector/constant/ProviderReason.java",
+    "collector-app/src/main/java/org/exploit/xgrc/collector/app/constant/ApplicationReason.java",
+    "collector-aws/src/main/java/org/exploit/xgrc/collector/aws/constant/ExplorerReason.java",
+    "collector-aws/src/main/java/org/exploit/xgrc/collector/aws/constant/GapReason.java",
+    "collector-azure/src/main/java/org/exploit/xgrc/collector/azure/constant/AzureReason.java",
+    "collector-devices/src/main/java/org/exploit/xgrc/collector/devices/constant/DeviceReason.java",
+    "collector-directory/src/main/java/org/exploit/xgrc/collector/directory/constant/DirectoryReason.java",
+    "collector-directory/src/main/java/org/exploit/xgrc/collector/directory/constant/EntraConstants.java",
+    "collector-directory/src/main/java/org/exploit/xgrc/collector/directory/constant/GoogleConstants.java",
+    "collector-gcp/src/main/java/org/exploit/xgrc/collector/gcp/constant/GcpReason.java",
+    "collector-github/src/main/java/org/exploit/xgrc/collector/github/constant/MemberReason.java",
+    "collector-gitlab/src/main/java/org/exploit/xgrc/collector/gitlab/constant/GitLabReason.java",
+    "collector-linux/src/main/java/org/exploit/xgrc/collector/linux/constant/LinuxReason.java",
+    "collector-oci/src/main/java/org/exploit/xgrc/collector/oci/constant/OciReason.java"
+  ],
+  "others": [
+    "openapi.yaml",
+    "catalog/src/main/resources/catalog",
+    "collector-app/src/testFixtures/resources/applications/crm-controls.yaml",
+    "deploy/aws/variables.tf",
+    "deploy/azure/variables.tf",
+    "deploy/gcp/variables.tf",
+    "deploy/oci/variables.tf",
+    "deploy/app/README.md",
+    "deploy/aws/README.md",
+    "deploy/azure/README.md",
+    "deploy/devices/README.md",
+    "deploy/directory/README.md",
+    "deploy/gcp/README.md",
+    "deploy/github/README.md",
+    "deploy/gitlab/README.md",
+    "deploy/linux/README.md",
+    "deploy/oci/README.md"
+  ]
+}

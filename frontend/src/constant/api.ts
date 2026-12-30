@@ -37,7 +37,7 @@ export const API = {
   tasks: '/v1/tasks',
   usualTasks: '/v1/tasks/usual',
   sources: '/v1/sources',
-  applications: '/v1/sources/applications',
+  applications: '/v1/applications',
   invitations: '/v1/invitations',
   observations: '/v1/observations',
   handbook: '/v1/handbook',

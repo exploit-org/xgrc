@@ -77,7 +77,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '409':
-          description: Another observation has this ID
+          description: Another observation has this ID, or somebody has to agree to new rules of the application first
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2603,20 +2603,103 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
-  /v1/sources/applications:
+  /v1/applications:
     get:
       tags: [Sources]
       operationId: listApplications
-      x-roles: [ADMINISTRATOR]
-      summary: Applications that can be connected, because the catalog describes them
+      x-roles: [ADMINISTRATOR, LEAD, APPROVER, AUDITOR]
+      summary: Applications that describe themselves
       responses:
         '200':
-          description: By name
+          description: By name. One without rules has connected, and nobody has agreed to its rules yet
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Application' } }
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
+  /v1/applications/{kind}:
+    get:
+      tags: [Sources]
+      operationId: getApplicationRules
+      x-roles: [ADMINISTRATOR, LEAD, APPROVER, AUDITOR]
+      summary: The rules that an application brings about itself, and what people answered
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The differences are to the rules in use
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationRules' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/applications/{kind}/rules/{digest}:
+    post:
+      tags: [Sources]
+      operationId: answerApplicationRules
+      x-roles: [APPROVER]
+      summary: Agree to one version of the rules, or refuse it
+      description: >-
+        A yes becomes a signed ledger entry with the file, and the rules count at once. One approver is enough,
+        because the application is the first side. The server refuses the answer when the application brought another
+        file in the meantime.
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+        - { name: digest, in: path, required: true, description: SHA-256 of the file that the person read, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RulesAnswer' }
+      responses:
+        '200':
+          description: The rules after the answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationRules' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/application-rules:
+    post:
+      tags: [Evidence]
+      operationId: submitApplicationRules
+      x-roles: [PUBLIC]
+      summary: Submit the rules of an application
+      description: >-
+        The Ed25519 signature authenticates the source, so no session or token is needed. The rules in use stay the
+        same until a person agrees to the new ones. Sending the same file again changes nothing.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignedEnvelope' }
+      responses:
+        '200':
+          description: What became of the file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RulesReceipt' }
+        '400':
+          description: The file cannot be used. With the code RULES_INVALID, the details say why
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Unknown or revoked key, or a wrong signature
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '503':
+          description: The server is busy. Try again later
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /v1/sources/{id}/admission:
     post:
       tags: [Sources]
@@ -5621,7 +5704,7 @@ components:
       additionalProperties: false
       required: [kind, id]
       properties:
-        kind: { type: string, enum: [AREA, START, POLICY_BLANKS, POLICY_APPROVALS, PROPOSALS, ASSET, SYSTEM, VENDOR, RISK, POLICY, TASK, SOURCE, CONTROL, REQUIREMENT, FINDING, COMPUTER, METHOD, APPLICABILITY, SCOPE, PERSON, ACCOUNTS, DATA, FRAMEWORK, INCIDENT, INCIDENT_RULES, RETENTION, HOLD, EVIDENCE, ACCESS_REVIEW] }
+        kind: { type: string, enum: [AREA, START, POLICY_BLANKS, POLICY_APPROVALS, PROPOSALS, ASSET, SYSTEM, VENDOR, RISK, POLICY, TASK, SOURCE, APPLICATION, CONTROL, REQUIREMENT, FINDING, COMPUTER, METHOD, APPLICABILITY, SCOPE, PERSON, ACCOUNTS, DATA, FRAMEWORK, INCIDENT, INCIDENT_RULES, RETENTION, HOLD, EVIDENCE, ACCESS_REVIEW] }
         id: { type: string }
     MyWork:
       type: object
@@ -7166,12 +7249,14 @@ components:
     Source:
       type: object
       additionalProperties: false
-      required: [id, kind, kindName, application, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
+      required: [id, kind, kindName, application, rules, rulesProblem, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
       properties:
         id: { type: string }
         kind: { type: string }
         kindName: { type: string, description: What people call this kind of source }
         application: { type: boolean, description: 'It describes itself, so its developer says what counts as good' }
+        rules: { oneOf: [{ $ref: '#/components/schemas/RulesState' }, { type: 'null' }], description: What became of the rules that its collector brought last }
+        rulesProblem: { type: [string, 'null'], description: Why nobody can use them }
         keyId: { type: string }
         registeredBy: { type: string }
         registeredAt: { type: string, format: date-time }
@@ -7225,7 +7310,7 @@ components:
       additionalProperties: false
       required: [payloadType, payload, signatures]
       properties:
-        payloadType: { type: string, enum: [application/vnd.xgrc.observation.v1+json, application/vnd.xgrc.account-profiles.v1+json, application/vnd.xgrc.device-profiles.v1+json], description: 'Observations go to /v1/observations, names of accounts to /v1/account-profiles, and those of computers to /v1/device-profiles' }
+        payloadType: { type: string, enum: [application/vnd.xgrc.observation.v1+json, application/vnd.xgrc.account-profiles.v1+json, application/vnd.xgrc.device-profiles.v1+json, application/vnd.xgrc.application-rules.v1+json], description: 'Observations go to /v1/observations, rules of applications to /v1/application-rules, names of accounts to /v1/account-profiles, and those of computers to /v1/device-profiles' }
         payload: { type: string, contentEncoding: base64 }
         signatures:
           type: array
@@ -7697,12 +7782,116 @@ components:
         details: { type: [string, 'null'] }
     Application:
       type: object
-      description: An application that the catalog of the server describes. A collector for it can connect
+      description: An application that describes itself
       additionalProperties: false
-      required: [kind, name]
+      required: [kind, name, known, waiting]
       properties:
-        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$' }
+        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$', description: 'Its short name, with which all IDs in its rules begin' }
         name: { type: string }
+        known: { type: boolean, description: Whether any rules count for it }
+        waiting: { type: boolean, description: Whether somebody has to answer about new rules }
+    RulesState:
+      type: string
+      enum: [WAITING, IN_USE, EARLIER, DECLINED, UNUSABLE, ON_SERVER]
+      description: >-
+        WAITING: nobody has answered yet, so an earlier version counts, or none. EARLIER: somebody agreed to them once, and
+        others count now. ON_SERVER: the server has a file of its own for this application, and that one counts
+    RulesReceipt:
+      type: object
+      additionalProperties: false
+      required: [digest, state]
+      properties:
+        digest: { type: string }
+        state: { $ref: '#/components/schemas/RulesState' }
+    RulesAnswer:
+      type: object
+      additionalProperties: false
+      required: [revision, agreed]
+      properties:
+        revision: { type: integer, description: The one of the page that the person had on the screen }
+        agreed: { type: boolean }
+    ApplicationRules:
+      type: object
+      additionalProperties: false
+      required: [kind, name, onServer, revision, inUse, inUseBy, unusable, offered, problems, decisions, mayDecide, approvers, missingRole]
+      properties:
+        kind: { type: string }
+        name: { type: string }
+        onServer: { type: boolean, description: 'The server has a file for this application, so nothing that a collector brings counts' }
+        revision: { type: integer, description: Number of answers so far }
+        inUse: { oneOf: [{ $ref: '#/components/schemas/RulesDecision' }, { type: 'null' }], description: The answer that put the present rules in use }
+        inUseBy: { type: array, items: { type: string }, description: IDs of the sources that bring these rules now }
+        unusable: { type: [string, 'null'], description: 'Why the rules with a yes do not count, such as after an update of XGRC' }
+        offered: { type: array, items: { $ref: '#/components/schemas/OfferedRules' }, description: 'Other versions, the ones that wait first' }
+        problems: { type: array, items: { $ref: '#/components/schemas/RulesProblem' }, description: Files that nobody can use }
+        decisions: { type: array, items: { $ref: '#/components/schemas/RulesDecision' }, description: The newest first }
+        mayDecide: { type: boolean }
+        approvers: { type: array, items: { type: string }, description: Names of those who can answer }
+        missingRole: { oneOf: [{ $ref: '#/components/schemas/MissingRole' }, { type: 'null' }], description: What to change in the sign-in when nobody can answer }
+    RulesDecision:
+      type: object
+      additionalProperties: false
+      required: [digest, agreed, person, at]
+      properties:
+        digest: { type: string }
+        agreed: { type: boolean }
+        person: { type: string }
+        at: { type: string, format: date-time }
+    RulesProblem:
+      type: object
+      additionalProperties: false
+      required: [sourceId, problem, receivedAt]
+      properties:
+        sourceId: { type: string }
+        problem: { type: string }
+        receivedAt: { type: string, format: date-time }
+    OfferedRules:
+      type: object
+      additionalProperties: false
+      required: [digest, state, sources, receivedAt, changes, instructions]
+      properties:
+        digest: { type: string }
+        state: { $ref: '#/components/schemas/RulesState' }
+        sources: { type: array, items: { type: string }, description: 'IDs of the sources that bring exactly this file. One answer is for all of them' }
+        receivedAt: { type: string, format: date-time }
+        changes: { type: array, items: { $ref: '#/components/schemas/RulesChange' }, description: 'To the rules in use, the weaker ones first. Without rules in use, everything is new' }
+        instructions: { type: array, items: { $ref: '#/components/schemas/RulesInstruction' }, description: 'New, changed and removed ones' }
+    RulesChange:
+      type: object
+      additionalProperties: false
+      required: [change, part, id, title, weaker, fields]
+      properties:
+        change: { type: string, enum: [ADDED, REMOVED, CHANGED] }
+        part: { type: string, enum: [APPLICATION, FACT, CONTROL, CHECK] }
+        id: { type: string }
+        title: { type: string }
+        weaker: { type: boolean, description: 'Less is checked with it, or something could pass that fails today' }
+        fields: { type: array, items: { $ref: '#/components/schemas/RulesField' } }
+    RulesField:
+      type: object
+      additionalProperties: false
+      required: [field, before, after, weaker]
+      properties:
+        field: { type: string, enum: [NAME, VENDOR, TITLE, THINGS, ACCOUNTS, ATTRIBUTES, OBJECTIVE, TOPIC, NIST, CONTROL, WHY, SEVERITY, FACT, APPLIES_TO, EXPRESSION, QUANTIFIER, MAX_AGE, WHEN_EMPTY, LABEL, ACTION, REMEDIATION, CARE, EXAMPLES] }
+        before: { type: [string, 'null'] }
+        after: { type: [string, 'null'] }
+        weaker: { type: boolean }
+    RulesInstruction:
+      type: object
+      description: Something that XGRC would show to people, who then may do it
+      additionalProperties: false
+      required: [change, id, title, repairs, name, language, when, places, before, text]
+      properties:
+        change: { type: string, enum: [ADDED, REMOVED, CHANGED] }
+        id: { type: string, description: The check or fact that it belongs to }
+        title: { type: string }
+        repairs: { type: boolean, description: 'True for a way to repair, false for a way to look' }
+        name: { type: string }
+        language: { type: [string, 'null'], enum: [SHELL, TERRAFORM, null], description: Of a command. Null for steps }
+        when: { type: array, items: { type: string }, description: The only things that it is shown for }
+        places: { type: array, items: { type: string }, description: What stands in the text while a value is missing }
+        before: { type: [string, 'null'], description: The text in the rules in use }
+        text: { type: [string, 'null'], description: Null when it is gone }
     SourceScope:
       type: object
       additionalProperties: false
