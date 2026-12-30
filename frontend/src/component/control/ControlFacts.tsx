@@ -7,6 +7,7 @@ import { itemPath } from '../../util/path.ts';
 import { OwnerName } from '../common/Avatar.tsx';
 import { Fact, Facts } from '../common/Facts.tsx';
 import { Ago } from '../common/Names.tsx';
+import { Reported } from '../common/Reported.tsx';
 import { OwnerForm } from '../form/OwnerForm.tsx';
 import { FromArea } from '../area/FromArea.tsx';
 import { RequirementLinks } from '../work/RequirementLinks.tsx';
@@ -33,7 +34,8 @@ export function ControlFacts({ control }: { readonly control: ControlDetail }) {
           <span class="dim">
             , {words.lastProof} <Ago value={lastProofAt} />
           </span>
-        )}
+        )}{' '}
+        <Reported by={summary.reportedByApplication} />
       </Fact>
       <Fact name={words.neededFor} edit={lead && ((close) => <LinkRequirement control={control} onClose={close} />)}>{requirements.length > 0 ? <RequirementLinks items={requirements} /> : <span class="dim">{words.neededForNothing}</span>}</Fact>
       {drafts.length > 0 && (

@@ -5,6 +5,7 @@ controls:
     owner: technology
     title: Disk encryption of computers
     objective: A lost company computer gives nobody its data.
+    nist: [AC-19(5), SC-28(1)]
     checks:
       - id: devices.disks-encrypted
         title: The disk of every company computer is encrypted
@@ -60,6 +61,7 @@ controls:
     owner: technology
     title: Screen lock of computers
     objective: An unattended company computer locks itself.
+    nist: [AC-11]
     checks:
       - id: devices.screens-lock
         title: The screen of every company computer locks by itself
@@ -94,6 +96,7 @@ controls:
     owner: technology
     title: Operating systems of computers
     objective: Company computers run the versions that the company allows.
+    nist: [CM-2, CM-6, SI-2]
     checks:
       - id: devices.os-versions-accepted
         title: Every company computer meets the rule for its operating system in the device management tool
@@ -127,6 +130,7 @@ controls:
     owner: technology
     title: Contact with computers
     objective: The state of every company computer is known.
+    nist: [CA-7, CM-6, CM-8]
     checks:
       - id: devices.computers-in-contact
         title: Every company computer was in contact with the device management tool within 30 days

@@ -5,6 +5,7 @@ controls:
     owner: decisions
     title: Independent policy approval
     objective: Policies are approved by somebody other than their author.
+    nist: [AC-5, PL-2]
     checks:
       - id: register.policy-second-person
         title: Every policy in effect was approved by somebody other than its author
@@ -33,6 +34,7 @@ controls:
     owner: security
     title: Risk assessment method
     objective: Rating scales, the acceptance limit and the risk decider are defined.
+    nist: [PM-9, PM-28, RA-3]
     checks:
       - id: register.method-recorded
         title: The risk assessment method is recorded
@@ -62,6 +64,7 @@ controls:
     owner: security
     title: Risk treatment
     objective: Risks above the limit have a key control or a valid acceptance.
+    nist: [CA-5, RA-3, RA-7]
     checks:
       - id: register.risk-treated
         title: Every mitigated risk above the limit has a key control
@@ -113,6 +116,7 @@ controls:
     owner: security
     title: Risk treatment deadlines
     objective: Risk treatments are completed by their due date.
+    nist: [CA-5, PM-4, RA-7]
     checks:
       - id: register.risk-on-time
         title: No risk treatment is past its due date
@@ -142,6 +146,7 @@ controls:
     owner: security
     title: Exception management
     objective: Exceptions have an end date and are reviewed before it.
+    nist: [CA-5, CM-6, RA-7]
     checks:
       - id: register.exceptions-valid
         title: No exception is past its end date
@@ -170,6 +175,7 @@ controls:
     owner: security
     title: Statement of applicability
     objective: The current statement of applicability is approved.
+    nist: [PL-2, PL-10, PL-11]
     checks:
       - id: register.applicability-approved
         title: The approved statement of applicability matches the current scope, controls and risks
@@ -199,6 +205,7 @@ controls:
     owner: people
     title: Return of computers
     objective: People who leave return their company computers.
+    nist: [PS-4]
     checks:
       - id: register.computers-returned
         title: Every issued computer is held by somebody who works for the company
@@ -230,6 +237,7 @@ controls:
     owner: people
     title: Wiping of returned computers
     objective: Returned computers are wiped before reuse or disposal.
+    nist: [MP-6]
     checks:
       - id: register.computers-wiped
         title: Every returned computer is wiped
@@ -257,6 +265,7 @@ controls:
     owner: people
     title: Holders of computers
     objective: Every company computer has a person who answers for it.
+    nist: [CM-8, CM-8(4)]
     checks:
       - id: register.computers-assigned
         title: Every computer in the device management tool has a person whom the company knows
@@ -285,6 +294,7 @@ controls:
     owner: contracts
     title: Vendor risk management
     objective: Vendors are approved, contractually bound and reviewed according to their importance.
+    nist: [SA-9, SR-5, SR-6]
     checks:
       - id: register.vendor-approved
         title: Every important or critical vendor is approved
@@ -421,6 +431,7 @@ controls:
     owner: contracts
     title: Vendor offboarding
     objective: Former vendors have no access and no company data.
+    nist: [PS-7, SA-9, SR-12]
     checks:
       - id: register.vendor-exit-complete
         title: Every former vendor has lost access and deleted company data
@@ -451,6 +462,7 @@ controls:
     owner: security
     title: Asset inventory
     objective: Every asset belongs to a system with a known importance.
+    nist: [CM-8, PM-5, RA-2]
     checks:
       - id: register.systems-rated
         title: Every system has an importance
@@ -501,6 +513,7 @@ controls:
     owner: security
     title: Assessment of security reports
     objective: Within 3 days, every report is assessed and it is known whether personal data is affected.
+    nist: [IR-4, IR-5, IR-6]
     checks:
       - id: register.reports-assessed
         title: No report has been waiting for an assessment for more than 3 days
@@ -552,6 +565,7 @@ controls:
     owner: security
     title: Incident notification
     objective: Every notification duty is fulfilled or decided before its deadline.
+    nist: [IR-6]
     checks:
       - id: register.incidents-notified
         title: No notification duty is past its deadline without a decision
@@ -582,6 +596,7 @@ controls:
     owner: security
     title: Incident closure
     objective: Incidents are contained, analyzed and closed within 30 days after recovery.
+    nist: [IR-4]
     checks:
       - id: register.incidents-closed
         title: No incident is still open more than 30 days after recovery
@@ -612,6 +627,7 @@ controls:
     owner: security
     title: Corrective actions after incidents
     objective: Corrective actions from incidents are completed by their due date.
+    nist: [CA-5, IR-4]
     checks:
       - id: register.incidents-corrected
         title: No corrective action from an incident is overdue
@@ -641,6 +657,7 @@ controls:
     owner: security
     title: Confirmation of the incident list
     objective: The list of incidents is confirmed at least once a year, including periods without incidents.
+    nist: [IR-5]
     checks:
       - id: register.incidents-confirmed
         title: The list of incidents was confirmed within the last 12 months
@@ -672,6 +689,7 @@ controls:
     owner: technology
     title: Recovery targets
     objective: Every system in the audit has recovery targets that were confirmed within 12 months.
+    nist: [CP-2, RA-9]
     checks:
       - id: register.recovery-targets-recorded
         title: Every system in the audit has recovery targets
@@ -725,6 +743,7 @@ controls:
     owner: technology
     title: Proven recovery
     objective: Critical systems have been restored within their recovery targets.
+    nist: [CP-4, CP-9(1), CP-10]
     checks:
       - id: register.recovery-tested
         title: Every critical system was restored from a backup within the last 12 months
@@ -801,6 +820,7 @@ controls:
     owner: technology
     title: Recovery of dependencies
     objective: Systems that others need are restored at least as fast as those that need them.
+    nist: [CP-2, CP-2(8), CP-10]
     checks:
       - id: register.recovery-dependencies
         title: Every system that another one needs has an RTO that is not longer

@@ -1,7 +1,7 @@
 import type { AreaId, Change, ControlCounts, ControlSummary, DataTag, Decision, Finding, ImportanceView, Method, Owner, ProofStatus, Task, VendorNeed, Waiting } from '../../../src/model/api.gen.ts';
 import { addDays, daysUntil, isOver, toDay } from '../../../src/util/calendar.ts';
 import type { Company, StoredAsset } from './Company.ts';
-import { CHECKS, CONTROLS, controlOf } from './catalog.ts';
+import { CHECKS, CONTROLS, controlOf, isOfApplication } from './catalog.ts';
 import { RECORD_CONTROLS, type ControlAnswer } from './data.ts';
 import { locationOf, subjectOf } from './locations.ts';
 import { blankNamesIn } from './PolicyBook.ts';
@@ -153,7 +153,7 @@ export class States {
     const isKnown = this.control(id) === 'PROVEN' || this.control(id) === 'BROKEN';
     const lastProofAt = task ? (task.completion?.doneAt ?? null) : isKnown ? new Date(this.now - 7_200_000).toISOString() : null;
 
-    return { id, title, area, areaId, ownOwner, unknown: this.unknownReason(id, task?.dueBy ?? null), status: this.control(id), behind, owner, doneBy: task?.owner && task.owner.personId !== owner?.personId ? task.owner : null, frameworks: this.frameworksOf(id), lastProofAt, nextProofAt: task ? `${task.dueBy}T00:00:00Z` : null, proof, places: places.length, failing: count('BROKEN'), notSeen: count('UNKNOWN', 'STALE') };
+    return { id, title, area, areaId, ownOwner, unknown: this.unknownReason(id, task?.dueBy ?? null), status: this.control(id), behind, owner, doneBy: task?.owner && task.owner.personId !== owner?.personId ? task.owner : null, frameworks: this.frameworksOf(id), lastProofAt, nextProofAt: task ? `${task.dueBy}T00:00:00Z` : null, proof, reportedByApplication: isOfApplication(id), places: places.length, failing: count('BROKEN'), notSeen: count('UNKNOWN', 'STALE') };
   }
 
   /** Why nobody knows whether the control works. */
@@ -192,7 +192,8 @@ export class States {
   }
 
   controls(): readonly ControlSummary[] {
-    return CONTROLS.map(({ id }) => this.summary(id));
+    // Without its source, nobody would have given the file of the application to the server.
+    return CONTROLS.filter(({ id }) => this.company.hasApplication || !isOfApplication(id)).map(({ id }) => this.summary(id));
   }
 
   /** The most important ones first. */

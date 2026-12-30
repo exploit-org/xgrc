@@ -13,6 +13,7 @@ import { FormFailure } from '../form/Form.tsx';
 import { ReasonForm } from '../form/ReasonForm.tsx';
 
 const propose = ({ id }: Source) => record('POST', itemPath(API.sources, id, 'admission'), proposed, undefined);
+const nameOf = ({ id, kindName }: Source) => `${kindName} ${id}`;
 const hasRead = ({ scopes }: Source) => scopes.length > 0;
 
 /** A new source answers, but nothing counts before a second person has seen what it reads. */
@@ -23,7 +24,7 @@ export function Admission({ source }: { readonly source: Source }) {
   return (
     <Box tone="ask">
       <p>
-        <b>{words.title(source.id)}</b>
+        <b>{words.title(nameOf(source))}</b>
       </p>
       <Scopes source={source} />
       {hasRead(source) && (
@@ -61,13 +62,13 @@ export function Admissions({ sources }: { readonly sources: readonly Source[] })
         {sources.map((source) => (
           <li key={source.id}>
             <div>
-              <b>{source.id}</b>
+              <b>{nameOf(source)}</b>
               <Scopes source={source} />
             </div>
             {hasRead(source) && (
               <button type="button" class="button small" disabled={action.busy} onClick={() => send([source])}>
                 {words.propose}
-                <span class="visually-hidden">: {source.id}</span>
+                <span class="visually-hidden">: {nameOf(source)}</span>
               </button>
             )}
           </li>
@@ -109,18 +110,18 @@ export function Scopes({ source }: { readonly source: Pick<Source, 'kind' | 'kin
 }
 
 /** The last answers of a source that is turned off still count, until two people agree that they do not. */
-export function Removal({ source: { id } }: { readonly source: Source }) {
+export function Removal({ source }: { readonly source: Source }) {
   const words = text.sources.removal;
   const [asking, setAsking] = useState(false);
 
   return (
     <Box>
       <p>
-        <b>{words.title(id)}</b>
+        <b>{words.title(nameOf(source))}</b>
       </p>
       <p>{words.text}</p>
       {asking ? (
-        <ReasonForm label={words.why} action={words.ask} onReason={(reason) => record('POST', itemPath(API.sources, id, 'removal'), proposed, { reason })} onClose={() => setAsking(false)} />
+        <ReasonForm label={words.why} action={words.ask} onReason={(reason) => record('POST', itemPath(API.sources, source.id, 'removal'), proposed, { reason })} onClose={() => setAsking(false)} />
       ) : (
         <button type="button" class="button" onClick={() => setAsking(true)}>
           {words.ask}

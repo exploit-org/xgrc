@@ -10,6 +10,7 @@ import { OtherOptions } from '../control/OtherOptions.tsx';
 import { ControlDecisions } from '../control/ControlDecisions.tsx';
 import { ControlFacts } from '../control/ControlFacts.tsx';
 import { Places } from '../control/Places.tsx';
+import { Suggestions } from '../control/Suggestions.tsx';
 import { Weeks } from '../control/Weeks.tsx';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
 import { Answer } from '../common/Answer.tsx';
@@ -33,6 +34,7 @@ function Control({ control }: { readonly control: ControlDetail }) {
       <WaitingBox waiting={control.waiting} />
       <NextStepBox control={control} />
       <ControlFacts control={control} />
+      <Suggestions control={control} />
       <ControlDecisions decisions={decisions} />
       {summary.behind === 'MACHINE' && places.length > 0 && (
         <Section title={words.places} count={summary.places}>

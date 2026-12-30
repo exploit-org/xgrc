@@ -6,6 +6,7 @@ export const sourcesText = {
   sources: {
     title: 'Sources',
     connect: '+ Source',
+    reported: 'Reported by the application',
     sees: (things: readonly string[], more: number) => `${things.join(', ')}${more > 0 ? `, +${more}` : ''}`,
     all: 'Reads',
     silentFor: (age: string) => `silent, last data ${age}`,
@@ -90,6 +91,15 @@ export const sourcesText = {
         LAST_CONTACT_UNKNOWN: 'The tool does not tell when some laptops were last in contact. Check them by hand',
         LIST_CUT_OFF: 'Fleet stopped in the middle of the list. The next read usually works',
         OWNER_UNKNOWN: 'Intune does not know who owns some laptops. Set their ownership to Corporate or Personal',
+        FIELD_MISSING: 'The application left out a field. Its developer has to add it',
+        FIELD_UNEXPECTED: 'The application sent a field that is not in its rules. Its developer has to remove it',
+        FIELD_WRONG: 'A field does not fit the rules of the application. Its developer has to correct it',
+        PERSONAL_DATA: 'A field has an email address or a phone number, so its list was refused. The application must not send it',
+        ID_REPEATED: 'The application gave two things the same ID. Its developer has to correct it',
+        FACT_UNEXPECTED: 'The application sent a list that is not in its rules. Its developer has to correct it',
+        FACT_MISSING: 'The application left out a list. Its developer has to add it, also when it is empty',
+        MAIN_SCOPE_MISSING: 'The application left out its part main. Its developer has to add it',
+        SCOPE_REPEATED: 'The application sent one part twice. Its developer has to correct it',
         HOSTNAME_NOT_SET: 'The server has no name of its own. Set one with hostnamectl'
       } as Readonly<Record<string, string>>
     },
@@ -127,6 +137,18 @@ export const sourcesText = {
     firstText: 'Read-only access',
     peopleTitle: 'Company sign-in',
     deviceTitle: 'Laptops',
+    applicationTitle: 'Applications',
+    applicationWay: 'Docker',
+    noApplication: 'First put the rules of your application into the catalog directory of the server and restart the server.',
+    application: {
+      signIn: 'Sign in to the application with',
+      ways: { account: 'an account at your identity provider', token: 'a fixed token' },
+      before: {
+        account: (directory: string) => ['At your identity provider, create a client for programs (client credentials)', 'In the application, let this client read only /controls and /assets', `Save its secret as ${directory}/secret`],
+        token: (directory: string) => ['In the application, create a token that can read only /controls and /assets', `Save it as ${directory}/token`]
+      },
+      repeat: 'Let a timer repeat the last command, such as every six hours'
+    },
     ways: { aws: 'Terraform', azure: 'Terraform', gcp: 'Terraform', github: 'Docker', gitlab: 'Docker', linux: 'on each server', oci: 'Terraform', google: 'Docker', microsoft: 'Docker', keycloak: 'Docker', 'aws-people': 'Docker', fleet: 'Docker', intune: 'Docker', jamf: 'Docker' },
     kinds: { aws: 'AWS', azure: 'Azure', gcp: 'Google Cloud', github: 'GitHub', gitlab: 'GitLab', linux: 'Linux servers', oci: 'Oracle Cloud', google: 'Google Workspace', microsoft: 'Microsoft Entra', keycloak: 'Keycloak', 'aws-people': 'AWS IAM Identity Center', fleet: 'Fleet', intune: 'Microsoft Intune', jamf: 'Jamf Pro' },
     before: {

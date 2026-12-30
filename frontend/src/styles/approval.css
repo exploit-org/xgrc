@@ -91,6 +91,39 @@
   min-width: 0;
 }
 
+.link-suggestions h3 {
+  margin: 14px 0 2px;
+}
+
+.link-suggestions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.link-suggestions li > span:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.link-suggestions li > span:last-child {
+  margin-left: auto;
+}
+
+.strengths {
+  display: flex;
+  gap: 6px;
+}
+
+.strengths .button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
 .effect {
   margin: 2px 0 0;
 }

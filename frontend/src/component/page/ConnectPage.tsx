@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
-import { AWS_LIST_COMPLETE_MS, EXAMPLE_SOURCE_IDS, INVITATION_FILE, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, SETUPS, type Setup } from '../../constant/collector.ts';
-import { createdInvitation, invitation, source, type Source } from '../../model/api.gen.ts';
+import { applicationOf, AWS_LIST_COMPLETE_MS, ENROLL_COMMANDS, EXAMPLE_SOURCE_IDS, guidePath, INVITATION_FILE, SETTINGS_FILES, SOURCE_ID_PATTERN, isDeviceSetup, isPeopleSetup, kindOf, MODULE_SETUPS, SETUPS, type Setup } from '../../constant/collector.ts';
+import { application, createdInvitation, invitation, source, type Source } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { router } from '../../service/navigation.ts';
 import { useOffice } from '../../service/user.ts';
@@ -17,32 +17,86 @@ import { Answer } from '../common/Answer.tsx';
 import { PageTop } from '../common/PageTop.tsx';
 import { TextField } from '../form/Fields.tsx';
 import { FormFailure } from '../form/Form.tsx';
+import { ApplicationRun } from '../source/ApplicationRun.tsx';
 import { Choices } from '../source/Choices.tsx';
 import { Admission } from '../source/Admission.tsx';
 import { FoundAssets } from '../source/FoundAssets.tsx';
 import { FoundComputers } from '../source/FoundComputers.tsx';
 import { FoundPeople } from '../source/FoundPeople.tsx';
-import { RunStep } from '../source/RunStep.tsx';
+import { RunStep, type Run } from '../source/RunStep.tsx';
 import { Step } from '../source/Step.tsx';
 
 const SOURCES = array(source);
 const INVITATIONS = array(invitation);
+const APPLICATIONS = array(application);
 
 type ConnectPageProps = { readonly kind: string; readonly sourceId: string };
 
 /** The address keeps the invited source, so a reload continues to wait for it. */
 export function ConnectPage({ kind: name, sourceId }: ConnectPageProps) {
-  const sources = useResource(API.sources, SOURCES);
-  const kind = SETUPS.find((item) => item === name);
+  const setup = SETUPS.find((item) => item === name);
+  const kind = applicationOf(name);
 
-  if (!kind) return <Choices only={name} />;
+  if (setup) return <Steps key={name} target={targetOf(setup)} sourceId={sourceId} />;
+  if (kind) return <ApplicationSteps key={name} id={name} kind={kind} sourceId={sourceId} />;
 
-  return <Answer state={sources}>{(all) => <Steps key={kind} kind={kind} sourceId={sourceId} sources={all} onAsk={sources.reload} />}</Answer>;
+  return <Choices only={name} asked />;
 }
 
-type StepsProps = { readonly kind: Setup; readonly sourceId: string; readonly sources: readonly Source[]; onAsk(): void };
+/** The file of an application can disappear from the server. Then nothing can be connected here. */
+function ApplicationSteps({ id, kind, sourceId }: { readonly id: string; readonly kind: string; readonly sourceId: string }) {
+  return (
+    <Answer state={useResource(API.applications, APPLICATIONS)}>
+      {(all) => {
+        const found = all.find((item) => item.kind === kind);
 
-function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
+        return found ? <Steps target={{ id, kind, title: found.name, suggestedId: kind, finds: 'things', run: null, expired: text.connect.expired }} sourceId={sourceId} /> : <Choices asked />;
+      }}
+    </Answer>
+  );
+}
+
+/** What somebody connects. */
+type Target = {
+  /** Of the address. */
+  readonly id: string;
+  readonly kind: string;
+  readonly title: string;
+  readonly suggestedId: string;
+  readonly finds: 'things' | 'people' | 'devices';
+  /** Null for an application, whose way depends on its sign-in. */
+  readonly run: Run | null;
+  readonly expired: string;
+};
+
+function targetOf(setup: Setup): Target {
+  const isShared = isPeopleSetup(setup) || isDeviceSetup(setup);
+
+  return {
+    id: setup,
+    kind: kindOf(setup),
+    title: text.connect.names[setup],
+    suggestedId: EXAMPLE_SOURCE_IDS[setup],
+    finds: isPeopleSetup(setup) ? 'people' : isDeviceSetup(setup) ? 'devices' : 'things',
+    run: { before: text.connect.before[setup] ?? [], settings: SETTINGS_FILES[setup] ?? null, commands: ENROLL_COMMANDS[setup](window.location.origin), guide: guidePath(setup), ...(isShared && { guidePart: text.connect.kinds[setup] }) },
+    expired: MODULE_SETUPS.includes(setup) ? text.connect.expiredModule : text.connect.expired
+  };
+}
+
+type StepsProps = { readonly target: Target; readonly sourceId: string };
+
+function Steps(props: StepsProps) {
+  const sources = useResource(API.sources, SOURCES);
+
+  return <Answer state={sources}>{(all) => <StepList {...props} sources={all} onAsk={sources.reload} />}</Answer>;
+}
+
+function StepList({ target, sourceId, sources, onAsk }: StepsProps & { readonly sources: readonly Source[]; onAsk(): void }) {
+  const { id, title, suggestedId, finds, run } = target;
+  const taken = sources.map((item) => item.id);
+  // The commands of an application follow the name, because each source has files of its own.
+  const [name, setName] = useState(sourceId || freeName(suggestedId, taken));
+  const nameProblem = SOURCE_ID_PATTERN.test(name) ? (taken.includes(name) ? text.problem.idTaken : undefined) : text.connect.sourceNameHint;
   const office = useOffice();
   const known = sources.find((item) => item.id === sourceId);
   const connected = known != null && known.lastObservedAt !== null;
@@ -51,8 +105,6 @@ function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
   const expired = waiting && !known && invitations.data !== null && !invitations.data.some((item) => item.sourceId === sourceId);
   const running = waiting && !expired;
   const counts = known?.state === 'COUNTS';
-  const forPeople = isPeopleSetup(kind);
-  const forDevices = isDeviceSetup(kind);
   const serverKeyId = invitations.data?.find((item) => item.sourceId === sourceId)?.serverKeyId ?? '';
 
   usePolling(running, () => {
@@ -62,23 +114,23 @@ function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
 
   return (
     <div class="connect">
-      <PageTop title={text.connect.title(text.connect.names[kind])} crumbs={[...(office ? [forPeople ? ([text.people.title, pathOf('people')] as const) : ([text.assets.title, pathOf('assets')] as const)] : []), [text.assets.sources, pathOf('sources')]]} here={text.connect.names[kind]} lead={text.connect.text} />
+      <PageTop title={text.connect.title(title)} crumbs={[...(office ? [finds === 'people' ? ([text.people.title, pathOf('people')] as const) : ([text.assets.title, pathOf('assets')] as const)] : []), [text.assets.sources, pathOf('sources')]]} here={title} lead={text.connect.text} />
       <ol class="steps">
         <Step number={1} state={sourceId === '' || expired ? 'now' : 'done'} title={text.connect.save}>
-          <Invite kind={kind} sourceId={sourceId} taken={sources.map(({ id }) => id)} expired={expired} />
+          <Invite target={target} sourceId={sourceId} name={name} problem={nameProblem} expired={expired} onName={setName} />
         </Step>
         <Step number={2} state={connected ? 'done' : running ? 'now' : 'later'} title={text.connect.run}>
-          <RunStep kind={kind} waiting={running} serverKeyId={serverKeyId} />
+          {run ? <RunStep run={run} waiting={running} serverKeyId={serverKeyId} /> : <ApplicationRun sourceId={sourceId || (nameProblem ? freeName(suggestedId, taken) : name)} waiting={running} serverKeyId={serverKeyId} />}
         </Step>
         <Step number={3} state={counts ? 'done' : connected ? 'now' : 'later'} title={text.connect.count}>
           {connected && known.state === 'WAITING' && <Admission source={known} />}
           {connected && known.waiting && <WaitingBox waiting={known.waiting} locked />}
         </Step>
-        {office && counts && forPeople && <FoundPeople />}
-        {office && counts && forDevices && <FoundComputers />}
-        {office && counts && !forPeople && !forDevices && <FoundAssets sourceId={sourceId} growing={kind === 'aws' && Date.now() - Date.parse(known.registeredAt) < AWS_LIST_COMPLETE_MS} />}
+        {office && counts && finds === 'people' && <FoundPeople />}
+        {office && counts && finds === 'devices' && <FoundComputers />}
+        {office && counts && finds === 'things' && <FoundAssets sourceId={sourceId} growing={id === 'aws' && Date.now() - Date.parse(known.registeredAt) < AWS_LIST_COMPLETE_MS} />}
         {office && !counts && (
-          <Step number={4} state="later" title={forDevices ? text.connect.lookDevices : forPeople ? text.connect.lookPeople : text.connect.look}>
+          <Step number={4} state="later" title={{ things: text.connect.look, people: text.connect.lookPeople, devices: text.connect.lookDevices }[finds]}>
             {null}
           </Step>
         )}
@@ -87,19 +139,17 @@ function Steps({ kind, sourceId, sources, onAsk }: StepsProps) {
   );
 }
 
-type InviteProps = { readonly kind: Setup; readonly sourceId: string; readonly taken: readonly string[]; readonly expired: boolean };
+type InviteProps = { readonly target: Target; readonly sourceId: string; readonly name: string; readonly problem: string | undefined; readonly expired: boolean; onName(name: string): void };
 
 /** The code goes only into the file of the person. The page neither shows nor keeps it. */
-function Invite({ kind, sourceId, taken, expired }: InviteProps) {
+function Invite({ target, sourceId, name, problem, expired, onName }: InviteProps) {
   const action = useAction();
-  const [name, setName] = useState(sourceId || freeName(EXAMPLE_SOURCE_IDS[kind], taken));
-  const problem = SOURCE_ID_PATTERN.test(name) ? (taken.includes(name) ? text.problem.idTaken : undefined) : text.connect.sourceNameHint;
   const save = () =>
     action.run(async () => {
-      const { code } = await recordAtOnce('POST', API.invitations, createdInvitation, { sourceId: name, kind: kindOf(kind) });
+      const { code } = await recordAtOnce('POST', API.invitations, createdInvitation, { sourceId: name, kind: target.kind });
 
       saveFile(new Blob([code], { type: 'text/plain' }), INVITATION_FILE);
-      router().replace(pathOf('connect', { id: kind, tab: name }));
+      router().replace(pathOf('connect', { id: target.id, tab: name }));
     });
 
   if (sourceId !== '' && !expired)
@@ -111,8 +161,8 @@ function Invite({ kind, sourceId, taken, expired }: InviteProps) {
 
   return (
     <>
-      <TextField label={text.connect.sourceName} value={name} problem={problem} onChange={setName} />
-      {expired && <p class="problem">{MODULE_SETUPS.includes(kind) ? text.connect.expiredModule : text.connect.expired}</p>}
+      <TextField label={text.connect.sourceName} value={name} problem={problem} onChange={onName} />
+      {expired && <p class="problem">{target.expired}</p>}
       <button type="button" class="button button-main" disabled={action.busy || problem !== undefined} onClick={() => void save()}>
         {text.connect.download}
       </button>

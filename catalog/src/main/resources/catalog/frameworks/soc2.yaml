@@ -1,4 +1,5 @@
 # Summaries are our own wording. The official text belongs to the publisher of the standard.
+# The codes of NIST SP 800-53 only suggest links. They are our own choice by the meaning of each summary.
 # A failing control in "needs" breaks the requirement. One in "helps" does not.
 format: 1
 frameworks:
@@ -16,67 +17,85 @@ frameworks:
         requirements:
           - id: "CC1.1"
             summary: "Leaders act with integrity and expect the same from everyone."
+            nist: [PL-4, PS-8]
             needs: [task.code-of-conduct]
           - id: "CC1.2"
             summary: "A board or an equivalent body oversees security independently of management."
+            nist: [PM-29]
           - id: "CC1.3"
             summary: "Reporting lines and responsibilities are defined."
+            nist: [PM-2, PS-9]
             needs: [policy.information-security]
           - id: "CC1.4"
             summary: "The company hires, trains and keeps competent people."
+            nist: [AT-2, AT-3, PM-13, PS-3]
             needs: [task.people-checklist, task.security-training]
           - id: "CC1.5"
             summary: "People answer for their security duties."
+            nist: [PL-4, PS-8, PS-9]
             needs: [task.code-of-conduct]
             helps: [policy.information-security, task.people-checklist]
           - id: "CC2.1"
             summary: "Controls run on relevant and reliable information."
+            nist: [CM-8, PM-5]
             needs: [governance.asset-inventory]
             helps: [operations.audit-trail]
           - id: "CC2.2"
             summary: "Security goals and duties are communicated inside the company."
+            nist: [AT-2, PL-4, PM-1]
             needs: [policy.information-security, task.security-training]
             helps: [policy.acceptable-use, policy.incident-response, incidents.assessed]
           - id: "CC2.3"
             summary: "Security matters are communicated to customers, vendors and others outside."
+            nist: [IR-6, PM-15, SR-8]
             needs: [task.outside-contacts]
             helps: [policy.incident-response, task.laws-and-contracts, task.scope-description, incidents.notified]
           - id: "CC3.1"
             summary: "Objectives are clear enough to find the risks to them."
+            nist: [PM-6, PM-9, PM-11, PM-28]
             needs: [task.security-goals]
             helps: [governance.risk-method, task.management-review, policy.risk-management]
           - id: "CC3.2"
             summary: "Risks are identified and analyzed."
+            nist: [PM-16, RA-1, RA-2, RA-3, RA-10]
             needs: [governance.risk-register]
             helps: [governance.risk-method, governance.asset-inventory, task.threat-news, policy.risk-management]
           - id: "CC3.3"
             summary: "Fraud is considered when risks are assessed."
+            nist: [PM-12, RA-3]
             needs: [policy.risk-management]
             helps: [governance.risk-register]
           - id: "CC3.4"
             summary: "Changes that could weaken controls are assessed."
+            nist: [CM-4, RA-3]
             needs: [policy.risk-management]
             helps: [task.management-review, task.threat-news]
           - id: "CC4.1"
             summary: "Controls are evaluated regularly."
+            nist: [CA-2, CA-7, CA-8, PM-14]
             needs: [task.independent-check]
           - id: "CC4.2"
             summary: "Weaknesses are reported to the people who can fix them."
+            nist: [CA-5, PM-4]
             needs: [task.problem-fixes]
             helps: [governance.exceptions, task.management-review, task.independent-check]
           - id: "CC5.1"
             summary: "Controls are chosen to reduce the risks found."
+            nist: [AC-5, PL-10, PL-11, RA-7]
             needs: [governance.risk-register]
             helps: [governance.risk-method, development.peer-review, governance.risk-plan]
           - id: "CC5.2"
             summary: "Technology itself is covered by general controls."
+            nist: [PL-2, PL-8]
             helps: [access.mfa, development.peer-review, development.tested-changes, operations.audit-trail]
           - id: "CC5.3"
             summary: "Policies say what is expected, and procedures put them into action."
+            nist: [AC-1, AT-1, AU-1, CA-1, CM-1, CP-1, IA-1, IR-1, MA-1, MP-1, PE-1, PL-1, PS-1, PT-1, RA-1, SA-1, SA-5, SC-1, SI-1, SR-1]
             needs: [policy.information-security, task.instructions-check]
             helps: [governance.independent-approval, governance.exceptions]
           - id: "CC6.1"
             summary: "Systems and data are protected by logical access controls."
+            nist: [AC-1, AC-3, AC-6, AC-11, AC-19, IA-1, IA-2, IA-5, IA-8, SC-12, SC-13, SC-28]
             needs:
               - access.mfa
               - access.root-account
@@ -95,34 +114,42 @@ frameworks:
               - governance.computer-holders
           - id: "CC6.2"
             summary: "Accounts are created only for approved people and removed when no longer needed."
+            nist: [AC-2, IA-4, IA-12, PS-4, PS-5]
             needs: [access.leavers, task.access-review, task.people-checklist, access.review]
             helps: [access.account-owners, policy.access-control]
           - id: "CC6.3"
             summary: "Access follows roles, least privilege and separation of duties."
+            nist: [AC-2, AC-5, AC-6]
             needs: [task.access-review, access.review]
             helps: [policy.access-control, access.root-account, development.peer-review]
           - id: "CC6.4"
             summary: "Physical access to facilities and equipment is restricted."
+            nist: [PE-1, PE-2, PE-3, PE-6, PE-8]
             needs: [policy.physical-security]
             helps: [governance.vendor-register]
           - id: "CC6.5"
             summary: "Data is made unreadable before equipment is given up."
+            nist: [MP-6, SR-12]
             needs: [governance.returned-computers, task.data-deletion]
             helps: [policy.asset-management, governance.vendor-exit, governance.computer-returns]
           - id: "CC6.6"
             summary: "Systems are protected against threats from outside their boundary."
+            nist: [AC-17, AC-18, CM-7, IA-2, IA-8, SC-5, SC-7]
             needs: [operations.network-ingress, access.mfa]
             helps: [access.guest-mfa, data.no-public-exposure, access.remote-admin, task.network-check]
           - id: "CC6.7"
             summary: "Data is protected while it is moved or transmitted."
+            nist: [AC-4, AC-19, AC-20, AC-21, MP-5, MP-7, SC-8]
             needs: [policy.cryptography, task.laptop-check]
             helps: [devices.disk-encryption, devices.contact]
           - id: "CC6.8"
             summary: "Unauthorized and malicious software is prevented or found."
+            nist: [CM-7(4), CM-7(5), CM-10, CM-11, CM-14, SI-3, SI-7]
             needs: [task.laptop-check]
             helps: [development.peer-review, development.tested-changes, development.vulnerable-dependencies, devices.os-version]
           - id: "CC7.1"
             summary: "Configuration changes and new vulnerabilities are detected."
+            nist: [CM-2, CM-6, RA-5, SI-2, SI-5, SI-7]
             needs: [development.vulnerable-dependencies]
             helps:
               - development.leaked-secrets
@@ -132,30 +159,37 @@ frameworks:
               - operations.audit-trail
           - id: "CC7.2"
             summary: "Systems are monitored for signs of attacks and failures."
+            nist: [AC-2(12), AU-1, AU-2, AU-6, AU-12, SI-4]
             needs: [task.alert-check, operations.audit-trail]
             helps: [policy.logging-monitoring, operations.time-sync]
           - id: "CC7.3"
             summary: "Security events are assessed to decide whether they are incidents."
+            nist: [AU-6, IR-4, IR-5]
             needs: [policy.incident-response, incidents.assessed]
             helps: [task.alert-check, operations.audit-trail, task.incident-drill, incidents.confirmed]
           - id: "CC7.4"
             summary: "Incidents are handled by a defined response process."
+            nist: [IR-1, IR-3, IR-4, IR-6, IR-7, IR-8]
             needs: [policy.incident-response, task.incident-drill, incidents.closed, incidents.notified]
             helps: [task.outside-contacts, incidents.confirmed]
           - id: "CC7.5"
             summary: "The company recovers from incidents and learns from them."
+            nist: [CP-10, IR-3, IR-4]
             needs: [task.restore-test, incidents.corrected]
             helps: [task.problem-fixes, policy.business-continuity, policy.incident-response, task.incident-drill, incidents.closed, continuity.restore]
           - id: "CC8.1"
             summary: "Changes are approved, tested and documented before release."
+            nist: [CM-1, CM-3, CM-4, CM-5, CM-9, SA-10, SA-11]
             needs: [development.peer-review, development.tested-changes, policy.change-management]
             helps: [policy.secure-development]
           - id: "CC9.1"
             summary: "Risks of business disruption are reduced."
+            nist: [CP-1, CP-2, RA-9]
             needs: [policy.business-continuity]
             helps: [governance.risk-register, task.restore-test, task.capacity-check, governance.risk-plan, continuity.targets, continuity.dependencies]
           - id: "CC9.2"
             summary: "Vendor and partner risks are managed."
+            nist: [PM-30, PS-7, SA-4, SA-9, SR-1, SR-2, SR-3, SR-5, SR-6]
             needs: [governance.vendor-register]
             helps: [governance.vendor-exit, policy.vendor-management, task.vendor-list-check]
       - id: availability
@@ -165,13 +199,16 @@ frameworks:
         requirements:
           - id: "A1.1"
             summary: "Capacity is monitored and planned."
+            nist: [AU-4, CP-2(2), SC-5(2), SC-6]
             needs: [task.capacity-check]
           - id: "A1.2"
             summary: "Backups, recovery infrastructure and environmental protection are in place."
+            nist: [CP-6, CP-7, CP-8, CP-9, CP-10, PE-11, PE-13, PE-14, PE-15]
             needs: [operations.backups]
             helps: [task.restore-test, policy.business-continuity, policy.physical-security, governance.vendor-register, continuity.restore, continuity.targets]
           - id: "A1.3"
             summary: "Recovery plans are tested."
+            nist: [CP-4, CP-9(1)]
             needs: [task.restore-test, continuity.restore]
             helps: [task.incident-drill, policy.business-continuity]
       - id: confidentiality
@@ -181,10 +218,12 @@ frameworks:
         requirements:
           - id: "C1.1"
             summary: "Confidential information is identified and protected."
+            nist: [AC-3, AC-16, AC-22, MP-1, RA-2, SC-28]
             needs: [policy.data-protection, data.no-public-exposure, governance.asset-inventory]
             helps: [data.encryption-at-rest, task.test-data-check]
           - id: "C1.2"
             summary: "Confidential information is destroyed when it is no longer needed."
+            nist: [MP-6, SI-12, SI-21, SR-12]
             needs: [task.data-deletion]
             helps: [policy.data-protection, governance.vendor-exit, governance.returned-computers]
       - id: processing-integrity
@@ -196,12 +235,16 @@ frameworks:
             summary: "The meaning and quality requirements of processed data are defined."
           - id: "PI1.2"
             summary: "Inputs are complete and accurate."
+            nist: [SI-10]
           - id: "PI1.3"
             summary: "Processing gives the intended result."
+            nist: [SI-6, SI-7]
           - id: "PI1.4"
             summary: "Outputs are complete, accurate and delivered to the right people on time."
+            nist: [SI-15]
           - id: "PI1.5"
             summary: "Stored data stays complete and accurate."
+            nist: [CP-9, SI-7]
       - id: privacy
         title: Privacy
         optional: true
@@ -209,50 +252,68 @@ frameworks:
         requirements:
           - id: "P1.1"
             summary: "People are told how their personal information is used."
+            nist: [PT-5]
           - id: "P2.1"
             summary: "People get choices, and consent is obtained where needed."
+            nist: [PT-4]
           - id: "P3.1"
             summary: "Personal information is collected only for the stated purposes."
+            nist: [PM-25, PT-3]
             helps: [policy.data-protection]
           - id: "P3.2"
             summary: "Explicit consent is obtained before collection where it is required."
+            nist: [PT-4]
           - id: "P4.1"
             summary: "Personal information is used only for the stated purposes."
+            nist: [PT-2, PT-3]
             helps: [policy.data-protection]
           - id: "P4.2"
             summary: "Personal information is kept only as long as needed."
+            nist: [SI-12]
             needs: [task.data-deletion]
             helps: [policy.data-protection]
           - id: "P4.3"
             summary: "Personal information is disposed of securely."
+            nist: [MP-6, SI-12(3)]
             needs: [task.data-deletion]
             helps: [policy.data-protection, governance.returned-computers]
           - id: "P5.1"
             summary: "People can see and get a copy of their personal information."
+            nist: [AC-3(14)]
             helps: [policy.data-protection]
           - id: "P5.2"
             summary: "People can have their personal information corrected."
+            nist: [SI-18]
             helps: [policy.data-protection]
           - id: "P6.1"
             summary: "Personal information is disclosed to third parties only for stated purposes and with consent."
+            nist: [AC-21, PT-3]
           - id: "P6.2"
             summary: "Authorized disclosures are recorded."
+            nist: [PM-21]
           - id: "P6.3"
             summary: "Unauthorized disclosures are recorded."
+            nist: [IR-5, PM-21]
             helps: [incidents.assessed]
           - id: "P6.4"
             summary: "Third parties commit to protecting personal information."
+            nist: [SA-4, SA-9]
             needs: [governance.vendor-register]
           - id: "P6.5"
             summary: "Third parties commit to reporting unauthorized disclosures."
+            nist: [SR-8]
             helps: [governance.vendor-register]
           - id: "P6.6"
             summary: "Breaches are reported to the people affected and to regulators."
+            nist: [IR-6, IR-8(1)]
             needs: [policy.incident-response, incidents.notified]
             helps: [task.outside-contacts]
           - id: "P6.7"
             summary: "People can get an account of who received their personal information."
+            nist: [PM-21]
           - id: "P7.1"
             summary: "Personal information is kept accurate, complete and current."
+            nist: [PM-22, SI-18]
           - id: "P8.1"
             summary: "Privacy complaints are handled, and compliance is monitored."
+            nist: [PM-26]

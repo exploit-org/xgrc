@@ -154,7 +154,7 @@ has left, nobody can, until there is another one.
 | Remove a notification duty, make it longer, or remove a severity level | Lead | Approver |
 | Start to use a framework with its present scope | Lead | Nobody |
 | Stop using a framework, or change its scope or period | Lead | Approver |
-| Add, turn off, or change a link that a requirement needs | Lead | Approver |
+| Add, turn off, or change a link that a requirement needs, also from a suggestion | Lead | Approver |
 | Add, turn off, or change a link that only helps, or suggest a link as a draft | Lead | Nobody |
 | Approve the statement of applicability | Approver | Nobody |
 | Give an auditor access until a date | Lead | Nobody |

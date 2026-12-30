@@ -155,6 +155,15 @@
   background: #f1efe9;
 }
 
+.choices[data-kind='applications'] .choice {
+  background: #f1efe9;
+  overflow-wrap: anywhere;
+}
+
+.no-applications {
+  max-width: 560px;
+}
+
 .first .lead + .choices {
   margin-top: 16px;
 }

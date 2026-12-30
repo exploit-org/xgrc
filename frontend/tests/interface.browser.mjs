@@ -573,11 +573,88 @@ test('an administrator sees sources and nothing else, and a new source counts on
   assert.equal(source.state, 'PROPOSED');
 
   await become(page, 'anna', origin, '/approvals');
-  await page.until(`!!${card('aws-backups')}`);
-  assert.match(await page.evaluate(`${card('aws-backups')}.textContent`), /New sourceaws-backupsIts evidence counts from now on\.Reads AWS account 915038201144 \(eu-west-1\) and AWS account 700214558102 \(global services, eu-west-1\)\.Incomplete:AWS account 700214558102 \(global services\)\. The list of all resources is not set up, so assets may be missing\. Set XGRC_AWS_VIEW_ARN/);
-  await pressIn(page, source.id, 'Approve');
-  await page.until(`!${card(source.id)}`);
+  await page.until(`!!${card('AWS aws-backups')}`);
+  assert.match(await page.evaluate(`${card('AWS aws-backups')}.textContent`), /New sourceAWS aws-backupsIts evidence counts from now on\.Reads AWS account 915038201144 \(eu-west-1\) and AWS account 700214558102 \(global services, eu-west-1\)\.Incomplete:AWS account 700214558102 \(global services\)\. The list of all resources is not set up, so assets may be missing\. Set XGRC_AWS_VIEW_ARN/);
+  await pressIn(page, `GitHub ${source.id}`, 'Approve');
+  await page.until(`!${card(`GitHub ${source.id}`)}`);
   assert.equal((await read(page, '/v1/sources')).at(-1).state, 'COUNTS');
+  await assertClean(page, origin);
+});
+
+test('an application is connected from the screen, and its sign-in changes the settings and not the program', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/');
+
+  await become(page, 'kaan', origin, '/connect');
+  await page.until(`[...document.querySelectorAll('[data-kind="applications"] .choice')].map((tile) => tile.textContent).join() === 'Customer CRMDocker'`);
+  await page.evaluate(`(document.querySelector('[data-kind="applications"] .choice').click(), true)`);
+  await page.until(`location.pathname === '/connect/app.crm' && ${title('Connect Customer CRM')}`);
+  // The first installation has this name already, and the second one gets files of its own.
+  await page.until(`${text('.command')}.includes('/etc/xgrc-crm-2:/etc/xgrc')`);
+  await fill(page, { 'Source name': 'crm-eu' });
+  await page.until(`${text('.command')}.includes('--name xgrc-collector-crm-eu ')`);
+  assert.match(await page.evaluate(text('.steps')), /create a client for programs[\s\S]*\/etc\/xgrc-crm-eu\/secret/);
+  await choose(page, { 'Sign in to the application with': 'a fixed token' });
+  await page.until(`${text('.steps')}.includes('Save it as /etc/xgrc-crm-eu/token')`);
+  await press(page, 'Download invite.txt');
+  await page.until(`${text('.steps')}.includes('Reads Customer CRM')`);
+  assert.equal((await read(page, '/v1/sources')).at(-1).kind, 'crm');
+  await assertClean(page, origin);
+});
+
+test('without an application, the page says what to do first and nothing else reminds of it', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/connect', 'empty');
+
+  await page.until(`${text('.no-applications')}.includes('First put the rules of your application into the catalog directory of the server and restart the server. Guide: deploy/app/README.md')`);
+
+  for (const path of ['/', '/controls', '/frameworks', '/sources']) {
+    await go(page, path);
+    await page.until(`!!document.querySelector('.page h1')`);
+    assert.doesNotMatch(await page.evaluate(text('.page')), /application/i, path);
+  }
+
+  await assertClean(page, origin);
+});
+
+test('suggestions change nothing before a person marks them, and then they wait together', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/controls/crm.customer-admins-protected');
+  const mark = (id, strength) => page.evaluate(`([...document.querySelectorAll('.link-suggestions li')].find((row) => row.textContent.startsWith('${id} ')).querySelectorAll('button')[${strength === 'required' ? 0 : 1}].click(), true)`);
+  const row = (id) => `[...document.querySelectorAll('.link-suggestions li')].find((row) => row.textContent.startsWith('${id} '))?.textContent`;
+
+  await page.until(`${text('.page')}.includes('Suggested requirements 3') && ${text('.facts')}.includes('Reported by the application')`);
+  await page.until(`${text('.facts')}.includes('Not linked to any requirement')`);
+  await press(page, 'Link');
+  await page.until(`${text('.inline-form')}.includes('Select at least one')`);
+  await mark('A.8.5', 'required');
+  await mark('CC6.6', 'supporting');
+  await mark('CC6.1', 'supporting');
+  await mark('CC6.1', 'supporting');
+  await fill(page, { Reason: 'Administrators of customers sign in there' });
+  await press(page, 'Link');
+  await page.until(`${row('A.8.5')}.includes('pending approval') && ${row('CC6.6')}.includes('pending approval') && ${row('CC6.1')}.includes('required')`);
+  assert.deepEqual((await read(page, '/v1/controls/crm.customer-admins-protected')).requirements, []);
+
+  await become(page, 'anna', origin, '/approvals');
+  const waiting = (await read(page, '/v1/proposals')).waiting.find(({ items }) => items.some(({ name }) => name.includes('Administrators of customers')));
+  assert.equal(waiting.items.length, 2);
+  await pressIn(page, waiting.items[0].name, 'Approve');
+  await become(page, 'dana', origin, '/controls/crm.customer-admins-protected');
+  await page.until(`${text('.requirement-links')}.includes('A.8.5') && ${text('.requirement-links')}.includes('CC6.6')`);
+  await go(page, '/requirements/iso27001/A.8.5');
+  await page.until(`${text('.page')}.includes('(NIST SP 800-53)')`);
+  await assertClean(page, origin);
+});
+
+test('the auditor sees the label and no suggestion', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/');
+
+  await become(page, 'oskar', origin, '/controls/crm.customer-admins-protected');
+  await page.until(`${text('.facts')}.includes('Reported by the application')`);
+  assert.doesNotMatch(await page.evaluate(text('.page')), /Suggested/);
+  await go(page, '/controls/access.mfa');
+  await page.until(`${title('Multi-factor authentication')}`);
+  assert.doesNotMatch(await page.evaluate(text('.page')), /Reported by the application/);
+  await go(page, '/sources');
+  await page.until(`${line('crm')}?.textContent.includes('Customer CRM crm Reported by the application')`);
   await assertClean(page, origin);
 });
 
@@ -1327,7 +1404,7 @@ const PEEKS = ['asset:a-edge', 'asset:a-export', 'vendor:aws', 'risk:stolen-sign
 const PATHS_OF = {
   anna: ['/', '/approvals', '/policies/change-and-development', '/risks/stolen-sign-in'],
   oskar: ['/', '/people', '/people/jonas', '/people?tab=accounts', '/people?tab=access', '/tasks/independent-check', '/approvals'],
-  kaan: ['/', '/connect', '/connect/aws', '/connect/linux', '/connect/directory', '/connect/google', '/connect/keycloak'],
+  kaan: ['/', '/connect', '/connect/aws', '/connect/linux', '/connect/directory', '/connect/google', '/connect/keycloak', '/connect/app.crm'],
   mira: ['/', '/approvals', '/sources'],
   theo: ['/', '/approvals', '/systems/shop'],
   lena: ['/']

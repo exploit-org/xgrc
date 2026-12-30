@@ -237,7 +237,7 @@ function ofLinks(id: string, before: Picture, after: Picture): Difference {
   const { title } = controlOf(controlId);
   const reasons = reasonsOf([needed || old?.needed === true, 'LINK_CHANGED']);
 
-  return { keys: [`REQUIREMENT/${key}`], item: { kind: 'LINK', target: { kind: 'REQUIREMENT', id: key }, name: `${key.split('/')[1]}: ${title}`, reasons, why: newText(reason, old?.reason), changes: [{ field: 'link', from: old || ready ? stateOf(old ?? { needed, linked: true }) : null, to: stateOf({ needed, linked }) }] } };
+  return { keys: [`REQUIREMENT/${key}`, `LINK/${key}/${controlId}`], item: { kind: 'LINK', target: { kind: 'REQUIREMENT', id: key }, name: `${key.split('/')[1]}: ${title}`, reasons, why: newText(reason, old?.reason), changes: [{ field: 'link', from: old || ready ? stateOf(old ?? { needed, linked: true }) : null, to: stateOf({ needed, linked }) }] } };
 }
 
 function ofScope(id: string, old: Company['scopes'] extends ReadonlyMap<string, infer S> ? S | undefined : never, scope: NonNullable<typeof old>, { frameworks }: Picture): Difference {
@@ -328,13 +328,13 @@ function ofAccount(id: string, old: StoredAccount, account: StoredAccount, { peo
   return { keys: [`ACCOUNT/${id}`], item: { kind: 'ACCOUNT', target: { kind: 'ACCOUNTS', id }, name: account.login, reasons: reasonsOf([account.purpose !== null && old.purpose === null, 'ACCOUNT_NOT_PERSONAL']), why: newText(account.purpose, old.purpose), changes: compare(words(old), words(account)) } };
 }
 
-function ofSource(id: string, { state, scopes }: Source): Difference {
+function ofSource(id: string, { state, scopes, kindName }: Source): Difference {
   const target = { kind: 'SOURCE', id } as const;
   const keys = [`SOURCE/${id}`];
 
-  if (state === 'REMOVED') return { keys, item: { kind: 'SOURCE_REMOVAL', target, name: id, reasons: ['SOURCE_REMOVED'], why: null, changes: [] } };
+  if (state === 'REMOVED') return { keys, item: { kind: 'SOURCE_REMOVAL', target, name: `${kindName} ${id}`, reasons: ['SOURCE_REMOVED'], why: null, changes: [] } };
 
-  return { keys, item: { kind: 'SOURCE_ADMISSION', target, name: id, reasons: reasonsOf([state === 'COUNTS', 'SOURCE_ADMITTED']), why: null, changes: [{ field: 'scopes', from: null, to: listOf(scopes.map(({ name }) => name)) }] } };
+  return { keys, item: { kind: 'SOURCE_ADMISSION', target, name: `${kindName} ${id}`, reasons: reasonsOf([state === 'COUNTS', 'SOURCE_ADMITTED']), why: null, changes: [{ field: 'scopes', from: null, to: listOf(scopes.map(({ name }) => name)) }] } };
 }
 
 /** The first owner of the final decision counts at once. Every later one needs somebody else who approves. */

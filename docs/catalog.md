@@ -52,7 +52,7 @@ frameworks:
 | `applicabilityStatement` | `true` when the company needs a statement of applicability for this framework |
 | `needs` | Controls that the requirement can't do without. When one fails, the requirement fails |
 | `helps` | Controls that support it. Their failure doesn't break the requirement |
-| `nist` | Optional [codes](#codes-of-nist-sp-800-53) |
+| `nist` | Optional [codes](#codes-of-nist-sp-800-53) that suggest links |
 
 `needs` and `helps` are the ready links. A company adds its own next to them and can turn single ones off, without a file. See [Change the links](audit-preparation.md#change-the-links). When a new version of the file has other links, they reach every requirement.
 
@@ -130,7 +130,15 @@ A check says what is true now. Work that was done late passes, because nobody ca
 
 ### Codes of NIST SP 800-53
 
-A control or a requirement can have codes of [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that say what it's about, such as `nist: [IA-2]` or `nist: [AC-2(1), AC-6]`. XGRC checks the form of the codes, and not whether they exist. The pages don't show them yet.
+A control or a requirement can have codes of [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that say what it's about, such as `nist: [IA-2]` or `nist: [AC-2(1), AC-6]`. When both have the same code, XGRC [suggests a link](audit-preparation.md#link-suggested-requirements) between them. It never links them by itself.
+
+- An enhancement also fits its main code. A control with `AC-2(1)` fits a requirement with `AC-2`, but not the other way round.
+- Two or three codes are enough. With more of them, the list of suggestions gets long, and nobody reads it.
+- The catalog doesn't load with a code that doesn't exist or that NIST withdrew. The file `catalog/src/main/resources/catalog/nist/sp800-53.txt` has all codes and titles of Release 5.2.0. They come from the [public catalog of NIST](https://csrc.nist.gov/projects/cprt/catalog), which is in the public domain.
+
+A framework with codes gets suggestions for every control that has some, also for those of applications. Nobody has to change an application for it.
+
+The codes of our requirements are our own choice. For ISO 27001, they began with the mapping that NIST publishes, and we corrected it by the meaning of our summaries. No auditor has checked them.
 
 ### Write a fix
 

@@ -1,6 +1,6 @@
 import { productOf } from './products.ts';
 import type { Area, AreaCounts, AreaId, AreaSuggestion, Start, StartArea } from '../../../src/model/api.gen.ts';
-import { AREAS, BLANKS, CONTROLS, POLICY_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
+import { AREAS, BLANKS, CONTROLS, isOfApplication, POLICY_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import { isReader, type ExamplePerson } from './people.ts';
 import { blankNamesIn } from './PolicyBook.ts';
 import type { States } from './states.ts';
@@ -80,7 +80,7 @@ export class AreaViews {
   }
 
   private controlsOf(id: AreaId) {
-    return CONTROLS.filter(({ owner }) => owner === id);
+    return CONTROLS.filter(({ id: controlId, owner }) => owner === id && (this.company.hasApplication || !isOfApplication(controlId)));
   }
 
   private missingRole(id: AreaId): Area['missingRole'] {

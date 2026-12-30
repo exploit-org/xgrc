@@ -5,6 +5,7 @@ controls:
     owner: technology
     title: Code review
     objective: Changes to the default branch need approval by a second person.
+    nist: [CM-3, CM-5, SA-11(4)]
     checks:
       - id: github.review-required
         title: Default branches require an approved pull request and block force pushes
@@ -203,6 +204,7 @@ controls:
     owner: technology
     title: Required status checks
     objective: Changes merge only after automated checks pass.
+    nist: [CM-3(2), SA-11]
     checks:
       - id: github.status-checks
         title: Default branches require passing status checks
@@ -308,6 +310,7 @@ controls:
     owner: technology
     title: Secret scanning
     objective: Credentials committed to a repository are detected.
+    nist: [IA-5(7), SA-11(1)]
     checks:
       - id: github.secret-scanning
         title: Secret scanning is enabled in every repository
@@ -387,6 +390,7 @@ controls:
     owner: technology
     title: Dependency vulnerability alerts
     objective: Known vulnerabilities in dependencies are reported.
+    nist: [RA-5, SI-2, SR-3]
     checks:
       - id: github.vulnerability-alerts
         title: Dependabot alerts are enabled in every repository

@@ -127,6 +127,9 @@ export type ApplicabilityLine = Infer<typeof applicabilityLine>;
 export const applicability = /* @__PURE__ */ object({ frameworkId: string, revision: integer, digest: string, approved: boolean, changedSinceApproval: boolean, approvedBy: nullable(person), approvedAt: nullable(string), lines: array(applicabilityLine) });
 export type Applicability = Infer<typeof applicability>;
 
+export const application = /* @__PURE__ */ object({ kind: string, name: string });
+export type Application = Infer<typeof application>;
+
 export const approvedPolicy = /* @__PURE__ */ object({ policyId: string, title: string, revision: integer, state: oneOf(['WAITING', 'IN_EFFECT', 'FAILED']), code: nullable(string), details: nullable(string) });
 export type ApprovedPolicy = Infer<typeof approvedPolicy>;
 
@@ -226,7 +229,7 @@ export type ContentUse = Infer<typeof contentUse>;
 export const controlCounts = /* @__PURE__ */ object({ works: integer, fails: integer, stale: integer, unknown: integer, nothing: integer });
 export type ControlCounts = Infer<typeof controlCounts>;
 
-export const controlSummary = /* @__PURE__ */ object({ id: string, title: string, area: string, areaId: areaId, status: proofStatus, proof: oneOf(['MACHINE', 'PERSON', 'DOCUMENT']), places: integer, failing: integer, notSeen: integer, behind: oneOf(['MACHINE', 'TASK', 'DOCUMENT', 'RECORDS']), owner: nullable(owner), ownOwner: nullable(owner), doneBy: nullable(owner), frameworks: array(string), lastProofAt: nullable(string), nextProofAt: nullable(string), unknown: nullable(unknownReason) });
+export const controlSummary = /* @__PURE__ */ object({ id: string, title: string, area: string, areaId: areaId, status: proofStatus, proof: oneOf(['MACHINE', 'PERSON', 'DOCUMENT']), reportedByApplication: boolean, places: integer, failing: integer, notSeen: integer, behind: oneOf(['MACHINE', 'TASK', 'DOCUMENT', 'RECORDS']), owner: nullable(owner), ownOwner: nullable(owner), doneBy: nullable(owner), frameworks: array(string), lastProofAt: nullable(string), nextProofAt: nullable(string), unknown: nullable(unknownReason) });
 export type ControlSummary = Infer<typeof controlSummary>;
 
 export const controlPlace = /* @__PURE__ */ object({ assetId: string, assetName: string, systemId: nullable(string), systemName: nullable(string), status: proofStatus, note: nullable(string), findingId: nullable(string) });
@@ -246,6 +249,12 @@ export type LinkOrigin = Infer<typeof linkOrigin>;
 
 export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: string, controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer });
 export type LinkDraft = Infer<typeof linkDraft>;
+
+export const nistCode = /* @__PURE__ */ object({ code: string, title: string });
+export type NistCode = Infer<typeof nistCode>;
+
+export const linkSuggestion = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: string, summary: string, needed: nullable(boolean), waiting: boolean });
+export type LinkSuggestion = Infer<typeof linkSuggestion>;
 
 export const instruction = /* @__PURE__ */ object({ name: string, kind: oneOf(['CODE', 'STEPS']), language: nullable(oneOf(['SHELL', 'TERRAFORM'])), text: string });
 export type Instruction = Infer<typeof instruction>;
@@ -277,7 +286,7 @@ export type StepSource = Infer<typeof stepSource>;
 export const nextStep = /* @__PURE__ */ object({ kind: oneOf(['SCHEDULE_TASK', 'DO_TASK', 'POLICY', 'FIX_PLACES', 'FIX_RECORDS', 'CONNECT_SOURCE', 'DECIDED', 'WORKS', 'NOTHING_TO_CHECK']), fixes: array(instruction), care: nullable(string), items: array(stepItem), itemCount: integer, task: nullable(task), taskTemplate: nullable(taskTemplate), policy: nullable(policySummary), policyTemplateId: nullable(string), policyTopic: nullable(string), sources: array(stepSource) });
 export type NextStep = Infer<typeof nextStep>;
 
-export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), drafts: array(linkDraft), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
+export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), drafts: array(linkDraft), nist: array(nistCode), suggestions: array(linkSuggestion), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
 export type ControlDetail = Infer<typeof controlDetail>;
 
 export const newComputer = /* @__PURE__ */ object({ model: string, serialNumber: string, issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), holderId: nullable(string) });
@@ -628,7 +637,7 @@ export type Proposed = Infer<typeof proposed>;
 export const protectionPosition = /* @__PURE__ */ object({ controlId: string, title: string, key: boolean, status: proofStatus, vouched: boolean });
 export type ProtectionPosition = Infer<typeof protectionPosition>;
 
-export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, recheck: array(instruction), results: array(observationResult) });
+export const recordedObservation = /* @__PURE__ */ object({ sequence: integer, recordedAt: string, hash: string, previousHash: string, keyId: string, envelope: string, observation: observation, sourceName: string, application: boolean, recheck: array(instruction), results: array(observationResult) });
 export type RecordedObservation = Infer<typeof recordedObservation>;
 
 export const recoveryResult = /* @__PURE__ */ object({ at: string, recoveryMinutes: integer, lossMinutes: nullable(integer), recoveryFits: nullable(boolean), lossFits: nullable(boolean), taskId: nullable(string), incidentId: nullable(string), current: boolean });
@@ -709,7 +718,7 @@ export type Scope = Infer<typeof scope>;
 export const sourceScope = /* @__PURE__ */ object({ name: string, product: string, place: string, complete: boolean, problem: nullable(string) });
 export type SourceScope = Infer<typeof sourceScope>;
 
-export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
+export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, application: boolean, keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
 export type Source = Infer<typeof source>;
 
 export const startArea = /* @__PURE__ */ object({ id: areaId, name: string, summary: string, revision: integer, owner: nullable(owner), controls: array(namedLink), suggestions: array(areaSuggestion) });
@@ -909,6 +918,8 @@ export type SourceRemovalInput = { readonly reason: string };
 export type StartInput = { readonly areas: readonly StartOwner[] };
 
 export type StartOwner = { readonly areaId: AreaId; readonly revision: number; readonly personId: string };
+
+export type SuggestedLinksInput = { readonly links: readonly ({ readonly frameworkId: string; readonly requirementId: string; readonly needed: boolean })[]; readonly reason: string };
 
 export type SystemChange = { readonly reason?: string | null; readonly revision: number; readonly name: string; readonly purpose: string | null; readonly owner: OwnerInput | null; readonly data: readonly string[]; readonly override: ImportanceOverrideInput | null; readonly vendors: readonly string[]; readonly audited: boolean; readonly notAuditedReason: string | null; readonly rules: readonly AssetRule[]; readonly closed: boolean; readonly operator: OwnerInput | null; readonly impact: OutageAnswer | null; readonly needs: readonly string[]; readonly confirmImpact: boolean };
 

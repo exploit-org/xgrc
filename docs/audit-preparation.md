@@ -37,6 +37,17 @@ XGRC comes with ready links between controls and requirements. You can change th
 
 Each change needs a reason, and the auditor sees it. When you change a required link, a second person confirms it. For a supporting link, one person is enough.
 
+### Link suggested requirements
+
+A control from [your own application](applications.md) or from your own catalog file belongs to no requirement at first. Many controls have codes of NIST SP 800-53, and so have the requirements of ISO 27001 and SOC 2. The page of a control lists the requirements with the same codes under **Suggested requirements**, and says which ones are linked already.
+
+1. Read each requirement, and mark the ones that fit as required or supporting.
+2. Give one reason for all of them, and select **Link**.
+
+These are only suggestions. A code is a broad category, so some don't fit, and others are missing. They count only after you link them. If one of them is required, a second person confirms all of them together. The auditor sees that the links began as a suggestion of NIST SP 800-53.
+
+XGRC doesn't suggest a requirement that's out of scope, or one whose link you turned off or removed.
+
 When a control no longer exists, its link stays. The requirement then shows that this proof is gone, and its other links still count.
 
 XGRC doesn't count "ready" requirements. A working control doesn't show that a whole requirement is met. The auditor judges that.

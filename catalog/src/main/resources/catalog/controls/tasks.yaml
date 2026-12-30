@@ -5,6 +5,7 @@ controls:
     owner: security
     title: Access review
     objective: Access that is no longer needed is found and removed.
+    nist: [AC-2, AC-6(7)]
     checks:
       - id: register.task-access-review
         title: The access review is completed on time
@@ -39,6 +40,7 @@ controls:
     owner: people
     title: Onboarding and offboarding review
     objective: Every joiner and leaver was processed completely.
+    nist: [AC-2, PS-3, PS-4]
     checks:
       - id: register.task-people-checklist
         title: The onboarding and offboarding review is completed on time
@@ -72,6 +74,7 @@ controls:
     owner: technology
     title: Laptop compliance check
     objective: Work computers meet the security baseline.
+    nist: [CA-7, CM-2, CM-6]
     checks:
       - id: register.task-laptop-check
         title: The laptop compliance check is completed on time
@@ -104,6 +107,7 @@ controls:
     owner: technology
     title: Alert handling review
     objective: Security and availability alerts are handled in time.
+    nist: [AU-6, IR-4, SI-4]
     checks:
       - id: register.task-alert-check
         title: The alert handling review is completed on time
@@ -137,6 +141,7 @@ controls:
     owner: security
     title: Corrective action review
     objective: Nonconformities are corrected, and their causes are removed.
+    nist: [CA-5, PM-4]
     checks:
       - id: register.task-problem-fixes
         title: The corrective action review is completed on time
@@ -169,6 +174,7 @@ controls:
     owner: security
     title: Threat intelligence review
     objective: New threats to the technology in use are assessed.
+    nist: [PM-16, RA-3, SI-5]
     checks:
       - id: register.task-threat-news
         title: The threat intelligence review is completed on time
@@ -201,6 +207,7 @@ controls:
     owner: decisions
     title: Management review
     objective: Leadership reviews security and decides on improvements and resources.
+    nist: [PM-1, PM-2, PM-3]
     checks:
       - id: register.task-management-review
         title: The management review is completed on time
@@ -235,6 +242,7 @@ controls:
     owner: security
     title: Security objectives
     objective: Security objectives are measurable, owned and tracked.
+    nist: [PM-1, PM-6]
     checks:
       - id: register.task-security-goals
         title: Security objectives are set on time
@@ -267,6 +275,7 @@ controls:
     owner: security
     title: Scope and context review
     objective: The scope of the security program is documented and current.
+    nist: [PL-2, PM-1, PM-11]
     checks:
       - id: register.task-scope-description
         title: The scope and context review is completed on time
@@ -332,6 +341,7 @@ controls:
     owner: contracts
     title: Vendor inventory review
     objective: The vendor list is complete.
+    nist: [PM-30, SA-9, SR-2]
     checks:
       - id: register.task-vendor-list-check
         title: The vendor inventory review is completed on time
@@ -363,6 +373,7 @@ controls:
     owner: security
     title: Incident response exercise
     objective: The team can execute the incident response and recovery plans.
+    nist: [CP-4, IR-3]
     checks:
       - id: register.task-incident-drill
         title: The incident response exercise is completed on time
@@ -396,6 +407,7 @@ controls:
     owner: technology
     title: Backup restore test
     objective: Backups can be restored within the recovery targets.
+    nist: [CP-4, CP-9(1), CP-10]
     checks:
       - id: register.task-restore-test
         title: The backup restore test is completed on time
@@ -430,6 +442,7 @@ controls:
     owner: technology
     title: Emergency contact review
     objective: Authorities, customers and providers can be reached in an incident.
+    nist: [IR-6, IR-8, PM-15]
     checks:
       - id: register.task-outside-contacts
         title: The emergency contact review is completed on time
@@ -462,6 +475,7 @@ controls:
     owner: technology
     title: Operating procedure review
     objective: Critical tasks are documented and can be done by more than one person.
+    nist: [CP-2, SA-5]
     checks:
       - id: register.task-instructions-check
         title: The operating procedure review is completed on time
@@ -494,6 +508,7 @@ controls:
     owner: technology
     title: Capacity and redundancy review
     objective: Systems have enough capacity and tolerate the loss of a zone.
+    nist: [CP-2(2), CP-7, SC-5(2)]
     checks:
       - id: register.task-capacity-check
         title: The capacity and redundancy review is completed on time
@@ -526,6 +541,7 @@ controls:
     owner: technology
     title: Network security review
     objective: Only required services are exposed, and networks are separated.
+    nist: [AC-4, CM-7, SC-7]
     checks:
       - id: register.task-network-check
         title: The network security review is completed on time
@@ -558,6 +574,7 @@ controls:
     owner: technology
     title: Test data review
     objective: Non-production systems contain no customer data.
+    nist: [CM-4(1), PM-25, SA-3(2)]
     checks:
       - id: register.task-test-data-check
         title: The test data review is completed on time
@@ -589,6 +606,7 @@ controls:
     owner: technology
     title: Data retention review
     objective: Data past its retention period is deleted.
+    nist: [MP-6, SI-12, SI-12(3)]
     checks:
       - id: register.task-data-deletion
         title: The data retention review is completed on time
@@ -621,6 +639,7 @@ controls:
     owner: people
     title: Security awareness training
     objective: Everybody completes security training.
+    nist: [AT-2]
     checks:
       - id: register.task-security-training
         title: The security awareness training is completed on time
@@ -653,6 +672,7 @@ controls:
     owner: people
     title: Code of conduct confirmation
     objective: Everybody has confirmed the code of conduct.
+    nist: [PL-4, PS-6]
     checks:
       - id: register.task-code-of-conduct
         title: The code of conduct confirmation is completed on time
@@ -684,6 +704,7 @@ controls:
     owner: decisions
     title: Internal audit
     objective: An independent person verifies that controls and policies are followed.
+    nist: [CA-2, CA-2(1), CA-7(1)]
     checks:
       - id: register.task-independent-check
         title: The internal audit is completed on time

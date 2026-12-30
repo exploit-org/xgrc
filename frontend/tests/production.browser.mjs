@@ -122,7 +122,7 @@ test('every kind of address opens directly, also with dots in the ID', { timeout
     await assertClean(page, origin);
   }
 
-  for (const [path, ready] of [['/connect', `document.querySelectorAll('.choice').length === ${SETUPS.length}`], ['/connect/aws', `document.querySelectorAll('.step').length === 3`]]) {
+  for (const [path, ready] of [['/connect', `document.querySelectorAll('.choice:not([data-kind="applications"] *)').length === ${SETUPS.length}`], ['/connect/aws', `document.querySelectorAll('.step').length === 3`]]) {
     const page = await browser.open(`${origin}/example/kaan`, DESKTOP);
 
     await page.navigate(origin + path);

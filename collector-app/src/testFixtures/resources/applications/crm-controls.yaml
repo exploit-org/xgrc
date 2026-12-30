@@ -40,6 +40,7 @@ controls:
     owner: technology
     title: Administrators of customers have a second factor
     objective: "An administrator of a customer sees all data of this customer. A stolen password alone must not be enough."
+    nist: [IA-2]
     checks:
       - id: crm.customer-admins-protected
         title: Every administrator of a customer has a second factor
@@ -68,6 +69,7 @@ controls:
     owner: technology
     title: Exports of customer data are deleted in time
     objective: "An export is a copy of the customer base outside of the CRM. The rights of the CRM no longer protect it, so it has to disappear on its date."
+    nist: [SI-12]
     checks:
       - id: crm.exports-deleted
         title: No export of customer data is past its date

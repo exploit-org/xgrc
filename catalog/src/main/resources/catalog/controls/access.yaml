@@ -5,6 +5,7 @@ controls:
     owner: technology
     title: Multi-factor authentication
     objective: Sign-in to the directory, the cloud and source code requires a second factor.
+    nist: [IA-2, IA-2(1), IA-2(2)]
     checks:
       - id: aws.console-mfa
         title: Every IAM user with console access has MFA
@@ -227,6 +228,7 @@ controls:
     owner: technology
     title: Multi-factor authentication for guests
     objective: External users sign in with a second factor.
+    nist: [IA-2(2), IA-8]
     checks:
       - id: directory.guests-have-second-factor
         title: Every guest who signs in through the directory has a second factor
@@ -256,6 +258,7 @@ controls:
     owner: technology
     title: Root account protection
     objective: The cloud root account has no access keys and requires MFA.
+    nist: [AC-6, AC-6(5), IA-2(1)]
     checks:
       - id: aws.root-protected
         title: The AWS root user has no access keys and requires MFA
@@ -321,6 +324,7 @@ controls:
     owner: technology
     title: Access key rotation
     objective: Long-lived access keys are replaced within 90 days.
+    nist: [IA-5]
     checks:
       - id: aws.access-key-age
         title: No active AWS access key is older than 90 days
@@ -617,6 +621,7 @@ controls:
     owner: technology
     title: Secure remote administration
     objective: Servers accept key-based SSH only, without direct root login.
+    nist: [AC-17, CM-6, IA-2]
     checks:
       - id: linux.ssh-hardened
         title: SSH rejects passwords and direct root login
@@ -661,6 +666,7 @@ controls:
     owner: technology
     title: Offboarding
     objective: People who left the company have no open accounts.
+    nist: [AC-2, PS-4]
     checks:
       - id: register.leavers-closed
         title: Nobody who left has an open account
@@ -692,6 +698,7 @@ controls:
     owner: people
     title: Account ownership
     objective: Every account belongs to a person or has a documented purpose and a responsible person.
+    nist: [AC-2, IA-4]
     checks:
       - id: register.accounts-owned
         title: Every open account has a person or a documented purpose
@@ -721,6 +728,7 @@ controls:
     owner: security
     title: Access review
     objective: Access is reviewed account by account, and access that is no longer needed is removed within 7 days.
+    nist: [AC-2, AC-6(7)]
     checks:
       - id: register.access-review-current
         title: A review of all connected accounts was finished, and it started within the last 12 months

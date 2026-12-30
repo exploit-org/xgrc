@@ -5,6 +5,7 @@ controls:
     owner: technology
     title: Cloud audit trail
     objective: Administrative activity in all regions is logged with tamper detection.
+    nist: [AU-9, AU-11, AU-12]
     checks:
       - id: aws.cloudtrail-complete
         title: A multi-region CloudTrail trail is logging with log file validation
@@ -162,6 +163,7 @@ controls:
     owner: technology
     title: Restricted administrative ports
     objective: SSH and RDP are not open to the internet.
+    nist: [AC-17, CM-7, SC-7]
     checks:
       - id: aws.admin-ports-closed
         title: No security group opens SSH or RDP to the internet
@@ -364,6 +366,7 @@ controls:
     owner: technology
     title: Database backups
     objective: Databases have automated backups with at least 7 days of retention, and the newest restore point is about a day old at most.
+    nist: [CP-9]
     checks:
       - id: aws.rds-backups
         title: Every RDS database keeps automated backups for at least 7 days
@@ -688,6 +691,7 @@ controls:
     owner: technology
     title: Clock synchronization
     objective: Server clocks are synchronized, so that logs can be correlated.
+    nist: [AU-8, SC-45]
     checks:
       - id: linux.clock-synchronized
         title: The server clock is synchronized

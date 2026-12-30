@@ -85,7 +85,7 @@ function moduleSettings(cloud: string, blanks: readonly string[]): SettingsFile 
 }
 
 /** @property place where the commands expect the file */
-type SettingsFile = { readonly name: string; readonly place: string; content(server: string): string };
+export type SettingsFile = { readonly name: string; readonly place: string; content(server: string): string };
 
 /** Blanks look the same everywhere, and every program refuses them. */
 function directorySettings(provider: DirectoryProvider, settings: readonly string[]): SettingsFile {
@@ -139,6 +139,48 @@ export function kindOf(setup: Setup): NewInvitation['kind'] {
   if (isDeviceSetup(setup)) return DEVICES;
 
   return isPeopleSetup(setup) ? DIRECTORY : setup;
+}
+
+const OWN_KINDS: readonly string[] = SETUPS.map(kindOf);
+/** No kind has a dot, so an application with the name of a setup still has an address of its own. */
+const APPLICATION_START = 'app.';
+
+/** Where one source of this kind is connected. Every kind that is not ours is an application. */
+export function connectId(kind: string): string {
+  return OWN_KINDS.includes(kind) ? kind : `${APPLICATION_START}${kind}`;
+}
+
+/** The application that an address of the connection is about, or null. */
+export function applicationOf(connectId: string): string | null {
+  return connectId.startsWith(APPLICATION_START) ? connectId.slice(APPLICATION_START.length) : null;
+}
+
+export const APPLICATION_GUIDE = 'deploy/app/README.md';
+/** How the collector signs in to an application. */
+export const APPLICATION_SIGN_INS = ['account', 'token'] as const;
+export type ApplicationSignIn = (typeof APPLICATION_SIGN_INS)[number];
+const APPLICATION_SECRETS: Readonly<Record<ApplicationSignIn, readonly string[]>> = {
+  account: ['XGRC_APP_ISSUER=<https://your-identity-provider>', 'XGRC_APP_CLIENT_ID=<client>', 'XGRC_APP_CLIENT_SECRET_FILE=/etc/xgrc/secret', '# Microsoft Entra ID needs a scope. Remove the #', '#XGRC_APP_TOKEN_SCOPE=<scope>'],
+  token: ['XGRC_APP_TOKEN_FILE=/etc/xgrc/token']
+};
+
+/** Each application has a directory of its own, because each has a collector with its own key. */
+export function applicationDirectory(sourceId: string): string {
+  return `/etc/xgrc-${sourceId}`;
+}
+
+export function applicationSettings(sourceId: string, signIn: ApplicationSignIn): SettingsFile {
+  return { name: 'collector.env', place: applicationDirectory(sourceId), content: () => ['XGRC_KEY_FILE=/etc/xgrc/collector.key', 'XGRC_APP_URL=<https://your-application/v1/xgrc>', ...APPLICATION_SECRETS[signIn], ''].join('\n') };
+}
+
+/** The first command connects it, and the second one reads once. */
+export function applicationCommands(sourceId: string, server: string): readonly string[] {
+  const directory = applicationDirectory(sourceId);
+
+  return [
+    `docker run --rm -i -v ${directory}:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector.key xgrc-collector-app enroll ${server} < ${INVITATION_FILE}`,
+    `docker run --rm --name xgrc-collector-${sourceId} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v ${directory}:/etc/xgrc:ro --env-file ${directory}/collector.env xgrc-collector-app once`
+  ];
 }
 
 export function guidePath(setup: Setup): string {

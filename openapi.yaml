@@ -1603,6 +1603,36 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+  /v1/controls/{id}/suggestions:
+    post:
+      tags: [Controls]
+      operationId: takeSuggestions
+      x-roles: [LEAD]
+      summary: Link the control to requirements that have the same codes of NIST SP 800-53
+      description: All links are recorded together with the origin NIST. When a requirement needs the control, a second person confirms all of them. When it only helps everywhere, they count at once.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuggestedLinksInput' }
+      responses:
+        '200':
+          description: Linked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ControlDetail' }
+        '202':
+          description: Nothing has changed yet. A second person has to confirm it
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proposed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
   /v1/control-decisions:
     get:
       tags: [Controls]
@@ -2573,6 +2603,20 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+  /v1/sources/applications:
+    get:
+      tags: [Sources]
+      operationId: listApplications
+      x-roles: [ADMINISTRATOR]
+      summary: Applications that can be connected, because the catalog describes them
+      responses:
+        '200':
+          description: By name
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Application' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /v1/sources/{id}/admission:
     post:
       tags: [Sources]
@@ -6392,7 +6436,7 @@ components:
     ControlSummary:
       type: object
       additionalProperties: false
-      required: [id, title, area, status, proof, places, failing, notSeen, behind, owner, doneBy, frameworks, lastProofAt, nextProofAt, areaId, ownOwner, unknown]
+      required: [id, title, area, status, proof, reportedByApplication, places, failing, notSeen, behind, owner, doneBy, frameworks, lastProofAt, nextProofAt, areaId, ownOwner, unknown]
       properties:
         id: { type: string }
         title: { type: string }
@@ -6400,6 +6444,7 @@ components:
         areaId: { $ref: '#/components/schemas/AreaId' }
         status: { $ref: '#/components/schemas/ProofStatus' }
         proof: { type: string, enum: [MACHINE, PERSON, DOCUMENT] }
+        reportedByApplication: { type: boolean, description: An application that describes itself says something that the status comes from }
         places: { type: integer, description: Where it applies }
         failing: { type: integer }
         notSeen: { type: integer }
@@ -6433,7 +6478,7 @@ components:
     ControlDetail:
       type: object
       additionalProperties: false
-      required: [summary, objective, places, weeks, checks, decisions, requirements, statements, risks, drafts, waiting, revision, nextStep]
+      required: [summary, objective, places, weeks, checks, decisions, requirements, statements, risks, drafts, nist, suggestions, waiting, revision, nextStep]
       properties:
         summary: { $ref: '#/components/schemas/ControlSummary' }
         objective: { type: string }
@@ -6445,6 +6490,8 @@ components:
         statements: { type: array, items: { $ref: '#/components/schemas/LinkedStatement' } }
         risks: { type: array, items: { $ref: '#/components/schemas/LinkedRisk' } }
         drafts: { type: array, items: { $ref: '#/components/schemas/LinkDraft' }, description: Links to requirements that somebody suggests }
+        nist: { type: array, items: { $ref: '#/components/schemas/NistCode' }, description: What the control is about }
+        suggestions: { type: array, items: { $ref: '#/components/schemas/LinkSuggestion' }, description: 'Requirements in scope that have the same codes, also the ones that are linked already. Without those whose link the company turned off' }
         waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
         revision: { type: integer, description: Of the owner. 0 while nobody has chosen one }
         nextStep: { $ref: '#/components/schemas/NextStep' }
@@ -6554,6 +6601,42 @@ components:
         drafts: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
         risks: { type: array, items: { $ref: '#/components/schemas/LinkedRisk' } }
         waiting: { type: array, items: { $ref: '#/components/schemas/Waiting' }, description: Changes of links that a second person has to confirm. Everything else shows what holds now }
+    NistCode:
+      type: object
+      additionalProperties: false
+      required: [code, title]
+      properties:
+        code: { type: string, description: 'Of a control in NIST SP 800-53, such as IA-2 or AC-2(1)' }
+        title: { type: string }
+    LinkSuggestion:
+      type: object
+      description: A requirement with the same code of NIST SP 800-53 as the control. It changes nothing until somebody links the two
+      additionalProperties: false
+      required: [frameworkId, frameworkName, requirementId, summary, needed, waiting]
+      properties:
+        frameworkId: { type: string }
+        frameworkName: { type: string }
+        requirementId: { type: string }
+        summary: { type: string }
+        needed: { type: [boolean, 'null'], description: How strong the link is that they already have. Null without one }
+        waiting: { type: boolean, description: A second person has to confirm a change of their link }
+    SuggestedLinksInput:
+      type: object
+      additionalProperties: false
+      required: [links, reason]
+      properties:
+        links:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [frameworkId, requirementId, needed]
+            properties:
+              frameworkId: { type: string }
+              requirementId: { type: string }
+              needed: { type: boolean, description: False when the control only helps }
+        reason: { type: string, description: The same for all of them }
     LinkInput:
       type: object
       additionalProperties: false
@@ -7083,11 +7166,12 @@ components:
     Source:
       type: object
       additionalProperties: false
-      required: [id, kind, kindName, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
+      required: [id, kind, kindName, application, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
       properties:
         id: { type: string }
         kind: { type: string }
         kindName: { type: string, description: What people call this kind of source }
+        application: { type: boolean, description: 'It describes itself, so its developer says what counts as good' }
         keyId: { type: string }
         registeredBy: { type: string }
         registeredAt: { type: string, format: date-time }
@@ -7165,7 +7249,7 @@ components:
     RecordedObservation:
       type: object
       additionalProperties: false
-      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, results, recheck]
+      required: [sequence, recordedAt, hash, previousHash, keyId, envelope, observation, sourceName, application, results, recheck]
       properties:
         sequence: { type: integer }
         recordedAt: { type: string, format: date-time }
@@ -7174,6 +7258,8 @@ components:
         keyId: { type: string }
         envelope: { type: string, description: The signed envelope exactly as received }
         observation: { $ref: '#/components/schemas/Observation' }
+        sourceName: { type: string, description: What people call the product that answered }
+        application: { type: boolean, description: 'It describes itself, so its developer says what counts as good' }
         recheck: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: How a person sees the same thing. Empty when the catalog no longer has the fact }
         results:
           type: array
@@ -7609,6 +7695,14 @@ components:
         done: { type: boolean }
         code: { type: [string, 'null'], description: 'Null when it is done. Otherwise PROPOSAL_NOT_FOUND, PROPOSAL_OUTDATED, OTHER_APPROVER_EXISTS, SELF_APPROVAL_REASON_REQUIRED, ACCESS_DENIED or REGISTER_RULE_BROKEN' }
         details: { type: [string, 'null'] }
+    Application:
+      type: object
+      description: An application that the catalog of the server describes. A collector for it can connect
+      additionalProperties: false
+      required: [kind, name]
+      properties:
+        kind: { type: string, pattern: '^[a-z][a-z0-9-]{0,31}$' }
+        name: { type: string }
     SourceScope:
       type: object
       additionalProperties: false

@@ -1,4 +1,4 @@
-import { DIRECTORY } from '../../constant/collector.ts';
+import { connectId } from '../../constant/collector.ts';
 import type { NextStep } from '../../model/api.gen.ts';
 import { useHasRole } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
@@ -21,7 +21,7 @@ export function MissingSources({ sources }: { readonly sources: NextStep['source
             <span>
               {kindName} {sourceId && <span class="dim">{sourceId}</span>} <span class="dim">{words.problems[problem]}</span>
             </span>
-            <Link class="button small" to={problem === 'NOT_CONNECTED' && administrator ? pathOf('connect', { id: kind === DIRECTORY ? DIRECTORY : kind }) : pathOf('sources')}>
+            <Link class="button small" to={problem === 'NOT_CONNECTED' && administrator ? pathOf('connect', { id: connectId(kind) }) : pathOf('sources')}>
               {problem === 'NOT_CONNECTED' && administrator ? words.connect : text.common.open}
               <span class="visually-hidden"> {kindName}</span>
             </Link>

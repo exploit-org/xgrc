@@ -30,6 +30,7 @@ import type {
   ProposalView,
   ReadComputer,
   LinkDraft,
+  LinkSuggestion,
   RequirementDetail,
   RequirementLinkView,
   RequirementReference,
@@ -60,7 +61,7 @@ import type {
 import { addDays, addMonths, isOver, toDay } from '../../../src/util/calendar.ts';
 import { isAboveLimit } from '../../../src/util/rating.ts';
 import { statementsOf } from '../../../src/util/policy-text.ts';
-import { AREAS, CHECKS, controlOf, DATA_TEMPLATES, fixesFor, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
+import { AREAS, CHECKS, controlOf, DATA_TEMPLATES, fixesFor, NIST_TITLES, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
 import { READ_COMPUTERS, VENDOR_SUGGESTIONS } from './data.ts';
 import { DAY, HOUR, type Repaired, type StoredAsset, type StoredCompletion, type StoredLink } from './Company.ts';
 import { gapsOf, recoveryOf, restoreTargets } from './recovery.ts';
@@ -471,8 +472,30 @@ export class Views {
       statements: this.statementsFor(id),
       risks: this.risksOf((_systems, controls) => controls.includes(id)),
       drafts: this.linkDrafts((draft) => draft.controlId === id),
+      nist: (controlOf(id).nist ?? []).map((code) => ({ code, title: NIST_TITLES.get(code)! })),
+      suggestions: this.suggestions(id),
       waiting: this.states.waitingFor('CONTROL', id)
     };
+  }
+
+  /** Requirements in scope with a code of the control. An enhancement belongs to its main code. */
+  private suggestions(controlId: string): readonly LinkSuggestion[] {
+    const codes = (controlOf(controlId).nist ?? []).flatMap((code) => [code, code.split('(')[0]!]);
+
+    return this.inUse().flatMap(({ id: frameworkId, name: frameworkName, sections }) =>
+      sections.flatMap(({ requirements }) =>
+        requirements.flatMap((definition) => {
+          const { id: requirementId, summary, nist = [] } = definition;
+          const key = `${frameworkId}/${requirementId}`;
+          const linked = this.linksOf(frameworkId, definition).find((link) => link.controlId === controlId);
+          const decided = [`${key}/${controlId}`, `${key}/${controlId}/ready`].some((id) => this.company.links.has(id));
+
+          if (!nist.some((code) => codes.includes(code)) || (!linked && decided)) return [];
+
+          return [{ frameworkId, frameworkName, requirementId, summary, needed: linked?.needed ?? null, waiting: this.states.waitingFor('LINK', `${key}/${controlId}`) !== null }];
+        })
+      )
+    );
   }
 
   /** What fails in the lists of the company. */
@@ -836,7 +859,7 @@ export class Views {
   private linksOf(frameworkId: string, definition: RequirementDefinition): readonly ExampleLink[] {
     const key = `${frameworkId}/${definition.id}`;
     const ready = this.readyLinks(definition).filter(({ controlId }) => !this.company.isOff(`${key}/${controlId}`));
-    const own = [...this.company.links.values()].filter((link) => link.key === key && !link.ready && link.linked).map(({ controlId, needed }) => ({ controlId, needed, origin: 'PERSON' as const }));
+    const own = [...this.company.links.values()].filter((link) => link.key === key && !link.ready && link.linked).map(({ controlId, needed, origin }) => ({ controlId, needed, origin }));
     const isStronger = (link: ExampleLink) => !ready.some((item) => item.controlId === link.controlId && (item.needed || !link.needed));
     const added = own.filter(isStronger);
 

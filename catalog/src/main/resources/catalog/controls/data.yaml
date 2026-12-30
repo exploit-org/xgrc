@@ -5,6 +5,7 @@ controls:
     owner: technology
     title: Encryption at rest
     objective: Databases, volumes and server disks are encrypted.
+    nist: [SC-28, SC-28(1)]
     checks:
       - id: aws.ebs-encrypted-by-default
         title: EBS encryption by default is enabled in every region
@@ -316,6 +317,7 @@ controls:
     owner: technology
     title: No public data stores
     objective: Storage and databases are not reachable from the internet.
+    nist: [AC-3, AC-6, SC-7]
     checks:
       - id: aws.s3-public-access-blocked
         title: Every S3 bucket blocks public access

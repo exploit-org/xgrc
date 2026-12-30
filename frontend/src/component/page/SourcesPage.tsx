@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
+import { connectId } from '../../constant/collector.ts';
 import { source as sourceSchema, type Source } from '../../model/api.gen.ts';
 import { record } from '../../service/application.ts';
 import { useHasRole, useOffice } from '../../service/user.ts';
@@ -20,6 +21,7 @@ import { Link } from '../common/Link.tsx';
 import { Line, Lines } from '../common/Lines.tsx';
 import { agoOf } from '../common/Names.tsx';
 import { Box, PageTop } from '../common/PageTop.tsx';
+import { Reported } from '../common/Reported.tsx';
 import { Mark } from '../common/Square.tsx';
 import { Admissions, Removal } from '../source/Admission.tsx';
 import { FormFailure } from '../form/Form.tsx';
@@ -61,7 +63,7 @@ export function SourcesPage() {
               .map((source) => (
                 <Box key={source.id} tone="ask">
                   <b>
-                    {source.id}: {words.problems}
+                    {source.kindName} {source.id}: {words.problems}
                   </b>
                   <ul class="plain">
                     {source.problems.map((problem) => (
@@ -116,7 +118,7 @@ function SourceLines({ sources }: { readonly sources: readonly Source[] }) {
           start={<Mark color={colorOf(source)} />}
           title={
             <>
-              {source.kindName} <span class="dim">{source.id}</span>
+              {source.kindName} <span class="dim">{source.id}</span> <Reported by={source.application} />
             </>
           }
           detail={source.sees.length > 0 && words.sees(source.sees.slice(0, FIRST_FACTS), source.sees.length - FIRST_FACTS)}
@@ -142,7 +144,7 @@ function SilentBox({ source: { id, kind, kindName, blindControls } }: { readonly
       </ol>
       {blindControls.length > 0 && <p>{text.sources.blind(blindControls.map(({ title }) => title))}</p>}
       {administrator && (
-        <Link class="button" to={pathOf('connect', { id: kind })}>
+        <Link class="button" to={pathOf('connect', { id: connectId(kind) })}>
           {again}
         </Link>
       )}

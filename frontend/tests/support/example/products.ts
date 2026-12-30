@@ -15,7 +15,8 @@ const PRODUCTS: Readonly<Record<string, string>> = {
   oci: 'Oracle Cloud',
   github: 'GitHub',
   gitlab: 'GitLab',
-  linux: 'Linux'
+  linux: 'Linux',
+  crm: 'Customer CRM'
 };
 
 /** @param provider the kind, and the product behind a slash when there are several */

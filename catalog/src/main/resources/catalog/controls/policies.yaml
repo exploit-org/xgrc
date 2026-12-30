@@ -5,6 +5,7 @@ controls:
     owner: decisions
     title: Information security policy
     objective: Security goals, roles and responsibilities are defined.
+    nist: [PL-1, PM-1, PM-2]
     checks:
       - id: register.policy-information-security
         title: The information security policy is approved, complete and reviewed on time
@@ -39,6 +40,7 @@ controls:
     owner: security
     title: Access control policy
     objective: Rules for granting, reviewing and revoking access are defined.
+    nist: [AC-1]
     checks:
       - id: register.policy-access-control
         title: The access control policy is approved, complete and reviewed on time
@@ -73,6 +75,7 @@ controls:
     owner: people
     title: Acceptable use policy
     objective: Rules for the use of devices, accounts and data are defined.
+    nist: [PL-4]
     checks:
       - id: register.policy-acceptable-use
         title: The acceptable use policy is approved, complete and reviewed on time
@@ -107,6 +110,7 @@ controls:
     owner: contracts
     title: Data protection policy
     objective: Rules for classification, handling, retention and deletion of data are defined.
+    nist: [MP-1, RA-2, SI-12]
     checks:
       - id: register.policy-data-protection
         title: The data protection policy is approved, complete and reviewed on time
@@ -141,6 +145,7 @@ controls:
     owner: security
     title: Cryptography policy
     objective: Rules for encryption and key management are defined.
+    nist: [SC-1, SC-12, SC-13]
     checks:
       - id: register.policy-cryptography
         title: The cryptography policy is approved, complete and reviewed on time
@@ -175,6 +180,7 @@ controls:
     owner: security
     title: Incident response policy
     objective: Roles and steps for handling incidents are defined.
+    nist: [IR-1, IR-8]
     checks:
       - id: register.policy-incident-response
         title: The incident response policy is approved, complete and reviewed on time
@@ -209,6 +215,7 @@ controls:
     owner: technology
     title: Business continuity policy
     objective: Recovery targets and responsibilities are defined.
+    nist: [CP-1, CP-2]
     checks:
       - id: register.policy-business-continuity
         title: The business continuity policy is approved, complete and reviewed on time
@@ -243,6 +250,7 @@ controls:
     owner: technology
     title: Change management policy
     objective: Rules for changes to production are defined.
+    nist: [CM-1, CM-3, CM-9]
     checks:
       - id: register.policy-change-management
         title: The change management policy is approved, complete and reviewed on time
@@ -277,6 +285,7 @@ controls:
     owner: technology
     title: Secure development policy
     objective: Security requirements for software development are defined.
+    nist: [SA-1, SA-3, SA-15]
     checks:
       - id: register.policy-secure-development
         title: The secure development policy is approved, complete and reviewed on time
@@ -311,6 +320,7 @@ controls:
     owner: contracts
     title: Vendor management policy
     objective: Rules for selecting, monitoring and leaving vendors are defined.
+    nist: [SA-9, SR-1, SR-2]
     checks:
       - id: register.policy-vendor-management
         title: The vendor management policy is approved, complete and reviewed on time
@@ -345,6 +355,7 @@ controls:
     owner: security
     title: Risk management policy
     objective: Rules for assessing and treating risks are defined.
+    nist: [PM-9, RA-1]
     checks:
       - id: register.policy-risk-management
         title: The risk management policy is approved, complete and reviewed on time
@@ -379,6 +390,7 @@ controls:
     owner: technology
     title: Logging and monitoring policy
     objective: Rules for logging, retention and alerting are defined.
+    nist: [AU-1, AU-11, SI-4]
     checks:
       - id: register.policy-logging-monitoring
         title: The logging and monitoring policy is approved, complete and reviewed on time
@@ -413,6 +425,7 @@ controls:
     owner: technology
     title: Vulnerability management policy
     objective: Rules for finding and fixing vulnerabilities are defined.
+    nist: [RA-5, SI-1, SI-2]
     checks:
       - id: register.policy-vulnerability-management
         title: The vulnerability management policy is approved, complete and reviewed on time
@@ -447,6 +460,7 @@ controls:
     owner: security
     title: Asset management policy
     objective: Rules for the inventory, ownership and disposal of assets are defined.
+    nist: [CM-1, CM-8, MP-6]
     checks:
       - id: register.policy-asset-management
         title: The asset management policy is approved, complete and reviewed on time
@@ -481,6 +495,7 @@ controls:
     owner: people
     title: Physical security policy
     objective: Rules for physical access and equipment are defined.
+    nist: [PE-1]
     checks:
       - id: register.policy-physical-security
         title: The physical security policy is approved, complete and reviewed on time

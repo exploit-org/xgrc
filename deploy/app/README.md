@@ -83,13 +83,7 @@ docker run --rm -v /etc/xgrc-crm:/etc/xgrc:ro --env-file /etc/xgrc-crm/collector
   xgrc-collector-app check
 ```
 
-XGRC can't create an invitation for an application on its pages yet. An administrator uses the API, with an access token of the identity provider in the variable `TOKEN`. The kind is the name of the application in its rules:
-
-```shell
-curl --fail --silent --show-error https://xgrc.example.com/v1/invitations \
-  --header "Authorization: Bearer $TOKEN" --json '{"sourceId": "crm", "kind": "crm"}' |
-  python3 -c 'import json, sys; print(json.load(sys.stdin)["code"])' > invite.txt
-```
+Then invite the collector. An administrator chooses the application under **Assets > Sources > + Source**. The page has the invitation, the settings, and both commands for the way in which the collector signs in. An application is only there after the server has its rules.
 
 Then connect the collector:
 
@@ -99,6 +93,8 @@ docker run --rm -i -v /etc/xgrc-crm:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collect
 ```
 
 At the end it prints the key ID of the server. Compare this ID with the one that XGRC shows.
+
+For a second installation of the same application, create an invitation with another source name and use another directory, such as `/etc/xgrc-crm-2`.
 
 ## Read on a schedule
 
@@ -117,7 +113,7 @@ Limit what a stolen token can do:
 - Let the application accept the account of the collector only from the address of its machine.
 - Allow the machine to connect only to the application, the identity provider, and XGRC.
 
-After the first answer, [send the source for approval](../../docs/installation.md#connect-a-source). Until somebody approves it, its answers don't count. Then [link the controls](../../docs/audit-preparation.md#change-the-links) of the application to your requirements.
+After the first answer, [send the source for approval](../../docs/installation.md#connect-a-source). Until somebody approves it, its answers don't count. Then link the controls of the application to your requirements. The page of each control [suggests some](../../docs/audit-preparation.md#link-suggested-requirements).
 
 ## If something is missing
 

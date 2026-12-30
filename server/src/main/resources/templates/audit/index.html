@@ -100,7 +100,7 @@ tr, li { break-inside: avoid; }
 {#for control in page.controls}
 <h3 id="control-{control.summary.id}">{control.summary.title}</h3>
 <p>{control.objective}</p>
-<p>Status: <span class="status {control.summary.status}">{control.summary.status}</span></p>
+<p>Status: <span class="status {control.summary.status}">{control.summary.status}</span>{#if control.summary.reportedByApplication}<br>Reported by the application{/if}</p>
 {#for check in control.checks}
 <h4>{check.check.title}</h4>
 <p>{#switch check.check.quantifier}{#case ANY}At least one item{#case EVERY}Every item{/switch} of <code>{check.check.fact}</code> must satisfy <code>{check.check.expression}</code>. A proof is valid for {check.check.maxAge}.</p>
@@ -110,7 +110,7 @@ tr, li { break-inside: avoid; }
 <thead><tr><th scope="col">Source</th><th scope="col">Scope</th><th scope="col">Asset</th><th scope="col">Status</th><th scope="col">Observed</th><th scope="col">Result</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
 {#for result in check.readings}
-<tr><td>{result.sourceId}</td>{#if result.reading}<td>{result.reading.scope}</td><td>{#if result.reading.asset}<code>{result.reading.asset.identity}</code>{#else}-{/if}</td><td class="status {result.status}">{result.status}</td><td>{result.reading.finishedAt}</td><td>{result.reading.failedCount} of {result.reading.totalItems} items failed.{#if result.reading.reason} {result.reading.reason}.{/if}{#for item in result.reading.failedItems}<br><code>{item}</code>{/for}</td>{#else}<td>-</td><td>-</td><td class="status {result.status}">{result.status}</td><td>-</td><td>The source has not answered in this period.</td>{/if}<td>{#let evidence=page.evidenceOf(result)}{#if check.sourceKind == 'register'}The records of the company in this package{#else if evidence}Ledger entry {evidence.sequence}<br><code>{evidence.observation.id}</code>{#else}-{/if}{/let}</td></tr>
+<tr><td>{#if check.sourceKind == 'register'}{result.sourceId}{#else}{check.sourceName}<br><code>{result.sourceId}</code>{/if}</td>{#if result.reading}<td>{result.reading.scope}</td><td>{#if result.reading.asset}<code>{result.reading.asset.identity}</code>{#else}-{/if}</td><td class="status {result.status}">{result.status}</td><td>{result.reading.finishedAt}</td><td>{result.reading.failedCount} of {result.reading.totalItems} items failed.{#if result.reading.reason} {result.reading.reason}.{/if}{#for item in result.reading.failedItems}<br><code>{item}</code>{/for}</td>{#else}<td>-</td><td>-</td><td class="status {result.status}">{result.status}</td><td>-</td><td>The source has not answered in this period.</td>{/if}<td>{#let evidence=page.evidenceOf(result)}{#if check.sourceKind == 'register'}The records of the company in this package{#else if evidence}Ledger entry {evidence.sequence}<br><code>{evidence.observation.id}</code>{#else}-{/if}{/let}</td></tr>
 {/for}
 </tbody>
 </table>
@@ -420,8 +420,8 @@ tr, li { break-inside: avoid; }
 <table>
 <thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Key ID</th><th scope="col">Registered</th><th scope="col">Revoked</th><th scope="col">State</th></tr></thead>
 <tbody>
-{#for source in page.sources}
-<tr><td>{source.id}</td><td>{source.kind}</td><td><code>{source.keyId}</code></td><td>{source.registeredAt} by {source.registeredBy}</td><td>{source.revokedAt ?: '-'}</td><td>{page.sourceStatuses.get(source.id)}</td></tr>
+{#for item in page.sources}
+<tr><td>{item.source.id}</td><td>{item.name}{#if item.application}<br>Reported by the application{/if}</td><td><code>{item.source.keyId}</code></td><td>{item.source.registeredAt} by {item.source.registeredBy}</td><td>{item.source.revokedAt ?: '-'}</td><td>{item.state}</td></tr>
 {/for}
 </tbody>
 </table>

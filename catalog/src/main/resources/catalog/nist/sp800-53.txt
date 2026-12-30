@@ -1,0 +1,1016 @@
+# Codes and short titles of NIST SP 800-53 Rev. 5, Release 5.2.0 (August 2025), without the withdrawn ones.
+# Source: https://csrc.nist.gov/projects/cprt/catalog. Works of NIST are in the public domain in the United States.
+AC-1 Policy and procedures
+AC-2 Account management
+AC-2(1) Automated system account management
+AC-2(2) Automated temporary and emergency account management
+AC-2(3) Disable accounts
+AC-2(4) Automated audit actions
+AC-2(5) Inactivity logout
+AC-2(6) Dynamic privilege management
+AC-2(7) Privileged user accounts
+AC-2(8) Dynamic account management
+AC-2(9) Restrictions on use of shared and group accounts
+AC-2(11) Usage conditions
+AC-2(12) Account monitoring for atypical usage
+AC-2(13) Disable accounts for high-risk individuals
+AC-3 Access enforcement
+AC-3(2) Dual authorization
+AC-3(3) Mandatory access control
+AC-3(4) Discretionary access control
+AC-3(5) Security-relevant information
+AC-3(7) Role-based access control
+AC-3(8) Revocation of access authorizations
+AC-3(9) Controlled release
+AC-3(10) Audited override of access control mechanisms
+AC-3(11) Restrict access to specific information types
+AC-3(12) Assert and enforce application access
+AC-3(13) Attribute-based access control
+AC-3(14) Individual access
+AC-3(15) Discretionary and mandatory access control
+AC-4 Information flow enforcement
+AC-4(1) Object security and privacy attributes
+AC-4(2) Processing domains
+AC-4(3) Dynamic information flow control
+AC-4(4) Flow control of encrypted information
+AC-4(5) Embedded data types
+AC-4(6) Metadata
+AC-4(7) One-way flow mechanisms
+AC-4(8) Security and privacy policy filters
+AC-4(9) Human reviews
+AC-4(10) Enable and disable security or privacy policy filters
+AC-4(11) Configuration of security or privacy policy filters
+AC-4(12) Data type identifiers
+AC-4(13) Decomposition into policy-relevant subcomponents
+AC-4(14) Security or privacy policy filter constraints
+AC-4(15) Detection of unsanctioned information
+AC-4(17) Domain authentication
+AC-4(19) Validation of metadata
+AC-4(20) Approved solutions
+AC-4(21) Physical or logical separation of information flows
+AC-4(22) Access only
+AC-4(23) Modify non-releasable information
+AC-4(24) Internal normalized format
+AC-4(25) Data sanitization
+AC-4(26) Audit filtering actions
+AC-4(27) Redundant/independent filtering mechanisms
+AC-4(28) Linear filter pipelines
+AC-4(29) Filter orchestration engines
+AC-4(30) Filter mechanisms using multiple processes
+AC-4(31) Failed content transfer prevention
+AC-4(32) Process requirements for information transfer
+AC-5 Separation of duties
+AC-6 Least privilege
+AC-6(1) Authorize access to security functions
+AC-6(2) Non-privileged access for nonsecurity functions
+AC-6(3) Network access to privileged commands
+AC-6(4) Separate processing domains
+AC-6(5) Privileged accounts
+AC-6(6) Privileged access by non-organizational users
+AC-6(7) Review of user privileges
+AC-6(8) Privilege levels for code execution
+AC-6(9) Log use of privileged functions
+AC-6(10) Prohibit non-privileged users from executing privileged functions
+AC-7 Unsuccessful logon attempts
+AC-7(2) Purge or wipe mobile device
+AC-7(3) Biometric attempt limiting
+AC-7(4) Use of alternate authentication factor
+AC-8 System use notification
+AC-9 Previous logon notification
+AC-9(1) Unsuccessful logons
+AC-9(2) Successful and unsuccessful logons
+AC-9(3) Notification of account changes
+AC-9(4) Additional logon information
+AC-10 Concurrent session control
+AC-11 Device lock
+AC-11(1) Pattern-hiding displays
+AC-12 Session termination
+AC-12(1) User-initiated logouts
+AC-12(2) Termination message
+AC-12(3) Timeout warning message
+AC-14 Permitted actions without identification or authentication
+AC-16 Security and privacy attributes
+AC-16(1) Dynamic attribute association
+AC-16(2) Attribute value changes by authorized individuals
+AC-16(3) Maintenance of attribute associations by system
+AC-16(4) Association of attributes by authorized individuals
+AC-16(5) Attribute displays on objects to be output
+AC-16(6) Maintenance of attribute association
+AC-16(7) Consistent attribute interpretation
+AC-16(8) Association techniques and technologies
+AC-16(9) Attribute reassignment - regrading mechanisms
+AC-16(10) Attribute configuration by authorized individuals
+AC-17 Remote access
+AC-17(1) Monitoring and control
+AC-17(2) Protection of confidentiality and integrity using encryption
+AC-17(3) Managed access control points
+AC-17(4) Privileged commands and access
+AC-17(6) Protection of mechanism information
+AC-17(9) Disconnect or disable access
+AC-17(10) Authenticate remote commands
+AC-18 Wireless access
+AC-18(1) Authentication and encryption
+AC-18(3) Disable wireless networking
+AC-18(4) Restrict configurations by users
+AC-18(5) Antennas and transmission power levels
+AC-19 Access control for mobile devices
+AC-19(4) Restrictions for classified information
+AC-19(5) Full device or container-based encryption
+AC-20 Use of external systems
+AC-20(1) Limits on authorized use
+AC-20(2) Portable storage devices - restricted use
+AC-20(3) Non-organizationally owned systems - restricted use
+AC-20(4) Network accessible storage devices - prohibited use
+AC-20(5) Portable storage devices - prohibited use
+AC-21 Information sharing
+AC-21(1) Automated decision support
+AC-21(2) Information search and retrieval
+AC-22 Publicly accessible content
+AC-23 Data mining protection
+AC-24 Access control decisions
+AC-24(1) Transmit access authorization information
+AC-24(2) No user or process identity
+AC-25 Reference monitor
+AT-1 Policy and procedures
+AT-2 Literacy training and awareness
+AT-2(1) Practical exercises
+AT-2(2) Insider threat
+AT-2(3) Social engineering and mining
+AT-2(4) Suspicious communications and anomalous system behavior
+AT-2(5) Advanced persistent threat
+AT-2(6) Cyber threat environment
+AT-3 Role-based training
+AT-3(1) Environmental controls
+AT-3(2) Physical security controls
+AT-3(3) Practical exercises
+AT-3(5) Processing personally identifiable information
+AT-4 Training records
+AT-6 Training feedback
+AU-1 Policy and procedures
+AU-2 Event logging
+AU-3 Content of audit records
+AU-3(1) Additional audit information
+AU-3(3) Limit personally identifiable information elements
+AU-4 Audit log storage capacity
+AU-4(1) Transfer to alternate storage
+AU-5 Response to audit logging process failures
+AU-5(1) Storage capacity warning
+AU-5(2) Real-time alerts
+AU-5(3) Configurable traffic volume thresholds
+AU-5(4) Shutdown on failure
+AU-5(5) Alternate audit logging capability
+AU-6 Audit record review, analysis, and reporting
+AU-6(1) Automated process integration
+AU-6(3) Correlate audit record repositories
+AU-6(4) Central review and analysis
+AU-6(5) Integrated analysis of audit records
+AU-6(6) Correlation with physical monitoring
+AU-6(7) Permitted actions
+AU-6(8) Full text analysis of privileged commands
+AU-6(9) Correlation with information from nontechnical sources
+AU-7 Audit record reduction and report generation
+AU-7(1) Automatic processing
+AU-8 Time stamps
+AU-9 Protection of audit information
+AU-9(1) Hardware write-once media
+AU-9(2) Store on separate physical systems or components
+AU-9(3) Cryptographic protection
+AU-9(4) Access by subset of privileged users
+AU-9(5) Dual authorization
+AU-9(6) Read-only access
+AU-9(7) Store on component with different operating system
+AU-10 Non-repudiation
+AU-10(1) Association of identities
+AU-10(2) Validate binding of information producer identity
+AU-10(3) Chain of custody
+AU-10(4) Validate binding of information reviewer identity
+AU-11 Audit record retention
+AU-11(1) Long-term retrieval capability
+AU-12 Audit record generation
+AU-12(1) System-wide and time-correlated audit trail
+AU-12(2) Standardized formats
+AU-12(3) Changes by authorized individuals
+AU-12(4) Query parameter audits of personally identifiable information
+AU-13 Monitoring for information disclosure
+AU-13(1) Use of automated tools
+AU-13(2) Review of monitored sites
+AU-13(3) Unauthorized replication of information
+AU-14 Session audit
+AU-14(1) System start-up
+AU-14(3) Remote viewing and listening
+AU-16 Cross-organizational audit logging
+AU-16(1) Identity preservation
+AU-16(2) Sharing of audit information
+AU-16(3) Disassociability
+CA-1 Policy and procedures
+CA-2 Control assessments
+CA-2(1) Independent assessors
+CA-2(2) Specialized assessments
+CA-2(3) Leveraging results from external organizations
+CA-3 Information exchange
+CA-3(6) Transfer authorizations
+CA-3(7) Transitive information exchanges
+CA-5 Plan of action and milestones
+CA-5(1) Automation support for accuracy and currency
+CA-6 Authorization
+CA-6(1) Joint authorization - intra-organization
+CA-6(2) Joint authorization - inter-organization
+CA-7 Continuous monitoring
+CA-7(1) Independent assessment
+CA-7(3) Trend analyses
+CA-7(4) Risk monitoring
+CA-7(5) Consistency analysis
+CA-7(6) Automation support for monitoring
+CA-8 Penetration testing
+CA-8(1) Independent penetration testing agent or team
+CA-8(2) Red team exercises
+CA-8(3) Facility penetration testing
+CA-9 Internal system connections
+CA-9(1) Compliance checks
+CM-1 Policy and procedures
+CM-2 Baseline configuration
+CM-2(2) Automation support for accuracy and currency
+CM-2(3) Retention of previous configurations
+CM-2(6) Development and test environments
+CM-2(7) Configure systems and components for high-risk areas
+CM-3 Configuration change control
+CM-3(1) Automated documentation, notification, and prohibition of changes
+CM-3(2) Testing, validation, and documentation of changes
+CM-3(3) Automated change implementation
+CM-3(4) Security and privacy representatives
+CM-3(5) Automated security response
+CM-3(6) Cryptography management
+CM-3(7) Review system changes
+CM-3(8) Prevent or restrict configuration changes
+CM-4 Impact analyses
+CM-4(1) Separate test environments
+CM-4(2) Verification of controls
+CM-5 Access restrictions for change
+CM-5(1) Automated access enforcement and audit records
+CM-5(4) Dual authorization
+CM-5(5) Privilege limitation for production and operation
+CM-5(6) Limit library privileges
+CM-6 Configuration settings
+CM-6(1) Automated management, application, and verification
+CM-6(2) Respond to unauthorized changes
+CM-7 Least functionality
+CM-7(1) Periodic review
+CM-7(2) Prevent program execution
+CM-7(3) Registration compliance
+CM-7(4) Unauthorized software - deny-by-exception
+CM-7(5) Authorized software - allow-by-exception
+CM-7(6) Confined environments with limited privileges
+CM-7(7) Code execution in protected environments
+CM-7(8) Binary or machine executable code
+CM-7(9) Prohibiting the use of unauthorized hardware
+CM-8 System component inventory
+CM-8(1) Updates during installation and removal
+CM-8(2) Automated maintenance
+CM-8(3) Automated unauthorized component detection
+CM-8(4) Accountability information
+CM-8(6) Assessed configurations and approved deviations
+CM-8(7) Centralized repository
+CM-8(8) Automated location tracking
+CM-8(9) Assignment of components to systems
+CM-9 Configuration management plan
+CM-9(1) Assignment of responsibility
+CM-10 Software usage restrictions
+CM-10(1) Open-source software
+CM-11 User-installed software
+CM-11(2) Software installation with privileged status
+CM-11(3) Automated enforcement and monitoring
+CM-12 Information location
+CM-12(1) Automated tools to support information location
+CM-13 Data action mapping
+CM-14 Signed components
+CP-1 Policy and procedures
+CP-2 Contingency plan
+CP-2(1) Coordinate with related plans
+CP-2(2) Capacity planning
+CP-2(3) Resume mission and business functions
+CP-2(5) Continue mission and business functions
+CP-2(6) Alternate processing and storage sites
+CP-2(7) Coordinate with external service providers
+CP-2(8) Identify critical assets
+CP-3 Contingency training
+CP-3(1) Simulated events
+CP-3(2) Mechanisms used in training environments
+CP-4 Contingency plan testing
+CP-4(1) Coordinate with related plans
+CP-4(2) Alternate processing site
+CP-4(3) Automated testing
+CP-4(4) Full recovery and reconstitution
+CP-4(5) Self-challenge
+CP-6 Alternate storage site
+CP-6(1) Separation from primary site
+CP-6(2) Recovery time and recovery point objectives
+CP-6(3) Accessibility
+CP-7 Alternate processing site
+CP-7(1) Separation from primary site
+CP-7(2) Accessibility
+CP-7(3) Priority of service
+CP-7(4) Preparation for use
+CP-7(6) Inability to return to primary site
+CP-8 Telecommunications services
+CP-8(1) Priority of service provisions
+CP-8(2) Single points of failure
+CP-8(3) Separation of primary and alternate providers
+CP-8(4) Provider contingency plan
+CP-8(5) Alternate telecommunication service testing
+CP-9 System backup
+CP-9(1) Testing for reliability and integrity
+CP-9(2) Test restoration using sampling
+CP-9(3) Separate storage for critical information
+CP-9(5) Transfer to alternate storage site
+CP-9(6) Redundant secondary system
+CP-9(7) Dual authorization for deletion or destruction
+CP-9(8) Cryptographic protection
+CP-10 System recovery and reconstitution
+CP-10(2) Transaction recovery
+CP-10(4) Restore within time period
+CP-10(6) Component protection
+CP-11 Alternate communications protocols
+CP-12 Safe mode
+CP-13 Alternative security mechanisms
+IA-1 Policy and procedures
+IA-2 Identification and authentication (organizational users)
+IA-2(1) Multi-factor authentication to privileged accounts
+IA-2(2) Multi-factor authentication to non-privileged accounts
+IA-2(5) Individual authentication with group authentication
+IA-2(6) Access to accounts - separate device
+IA-2(8) Access to accounts - replay resistant
+IA-2(10) Single sign-on
+IA-2(12) Acceptance of PIV credentials
+IA-2(13) Out-of-band authentication
+IA-3 Device identification and authentication
+IA-3(1) Cryptographic bidirectional authentication
+IA-3(3) Dynamic address allocation
+IA-3(4) Device attestation
+IA-4 Identifier management
+IA-4(1) Prohibit account identifiers as public identifiers
+IA-4(4) Identify user status
+IA-4(5) Dynamic management
+IA-4(6) Cross-organization management
+IA-4(8) Pairwise pseudonymous identifiers
+IA-4(9) Attribute maintenance and protection
+IA-5 Authenticator management
+IA-5(1) Password-based authentication
+IA-5(2) Public key-based authentication
+IA-5(5) Change authenticators prior to delivery
+IA-5(6) Protection of authenticators
+IA-5(7) No embedded unencrypted static authenticators
+IA-5(8) Multiple system accounts
+IA-5(9) Federated credential management
+IA-5(10) Dynamic credential binding
+IA-5(12) Biometric authentication performance
+IA-5(13) Expiration of cached authenticators
+IA-5(14) Managing content of PKI trust stores
+IA-5(15) Gsa-approved products and services
+IA-5(16) In-person or trusted external party authenticator issuance
+IA-5(17) Presentation attack detection for biometric authenticators
+IA-5(18) Password managers
+IA-6 Authentication feedback
+IA-7 Cryptographic module authentication
+IA-8 Identification and authentication (non-organizational users)
+IA-8(1) Acceptance of PIV credentials from other agencies
+IA-8(2) Acceptance of external authenticators
+IA-8(4) Use of defined profiles
+IA-8(5) Acceptance of PIV-I credentials
+IA-8(6) Disassociability
+IA-9 Service identification and authentication
+IA-10 Adaptive authentication
+IA-11 Re-authentication
+IA-12 Identity proofing
+IA-12(1) Supervisor authorization
+IA-12(2) Identity evidence
+IA-12(3) Identity evidence validation and verification
+IA-12(4) In-person validation and verification
+IA-12(5) Address confirmation
+IA-12(6) Accept externally-proofed identities
+IA-13 Identity providers and authorization servers
+IA-13(1) Protection of cryptographic keys
+IA-13(2) Verification of identity assertions and access tokens
+IA-13(3) Token management
+IR-1 Policy and procedures
+IR-2 Incident response training
+IR-2(1) Simulated events
+IR-2(2) Automated training environments
+IR-2(3) Breach
+IR-3 Incident response testing
+IR-3(1) Automated testing
+IR-3(2) Coordination with related plans
+IR-3(3) Continuous improvement
+IR-4 Incident handling
+IR-4(1) Automated incident handling processes
+IR-4(2) Dynamic reconfiguration
+IR-4(3) Continuity of operations
+IR-4(4) Information correlation
+IR-4(5) Automatic disabling of system
+IR-4(6) Insider threats
+IR-4(7) Insider threats - intra-organization coordination
+IR-4(8) Correlation with external organizations
+IR-4(9) Dynamic response capability
+IR-4(10) Supply chain coordination
+IR-4(11) Integrated incident response team
+IR-4(12) Malicious code and forensic analysis
+IR-4(13) Behavior analysis
+IR-4(14) Security operations center
+IR-4(15) Public relations and reputation repair
+IR-5 Incident monitoring
+IR-5(1) Automated tracking, data collection, and analysis
+IR-6 Incident reporting
+IR-6(1) Automated reporting
+IR-6(2) Vulnerabilities related to incidents
+IR-6(3) Supply chain coordination
+IR-7 Incident response assistance
+IR-7(1) Automation support for availability of information and support
+IR-7(2) Coordination with external providers
+IR-8 Incident response plan
+IR-8(1) Breaches
+IR-9 Information spillage response
+IR-9(2) Training
+IR-9(3) Post-spill operations
+IR-9(4) Exposure to unauthorized personnel
+MA-1 Policy and procedures
+MA-2 Controlled maintenance
+MA-2(2) Automated maintenance activities
+MA-3 Maintenance tools
+MA-3(1) Inspect tools
+MA-3(2) Inspect media
+MA-3(3) Prevent unauthorized removal
+MA-3(4) Restricted tool use
+MA-3(5) Execution with privilege
+MA-3(6) Software updates and patches
+MA-4 Nonlocal maintenance
+MA-4(1) Logging and review
+MA-4(3) Comparable security and sanitization
+MA-4(4) Authentication and separation of maintenance sessions
+MA-4(5) Approvals and notifications
+MA-4(6) Cryptographic protection
+MA-4(7) Disconnect verification
+MA-5 Maintenance personnel
+MA-5(1) Individuals without appropriate access
+MA-5(2) Security clearances for classified systems
+MA-5(3) Citizenship requirements for classified systems
+MA-5(4) Foreign nationals
+MA-5(5) Non-system maintenance
+MA-6 Timely maintenance
+MA-6(1) Preventive maintenance
+MA-6(2) Predictive maintenance
+MA-6(3) Automated support for predictive maintenance
+MA-7 Field maintenance
+MP-1 Policy and procedures
+MP-2 Media access
+MP-3 Media marking
+MP-4 Media storage
+MP-4(2) Automated restricted access
+MP-5 Media transport
+MP-5(3) Custodians
+MP-6 Media sanitization
+MP-6(1) Review, approve, track, document, and verify
+MP-6(2) Equipment testing
+MP-6(3) Nondestructive techniques
+MP-6(7) Dual authorization
+MP-6(8) Remote purging or wiping of information
+MP-7 Media use
+MP-7(2) Prohibit use of sanitization-resistant media
+MP-8 Media downgrading
+MP-8(1) Documentation of process
+MP-8(2) Equipment testing
+MP-8(3) Controlled unclassified information
+MP-8(4) Classified information
+PE-1 Policy and procedures
+PE-2 Physical access authorizations
+PE-2(1) Access by position or role
+PE-2(2) Two forms of identification
+PE-2(3) Restrict unescorted access
+PE-3 Physical access control
+PE-3(1) System access
+PE-3(2) Facility and systems
+PE-3(3) Continuous guards
+PE-3(4) Lockable casings
+PE-3(5) Tamper protection
+PE-3(7) Physical barriers
+PE-3(8) Access control vestibules
+PE-4 Access control for transmission
+PE-5 Access control for output devices
+PE-5(2) Link to individual identity
+PE-6 Monitoring physical access
+PE-6(1) Intrusion alarms and surveillance equipment
+PE-6(2) Automated intrusion recognition and responses
+PE-6(3) Video surveillance
+PE-6(4) Monitoring physical access to systems
+PE-8 Visitor access records
+PE-8(1) Automated records maintenance and review
+PE-8(3) Limit personally identifiable information elements
+PE-9 Power equipment and cabling
+PE-9(1) Redundant cabling
+PE-9(2) Automatic voltage controls
+PE-10 Emergency shutoff
+PE-11 Emergency power
+PE-11(1) Alternate power supply - minimal operational capability
+PE-11(2) Alternate power supply - self-contained
+PE-12 Emergency lighting
+PE-12(1) Essential mission and business functions
+PE-13 Fire protection
+PE-13(1) Detection systems - automatic activation and notification
+PE-13(2) Suppression systems - automatic activation and notification
+PE-13(4) Inspections
+PE-14 Environmental controls
+PE-14(1) Automatic controls
+PE-14(2) Monitoring with alarms and notifications
+PE-15 Water damage protection
+PE-15(1) Automation support
+PE-16 Delivery and removal
+PE-17 Alternate work site
+PE-18 Location of system components
+PE-19 Information leakage
+PE-19(1) National emissions policies and procedures
+PE-20 Asset monitoring and tracking
+PE-21 Electromagnetic pulse protection
+PE-22 Component marking
+PE-23 Facility location
+PL-1 Policy and procedures
+PL-2 System security and privacy plans
+PL-4 Rules of behavior
+PL-4(1) Social media and external site/application usage restrictions
+PL-7 Concept of operations
+PL-8 Security and privacy architectures
+PL-8(1) Defense in depth
+PL-8(2) Supplier diversity
+PL-9 Central management
+PL-10 Baseline selection
+PL-11 Baseline tailoring
+PM-1 Information security program plan
+PM-2 Information security program leadership role
+PM-3 Information security and privacy resources
+PM-4 Plan of action and milestones process
+PM-5 System inventory
+PM-5(1) Inventory of personally identifiable information
+PM-6 Measures of performance
+PM-7 Enterprise architecture
+PM-7(1) Offloading
+PM-8 Critical infrastructure plan
+PM-9 Risk management strategy
+PM-10 Authorization process
+PM-11 Mission and business process definition
+PM-12 Insider threat program
+PM-13 Security and privacy workforce
+PM-14 Testing, training, and monitoring
+PM-15 Security and privacy groups and associations
+PM-16 Threat awareness program
+PM-16(1) Automated means for sharing threat intelligence
+PM-17 Protecting controlled unclassified information on external systems
+PM-18 Privacy program plan
+PM-19 Privacy program leadership role
+PM-20 Dissemination of privacy program information
+PM-20(1) Privacy policies on websites, applications, and digital services
+PM-21 Accounting of disclosures
+PM-22 Personally identifiable information quality management
+PM-23 Data governance body
+PM-24 Data integrity board
+PM-25 Minimization of personally identifiable information used in testing, training, and research
+PM-26 Complaint management
+PM-27 Privacy reporting
+PM-28 Risk framing
+PM-29 Risk management program leadership roles
+PM-30 Supply chain risk management strategy
+PM-30(1) Suppliers of critical or mission-essential items
+PM-31 Continuous monitoring strategy
+PM-32 Purposing
+PS-1 Policy and procedures
+PS-2 Position risk designation
+PS-3 Personnel screening
+PS-3(1) Classified information
+PS-3(2) Formal indoctrination
+PS-3(3) Information requiring special protective measures
+PS-3(4) Citizenship requirements
+PS-4 Personnel termination
+PS-4(1) Post-employment requirements
+PS-4(2) Automated actions
+PS-5 Personnel transfer
+PS-6 Access agreements
+PS-6(2) Classified information requiring special protection
+PS-6(3) Post-employment requirements
+PS-7 External personnel security
+PS-8 Personnel sanctions
+PS-9 Position descriptions
+PT-1 Policy and procedures
+PT-2 Authority to process personally identifiable information
+PT-2(1) Data tagging
+PT-2(2) Automation
+PT-3 Personally identifiable information processing purposes
+PT-3(1) Data tagging
+PT-3(2) Automation
+PT-4 Consent
+PT-4(1) Tailored consent
+PT-4(2) Just-in-time consent
+PT-4(3) Revocation
+PT-5 Privacy notice
+PT-5(1) Just-in-time notice
+PT-5(2) Privacy Act statements
+PT-6 System of records notice
+PT-6(1) Routine uses
+PT-6(2) Exemption rules
+PT-7 Specific categories of personally identifiable information
+PT-7(1) Social Security numbers
+PT-7(2) First Amendment information
+PT-8 Computer matching requirements
+RA-1 Policy and procedures
+RA-2 Security categorization
+RA-2(1) Impact-level prioritization
+RA-3 Risk assessment
+RA-3(1) Supply chain risk assessment
+RA-3(2) Use of all-source intelligence
+RA-3(3) Dynamic threat awareness
+RA-3(4) Predictive cyber analytics
+RA-5 Vulnerability monitoring and scanning
+RA-5(2) Update vulnerabilities to be scanned
+RA-5(3) Breadth and depth of coverage
+RA-5(4) Discoverable information
+RA-5(5) Privileged access
+RA-5(6) Automated trend analyses
+RA-5(8) Review historic audit logs
+RA-5(10) Correlate scanning information
+RA-5(11) Public disclosure program
+RA-6 Technical surveillance countermeasures survey
+RA-7 Risk response
+RA-8 Privacy impact assessments
+RA-9 Criticality analysis
+RA-10 Threat hunting
+SA-1 Policy and procedures
+SA-2 Allocation of resources
+SA-3 System development life cycle
+SA-3(1) Manage preproduction environment
+SA-3(2) Use of live or operational data
+SA-3(3) Technology refresh
+SA-4 Acquisition process
+SA-4(1) Functional properties of controls
+SA-4(2) Design and implementation information for controls
+SA-4(3) Development methods, techniques, and practices
+SA-4(5) System, component, and service configurations
+SA-4(6) Use of information assurance products
+SA-4(7) Niap-approved protection profiles
+SA-4(8) Continuous monitoring plan for controls
+SA-4(9) Functions, ports, protocols, and services in use
+SA-4(10) Use of approved PIV products
+SA-4(11) System of records
+SA-4(12) Data ownership
+SA-5 System documentation
+SA-8 Security and privacy engineering principles
+SA-8(1) Clear abstractions
+SA-8(2) Least common mechanism
+SA-8(3) Modularity and layering
+SA-8(4) Partially ordered dependencies
+SA-8(5) Efficiently mediated access
+SA-8(6) Minimized sharing
+SA-8(7) Reduced complexity
+SA-8(8) Secure evolvability
+SA-8(9) Trusted components
+SA-8(10) Hierarchical trust
+SA-8(11) Inverse modification threshold
+SA-8(12) Hierarchical protection
+SA-8(13) Minimized security elements
+SA-8(14) Least privilege
+SA-8(15) Predicate permission
+SA-8(16) Self-reliant trustworthiness
+SA-8(17) Secure distributed composition
+SA-8(18) Trusted communications channels
+SA-8(19) Continuous protection
+SA-8(20) Secure metadata management
+SA-8(21) Self-analysis
+SA-8(22) Accountability and traceability
+SA-8(23) Secure defaults
+SA-8(24) Secure failure and recovery
+SA-8(25) Economic security
+SA-8(26) Performance security
+SA-8(27) Human factored security
+SA-8(28) Acceptable security
+SA-8(29) Repeatable and documented procedures
+SA-8(30) Procedural rigor
+SA-8(31) Secure system modification
+SA-8(32) Sufficient documentation
+SA-8(33) Minimization
+SA-9 External system services
+SA-9(1) Risk assessments and organizational approvals
+SA-9(2) Identification of functions, ports, protocols, and services
+SA-9(3) Establish and maintain trust relationship with providers
+SA-9(4) Consistent interests of consumers and providers
+SA-9(5) Processing, storage, and service location
+SA-9(6) Organization-controlled cryptographic keys
+SA-9(7) Organization-controlled integrity checking
+SA-9(8) Processing and storage location - U.S. jurisdiction
+SA-10 Developer configuration management
+SA-10(1) Software and firmware integrity verification
+SA-10(2) Alternative configuration management processes
+SA-10(3) Hardware integrity verification
+SA-10(4) Trusted generation
+SA-10(5) Mapping integrity for version control
+SA-10(6) Trusted distribution
+SA-10(7) Security and privacy representatives
+SA-11 Developer testing and evaluation
+SA-11(1) Static code analysis
+SA-11(2) Threat modeling and vulnerability analyses
+SA-11(3) Independent verification of assessment plans and evidence
+SA-11(4) Manual code reviews
+SA-11(5) Penetration testing
+SA-11(6) Attack surface reviews
+SA-11(7) Verify scope of testing and evaluation
+SA-11(8) Dynamic code analysis
+SA-11(9) Interactive application security testing
+SA-15 Development process, standards, and tools
+SA-15(1) Quality metrics
+SA-15(2) Security and privacy tracking tools
+SA-15(3) Criticality analysis
+SA-15(5) Attack surface reduction
+SA-15(6) Continuous improvement
+SA-15(7) Automated vulnerability analysis
+SA-15(8) Reuse of threat and vulnerability information
+SA-15(10) Incident response plan
+SA-15(11) Archive system or component
+SA-15(12) Minimize personally identifiable information
+SA-15(13) Logging syntax
+SA-16 Developer-provided training
+SA-17 Developer security and privacy architecture and design
+SA-17(1) Formal policy model
+SA-17(2) Security-relevant components
+SA-17(3) Formal correspondence
+SA-17(4) Informal correspondence
+SA-17(5) Conceptually simple design
+SA-17(6) Structure for testing
+SA-17(7) Structure for least privilege
+SA-17(8) Orchestration
+SA-17(9) Design diversity
+SA-20 Customized development of critical components
+SA-21 Developer screening
+SA-22 Unsupported system components
+SA-23 Specialization
+SA-24 Design for cyber resiliency
+SC-1 Policy and procedures
+SC-2 Separation of system and user functionality
+SC-2(1) Interfaces for non-privileged users
+SC-2(2) Disassociability
+SC-3 Security function isolation
+SC-3(1) Hardware separation
+SC-3(2) Access and flow control functions
+SC-3(3) Minimize nonsecurity functionality
+SC-3(4) Module coupling and cohesiveness
+SC-3(5) Layered structures
+SC-4 Information in shared system resources
+SC-4(2) Multilevel or periods processing
+SC-5 Denial-of-service protection
+SC-5(1) Restrict ability to attack other systems
+SC-5(2) Capacity, bandwidth, and redundancy
+SC-5(3) Detection and monitoring
+SC-6 Resource availability
+SC-7 Boundary protection
+SC-7(3) Access points
+SC-7(4) External telecommunications services
+SC-7(5) Deny by default - allow by exception
+SC-7(7) Split tunneling for remote devices
+SC-7(8) Route traffic to authenticated proxy servers
+SC-7(9) Restrict threatening outgoing communications traffic
+SC-7(10) Prevent exfiltration
+SC-7(11) Restrict incoming communications traffic
+SC-7(12) Host-based protection
+SC-7(13) Isolation of security tools, mechanisms, and support components
+SC-7(14) Protect against unauthorized physical connections
+SC-7(15) Networked privileged accesses
+SC-7(16) Prevent discovery of system components
+SC-7(17) Automated enforcement of protocol formats
+SC-7(18) Fail secure
+SC-7(19) Block communication from non-organizationally configured hosts
+SC-7(20) Dynamic isolation and segregation
+SC-7(21) Isolation of system components
+SC-7(22) Separate subnets for connecting to different security domains
+SC-7(23) Disable sender feedback on protocol validation failure
+SC-7(24) Personally identifiable information
+SC-7(25) Unclassified national security system connections
+SC-7(26) Classified national security system connections
+SC-7(27) Unclassified non-national security system connections
+SC-7(28) Connections to public networks
+SC-7(29) Separate subnets to isolate functions
+SC-8 Transmission confidentiality and integrity
+SC-8(1) Cryptographic protection
+SC-8(2) Pre- and post-transmission handling
+SC-8(3) Cryptographic protection for message externals
+SC-8(4) Conceal or randomize communications
+SC-8(5) Protected distribution system
+SC-10 Network disconnect
+SC-11 Trusted path
+SC-11(1) Irrefutable communications path
+SC-12 Cryptographic key establishment and management
+SC-12(1) Availability
+SC-12(2) Symmetric keys
+SC-12(3) Asymmetric keys
+SC-12(6) Physical control of keys
+SC-13 Cryptographic protection
+SC-15 Collaborative computing devices and applications
+SC-15(1) Physical or logical disconnect
+SC-15(3) Disabling and removal in secure work areas
+SC-15(4) Explicitly indicate current participants
+SC-16 Transmission of security and privacy attributes
+SC-16(1) Integrity verification
+SC-16(2) Anti-spoofing mechanisms
+SC-16(3) Cryptographic binding
+SC-17 Public key infrastructure certificates
+SC-18 Mobile code
+SC-18(1) Identify unacceptable code and take corrective actions
+SC-18(2) Acquisition, development, and use
+SC-18(3) Prevent downloading and execution
+SC-18(4) Prevent automatic execution
+SC-18(5) Allow execution only in confined environments
+SC-20 Secure name/address resolution service (authoritative source)
+SC-20(2) Data origin and integrity
+SC-21 Secure name/address resolution service (recursive or caching resolver)
+SC-22 Architecture and provisioning for name/address resolution service
+SC-23 Session authenticity
+SC-23(1) Invalidate session identifiers at logout
+SC-23(3) Unique system-generated session identifiers
+SC-23(5) Allowed certificate authorities
+SC-24 Fail in known state
+SC-25 Thin nodes
+SC-26 Decoys
+SC-27 Platform-independent applications
+SC-28 Protection of information at rest
+SC-28(1) Cryptographic protection
+SC-28(2) Offline storage
+SC-28(3) Cryptographic keys
+SC-29 Heterogeneity
+SC-29(1) Virtualization techniques
+SC-30 Concealment and misdirection
+SC-30(2) Randomness
+SC-30(3) Change processing and storage locations
+SC-30(4) Misleading information
+SC-30(5) Concealment of system components
+SC-31 Covert channel analysis
+SC-31(1) Test covert channels for exploitability
+SC-31(2) Maximum bandwidth
+SC-31(3) Measure bandwidth in operational environments
+SC-32 System partitioning
+SC-32(1) Separate physical domains for privileged functions
+SC-34 Non-modifiable executable programs
+SC-34(1) No writable storage
+SC-34(2) Integrity protection on read-only media
+SC-35 External malicious code identification
+SC-36 Distributed processing and storage
+SC-36(1) Polling techniques
+SC-36(2) Synchronization
+SC-37 Out-of-band channels
+SC-37(1) Ensure delivery and transmission
+SC-38 Operations security
+SC-39 Process isolation
+SC-39(1) Hardware separation
+SC-39(2) Separate execution domain per thread
+SC-40 Wireless link protection
+SC-40(1) Electromagnetic interference
+SC-40(2) Reduce detection potential
+SC-40(3) Imitative or manipulative communications deception
+SC-40(4) Signal parameter identification
+SC-41 Port and I/O device access
+SC-42 Sensor capability and data
+SC-42(1) Reporting to authorized individuals or roles
+SC-42(2) Authorized use
+SC-42(4) Notice of collection
+SC-42(5) Collection minimization
+SC-43 Usage restrictions
+SC-44 Detonation chambers
+SC-45 System time synchronization
+SC-45(1) Synchronization with authoritative time source
+SC-45(2) Secondary authoritative time source
+SC-46 Cross domain policy enforcement
+SC-47 Alternate communications paths
+SC-48 Sensor relocation
+SC-48(1) Dynamic relocation of sensors or monitoring capabilities
+SC-49 Hardware-enforced separation and policy enforcement
+SC-50 Software-enforced separation and policy enforcement
+SC-51 Hardware-based protection
+SI-1 Policy and procedures
+SI-2 Flaw remediation
+SI-2(2) Automated flaw remediation status
+SI-2(3) Time to remediate flaws and benchmarks for corrective actions
+SI-2(4) Automated patch management tools
+SI-2(5) Automatic software and firmware updates
+SI-2(6) Removal of previous versions of software and firmware
+SI-2(7) Root cause analysis
+SI-3 Malicious code protection
+SI-3(4) Updates only by privileged users
+SI-3(6) Testing and verification
+SI-3(8) Detect unauthorized commands
+SI-3(10) Malicious code analysis
+SI-4 System monitoring
+SI-4(1) System-wide intrusion detection system
+SI-4(2) Automated tools and mechanisms for real-time analysis
+SI-4(3) Automated tool and mechanism integration
+SI-4(4) Inbound and outbound communications traffic
+SI-4(5) System-generated alerts
+SI-4(7) Automated response to suspicious events
+SI-4(9) Testing of monitoring tools and mechanisms
+SI-4(10) Visibility of encrypted communications
+SI-4(11) Analyze communications traffic anomalies
+SI-4(12) Automated organization-generated alerts
+SI-4(13) Analyze traffic and event patterns
+SI-4(14) Wireless intrusion detection
+SI-4(15) Wireless to wireline communications
+SI-4(16) Correlate monitoring information
+SI-4(17) Integrated situational awareness
+SI-4(18) Analyze traffic and covert exfiltration
+SI-4(19) Risk for individuals
+SI-4(20) Privileged users
+SI-4(21) Probationary periods
+SI-4(22) Unauthorized network services
+SI-4(23) Host-based devices
+SI-4(24) Indicators of compromise
+SI-4(25) Optimize network traffic analysis
+SI-5 Security alerts, advisories, and directives
+SI-5(1) Automated alerts and advisories
+SI-6 Security and privacy function verification
+SI-6(2) Automation support for distributed testing
+SI-6(3) Report verification results
+SI-7 Software, firmware, and information integrity
+SI-7(1) Integrity checks
+SI-7(2) Automated notifications of integrity violations
+SI-7(3) Centrally managed integrity tools
+SI-7(5) Automated response to integrity violations
+SI-7(6) Cryptographic protection
+SI-7(7) Integration of detection and response
+SI-7(8) Auditing capability for significant events
+SI-7(9) Verify boot process
+SI-7(10) Protection of boot firmware
+SI-7(12) Integrity verification
+SI-7(15) Code authentication
+SI-7(16) Time limit on process execution without supervision
+SI-7(17) Runtime application self-protection
+SI-8 Spam protection
+SI-8(2) Automatic updates
+SI-8(3) Continuous learning capability
+SI-10 Information input validation
+SI-10(1) Manual override capability
+SI-10(2) Review and resolve errors
+SI-10(3) Predictable behavior
+SI-10(4) Timing interactions
+SI-10(5) Restrict inputs to trusted sources and approved formats
+SI-10(6) Injection prevention
+SI-11 Error handling
+SI-12 Information management and retention
+SI-12(1) Limit personally identifiable information elements
+SI-12(2) Minimize personally identifiable information in testing, training, and research
+SI-12(3) Information disposal
+SI-13 Predictable failure prevention
+SI-13(1) Transferring component responsibilities
+SI-13(3) Manual transfer between components
+SI-13(4) Standby component installation and notification
+SI-13(5) Failover capability
+SI-14 Non-persistence
+SI-14(1) Refresh from trusted sources
+SI-14(2) Non-persistent information
+SI-14(3) Non-persistent connectivity
+SI-15 Information output filtering
+SI-16 Memory protection
+SI-17 Fail-safe procedures
+SI-18 Personally identifiable information quality operations
+SI-18(1) Automation support
+SI-18(2) Data tags
+SI-18(3) Collection
+SI-18(4) Individual requests
+SI-18(5) Notice of correction or deletion
+SI-19 De-identification
+SI-19(1) Collection
+SI-19(2) Archiving
+SI-19(3) Release
+SI-19(4) Removal, masking, encryption, hashing, or replacement of direct identifiers
+SI-19(5) Statistical disclosure control
+SI-19(6) Differential privacy
+SI-19(7) Validated algorithms and software
+SI-19(8) Motivated intruder
+SI-20 Tainting
+SI-21 Information refresh
+SI-22 Information diversity
+SI-23 Information fragmentation
+SR-1 Policy and procedures
+SR-2 Supply chain risk management plan
+SR-2(1) Establish SCRM team
+SR-3 Supply chain controls and processes
+SR-3(1) Diverse supply base
+SR-3(2) Limitation of harm
+SR-3(3) Sub-tier flow down
+SR-4 Provenance
+SR-4(1) Identity
+SR-4(2) Track and trace
+SR-4(3) Validate as genuine and not altered
+SR-4(4) Supply chain integrity - pedigree
+SR-5 Acquisition strategies, tools, and methods
+SR-5(1) Adequate supply
+SR-5(2) Assessments prior to selection, acceptance, modification, or update
+SR-6 Supplier assessments and reviews
+SR-6(1) Testing and analysis
+SR-7 Supply chain operations security
+SR-8 Notification agreements
+SR-9 Tamper resistance and detection
+SR-9(1) Multiple stages of system development life cycle
+SR-10 Inspection of systems or components
+SR-11 Component authenticity
+SR-11(1) Anti-counterfeit training
+SR-11(2) Configuration control for component service and repair
+SR-11(3) Anti-counterfeit scanning
+SR-12 Component disposal

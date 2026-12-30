@@ -11,6 +11,8 @@ type Explanations = {
 const CODE = /^([A-Z][\w.]*)(?: in ([\w-]+(?:, [\w-]+)*))?$/;
 /** A gap that has its own cause, such as `TAGS_NOT_READ: AccessDenied`. */
 const WITH_CAUSE = /^([A-Z][A-Z_]+): ([A-Z][\w.]*)$/;
+/** What is wrong with which field of an application, such as `FIELD_MISSING owner`. A question mark stands for a name that is none. */
+const WITH_FIELD = /^([A-Z]+(?:_[A-Z]+)+) ([A-Za-z]\w*|\?)$/;
 /** The question, and where it was asked. */
 const WITH_FACT = /^(.+) \(([^()]*)\): (.+)$/;
 const NOT_READ = /^(.*?)( \(not read: \d+\))?$/;
@@ -35,6 +37,10 @@ function explainReason(reason: string, words: Explanations): string {
   const [, gap, cause] = WITH_CAUSE.exec(reason) ?? [];
 
   if (gap && cause) return words.codes[gap] ?? explainCode(cause, words);
+
+  const [, wrong, field] = WITH_FIELD.exec(reason) ?? [];
+
+  if (wrong && field) return field === '?' ? explainCode(wrong, words) : `${explainCode(wrong, words)} (${field})`;
 
   const [, code, regions] = CODE.exec(reason) ?? [];
 

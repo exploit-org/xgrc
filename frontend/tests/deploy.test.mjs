@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEVICE_SETUPS, ENROLL_COMMANDS, guidePath, kindOf, MODULE_SETUPS, SETTINGS_FILES, THING_SETUPS } from '../src/constant/collector.ts';
+import { APPLICATION_GUIDE, APPLICATION_SIGN_INS, applicationCommands, applicationOf, applicationSettings, connectId, DEVICE_SETUPS, ENROLL_COMMANDS, guidePath, kindOf, MODULE_SETUPS, SETTINGS_FILES, SETUPS, THING_SETUPS } from '../src/constant/collector.ts';
 
 const SERVER = 'https://xgrc.example.com';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -106,4 +106,40 @@ test('the commands and settings of each laptop tool are the ones of the guide, w
     assert.equal(guidePath(setup), 'deploy/devices/README.md');
     assert.equal(kindOf(setup), 'devices');
   }
+});
+
+test('the commands and settings of an application are the ones of the guide, which shows them for a CRM', () => {
+  const guide = read(APPLICATION_GUIDE);
+  const shown = guide.replaceAll(/\\\n\s+/g, '');
+
+  for (const command of applicationCommands('crm', SERVER)) assert.ok(shown.includes(command), command);
+
+  for (const signIn of APPLICATION_SIGN_INS) {
+    const { name, place, content } = applicationSettings('crm', signIn);
+    const names = [...content(SERVER).matchAll(/^#?(XGRC_\w+)=/gm)].map(([, key]) => key);
+
+    assert.equal(`${place}/${name}`, '/etc/xgrc-crm/collector.env');
+    assert.ok(names.includes('XGRC_APP_URL'));
+    assert.equal(names.includes('XGRC_APP_TOKEN_FILE'), signIn === 'token');
+    assert.equal(names.includes('XGRC_APP_CLIENT_SECRET_FILE'), signIn === 'account');
+    assert.deepEqual(names.filter((key) => !guide.includes(key)), []);
+  }
+});
+
+test('two installations of one application share neither a key nor a name', () => {
+  const [first, second] = ['crm', 'crm-2'].map((id) => applicationCommands(id, SERVER).join('\n'));
+
+  assert.match(first, /-v \/etc\/xgrc-crm:/);
+  assert.match(second, /-v \/etc\/xgrc-crm-2:/);
+  assert.match(second, /--name xgrc-collector-crm-2 /);
+});
+
+test('an application never takes the address of one of our setups', () => {
+  for (const kind of ['aws', 'directory', 'devices', 'github', 'linux']) assert.equal(connectId(kind), kind);
+  for (const kind of ['crm', 'fleet', 'google', 'jamf']) {
+    assert.ok(!SETUPS.includes(connectId(kind)), kind);
+    assert.equal(applicationOf(connectId(kind)), kind);
+  }
+
+  assert.equal(applicationOf('fleet'), null);
 });

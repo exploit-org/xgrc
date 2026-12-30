@@ -10,6 +10,8 @@ import type {
   LinkDraft,
   LinkDraftInput,
   LinkInput,
+  LinkOrigin,
+  SuggestedLinksInput,
   MethodChange,
   ControlOwnerInput,
   DataChange,
@@ -76,7 +78,7 @@ export type StoredTask = Omit<Task, 'id' | 'state' | 'mayComplete' | 'session' |
 export type StoredPerson = { readonly id: string; readonly name: string; readonly email: string | null; readonly roles: ExamplePerson['roles']; readonly subject: string | null; readonly active: boolean; readonly leftOn: string | null; readonly erased: boolean; readonly engineer: boolean; readonly githubName: string | null };
 export type DataState = { readonly revision: number; readonly name: string; readonly description: string | null; readonly dataClass: string; readonly personal: boolean; readonly owner: Owner | null; readonly closed: boolean };
 /** @property key the framework and the requirement */
-export type StoredLink = LinkInput & { readonly key: string; readonly controlId: string; readonly by: string };
+export type StoredLink = LinkInput & { readonly origin: LinkOrigin; readonly key: string; readonly controlId: string; readonly by: string };
 type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'title'> & { readonly closed: boolean };
 
 /** Only one person, a company whose sources have just answered, or one that has worked for months. */
@@ -110,6 +112,7 @@ export class Company {
   readonly reviews = new ReviewBook(this);
   readonly scopes = new Map<string, ScopeChange>();
   readonly links = new Map<string, StoredLink>();
+  readonly hasApplication: boolean;
   readonly linkDrafts = new Map<string, StoredDraft>();
   /** Findings that somebody says are fixed. */
   readonly checking = new Set<string>();
@@ -133,6 +136,8 @@ export class Company {
   private sequence = 1203;
 
   constructor(now: number, content: Content) {
+    this.hasApplication = content === 'everything';
+
     const known = content !== 'nothing' ? Object.values<ExamplePerson>(PEOPLE) : [{ ...PEOPLE.dana, roles: ALONE }];
 
     known.forEach(({ id, name, email, roles, subject, active }) => {
@@ -481,7 +486,7 @@ export class Company {
     return this.links.get(`${link}/ready`)?.linked === false;
   }
 
-  changeLink(key: string, controlId: string, input: LinkInput, moment: Moment) {
+  changeLink(key: string, controlId: string, input: LinkInput, moment: Moment, origin: LinkOrigin = 'PERSON') {
     const id = `${key}/${controlId}${input.ready ? '/ready' : ''}`;
     const before = this.links.get(id);
     const seen = before && (before.ready || before.linked) ? before.revision : 0;
@@ -489,9 +494,15 @@ export class Company {
     if (seen !== input.revision) throw new Rejection(409, 'REVISION_OUTDATED', 'The link was changed in the meantime. Load it again');
     if (!input.ready && !input.linked && !before?.linked) throw new Rejection(400, 'RECORD_REFUSED', 'The company has no such link');
 
-    this.links.set(id, { ...input, revision: (before?.revision ?? 0) + 1, key, controlId, by: moment.person.name });
+    this.links.set(id, { ...input, origin, revision: (before?.revision ?? 0) + 1, key, controlId, by: moment.person.name });
 
     if (!input.ready && input.linked) this.linkDrafts.delete(`${key}/${controlId}`);
+  }
+
+  takeSuggestions(controlId: string, { links, reason }: SuggestedLinksInput, moment: Moment) {
+    requireRule(links.length > 0, 'Choose at least one requirement');
+
+    for (const { frameworkId, requirementId, needed } of links) this.changeLink(`${frameworkId}/${requirementId}`, controlId, { ready: false, revision: 0, linked: true, needed, reason }, moment, 'NIST');
   }
 
   draftLink(frameworkId: string, requirementId: string, controlId: string, { revision, ...input }: LinkDraftInput, moment: Moment) {

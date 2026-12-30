@@ -53,7 +53,7 @@ test('several new sources go to the second person with one click, and no code is
 
     await become(page, 'anna', origin, '/approvals');
     await page.until(`!!${card('cloud-two')}`);
-    assert.match(await page.evaluate(`${card('cloud-two')}.textContent`), /New sourcecloud-two/);
+    assert.match(await page.evaluate(`${card('cloud-two')}.textContent`), /New sourceAWS cloud-two/);
     assert.doesNotMatch(await page.evaluate(`${card('cloud-two')}.textContent`), /critical/);
     assert.match(await page.evaluate(text('.page .sentence')), /3 new sources/);
     await assertClean(page, origin);
@@ -73,7 +73,8 @@ test('the first item always has the main button, also under the mouse, and long 
       return { ...answer, work: { ...answer.work, todo: [{ ...first, why: null }, ...more], waiting: [{ ...first, id: 'waits', title: 'Something waits', waiting: wait }] } };
     }`);
     await go(page, '/');
-    await page.until(`!!document.querySelector('.first-item a.button')`);
+    // The page first shows what it read before.
+    await page.until(`!!document.querySelector('.first-item a.button') && ${text('.first-item')}.includes('Policy number 1')`);
 
     const paint = `getComputedStyle(document.querySelector('.first-item a.button')).backgroundColor`;
     const coral = await page.evaluate(`((probe) => { probe.className = 'button-main'; document.body.append(probe); const color = getComputedStyle(probe).backgroundColor; probe.remove(); return color; })(document.createElement('i'))`);

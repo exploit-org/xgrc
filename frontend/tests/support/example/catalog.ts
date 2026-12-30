@@ -25,6 +25,7 @@ export type Control = {
   readonly owner: AreaId;
   readonly title: string;
   readonly objective: string;
+  readonly nist?: readonly string[];
   readonly checks: readonly Check[];
 };
 export type RequirementDefinition = {
@@ -32,6 +33,7 @@ export type RequirementDefinition = {
   readonly summary: string;
   readonly needs?: readonly string[];
   readonly helps?: readonly string[];
+  readonly nist?: readonly string[];
 };
 export type Section = {
   readonly id: string;
@@ -82,7 +84,12 @@ export type BlankDefinition = { readonly name: string; readonly fill?: 'company_
 
 export const AREAS = readFrom<readonly AreaDefinition[]>('templates/areas.yaml', 'areas');
 export const BLANKS = readFrom<readonly BlankDefinition[]>('templates/blanks.yaml', 'policyBlanks');
-export const CONTROLS = readAll<Control>('controls', 'controls');
+/** An application that XGRC knows only by its own file. */
+export const APPLICATION = { kind: 'crm', name: 'Customer CRM' } as const;
+const APPLICATION_FILE = '../../../../../collector-app/src/testFixtures/resources/applications/crm-controls.yaml';
+export const CONTROLS = [...readAll<Control>('controls', 'controls'), ...readFrom<readonly Control[]>(APPLICATION_FILE, 'controls')];
+/** Titles of the codes in the catalog, by code. */
+export const NIST_TITLES: ReadonlyMap<string, string> = new Map(readFileSync(new URL('nist/sp800-53.txt', DIRECTORY), 'utf8').split('\n').filter((line) => line !== '' && !line.startsWith('#')).map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]));
 export const CHECKS = CONTROLS.flatMap((control) => control.checks.map((check) => ({ ...check, ...repairOf(check), controlId: control.id, areaId: control.owner })));
 export const POLICY_TEMPLATES = readFrom<readonly PolicyTemplate[]>('templates/policies.yaml', 'policyTemplates').map(complete);
 export const TASK_TEMPLATES = readFrom<readonly TaskTemplate[]>('templates/tasks.yaml', 'taskTemplates');
@@ -117,6 +124,10 @@ export function fixesFor(checkId: string, item: string | null): readonly Instruc
   const value = (place: string) => (place === 'item' && item !== null && /^[A-Za-z0-9][A-Za-z0-9._/:@+=-]*$/.test(item) ? item : `<${placeholders[place]}>`);
 
   return fixes.map((fix) => ({ ...fix, text: fix.text.replace(/\$\{([^{}]*)\}/g, (_, place: string) => value(place)) }));
+}
+
+export function isOfApplication(controlId: string): boolean {
+  return controlId.startsWith(`${APPLICATION.kind}.`);
 }
 
 export function controlOf(id: string): Control {

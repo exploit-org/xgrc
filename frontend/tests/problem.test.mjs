@@ -79,6 +79,13 @@ test('every reason that a guide explains has words on the page too', () => {
   }
 });
 
+test('the field of an application stands behind the sentence, and only as text', () => {
+  assert.equal(explainProblem('FIELD_UNEXPECTED onwer', words), 'The application sent a field that is not in its rules. Its developer has to remove it (onwer)');
+  assert.equal(explainProblem('FIELD_UNEXPECTED ?', words), 'The application sent a field that is not in its rules. Its developer has to remove it');
+  assert.equal(explainProblem('PERSONAL_DATA contact', words).endsWith('(contact)'), true);
+  assert.equal(explainProblem('NOT A CODE <b>x</b>', words), 'NOT A CODE <b>x</b>');
+});
+
 test('a problem keeps its question, its regions and its number, and nothing is a code', () => {
   const { codes } = words;
 
@@ -110,5 +117,6 @@ test('a scope has the name that people use', () => {
   assert.equal(nameOf('oci', 'ocid1.tenancy.oc1..aaaabbbbcccc'), 'Oracle Cloud tenancy …bbcccc');
   assert.equal(nameOf('linux', 'db-1'), 'server db-1');
   assert.equal(nameOf('directory', 'acme.example/okta'), 'Company sign-in acme.example/okta', 'An unknown product is no Keycloak');
-  assert.equal(nameOf('crm', 'main'), 'crm main', 'Only a catalog file of the company knows this kind');
+  assert.equal(nameOf('crm', 'main'), 'Customer CRM main', 'The name comes from the catalog file');
+  assert.equal(nameOf('erp', 'main'), 'erp main', 'A kind without a name');
 });

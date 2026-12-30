@@ -31,3 +31,45 @@ facts:
     attributes: { door: identity, cardReader: boolean }
     recheck:
       - { name: Console, kind: steps, text: Look at the doors }
+controls:
+  # Whatever an application writes is text of a stranger.
+  - id: crm.customer-admins-protected
+    area: Access
+    owner: technology
+    title: Administrators of customers have a second factor
+    objective: "A stolen password must not be enough. <script>alert(1)</script>"
+    nist: [IA-2]
+    checks:
+      - id: crm.customer-admins-protected
+        title: Every administrator of a customer has a second factor
+        label: MFA for customer administrators
+        action: Require a second factor
+        why: A stolen password opens all data of this customer.
+        severity: high
+        fixes:
+          - { name: Steps, kind: steps, text: "In the CRM, require a second factor for ${item}" }
+        placeholders: { item: number of the administrator }
+        fact: crm.customer-admins
+        expression: secondFactor
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Require a second factor for this administrator.
+        examples:
+          proven: { customer: "c-17", secondFactor: true }
+          broken: { customer: "c-17", secondFactor: false }
+frameworks:
+  # A framework of the company. No application knows it.
+  - id: customer-baseline
+    name: Customer baseline
+    version: "1"
+    auditModel: attestation
+    startsInUse: true
+    applicabilityStatement: false
+    sections:
+      - id: access
+        title: Access
+        optional: false
+        excludable: true
+        requirements:
+          - { id: "1", summary: Nobody signs in with a password alone., nist: [IA-2] }
+          - { id: "2", summary: Doors are locked., nist: [PE-3] }

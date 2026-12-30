@@ -18,6 +18,7 @@ export const REASON_FILES = [
   `collector/${COLLECTOR}/constant/IncompleteReason.java`,
   `collector/${COLLECTOR}/constant/ProviderReason.java`,
   ...[
+    ['app', 'ApplicationReason'],
     ['aws', 'ExplorerReason'],
     ['aws', 'GapReason'],
     ['azure', 'AzureReason'],
@@ -37,8 +38,10 @@ const PROJECT_INPUTS = [
   'openapi.yaml',
   ...REASON_FILES,
   'catalog/src/main/resources/catalog',
+  // The example company has this application.
+  'collector-app/src/testFixtures/resources/applications/crm-controls.yaml',
   ...['aws', 'azure', 'gcp', 'oci'].map((cloud) => `deploy/${cloud}/variables.tf`),
-  ...['aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
+  ...['app', 'aws', 'azure', 'devices', 'directory', 'gcp', 'github', 'gitlab', 'linux', 'oci'].map((kind) => `deploy/${kind}/README.md`)
 ];
 const ENV_FILE = /(?:^|\/)\.env(?:\.|$)/;
 

@@ -58,6 +58,7 @@ takeBackProposal: of le+ap                    |     !     -     -     -     -   
 
 # Sources
 listSources                                   |     !     -     -     +     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listApplications                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 listInvitations                               |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 createInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 cancelInvitation                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
@@ -143,6 +144,8 @@ getControl: free, of People                   |     !     -     -     -     +   
 changeControlOwner                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 listDecisions                                 |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 createDecision                                |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+takeSuggestions: needed                       |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+takeSuggestions: only helps                   |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 changeDecision: end it                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 
 # Risks

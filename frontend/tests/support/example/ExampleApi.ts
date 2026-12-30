@@ -11,7 +11,7 @@ import { addIncidents } from './incidents.ts';
 import { grow } from './large.ts';
 import { isAllowed } from './permissions.ts';
 import { AreaViews } from './areaViews.ts';
-import { BLANKS, CHECKS, POLICY_TEMPLATES, POLICY_TOPICS, RISK_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
+import { APPLICATION, BLANKS, CHECKS, POLICY_TEMPLATES, POLICY_TOPICS, RISK_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import { Company, DAY, HOUR, type Content } from './Company.ts';
 import { ASSETS, ORGANIZATION, SOURCES, type AssetData, type ExampleSource } from './data.ts';
 import { entryHash, exampleKey, sha256, signEnvelope } from './ledger.ts';
@@ -399,6 +399,8 @@ export class ExampleApi {
       case 'tasks':
         return ok(id ? views.taskDetail(id, person) : views.tasks(person));
       case 'sources':
+        if (id === 'applications') return ok(this.company.hasApplication ? [APPLICATION] : []);
+
         return ok(this.sources.map((source) => ({ ...source, ...this.stateOf(source), blindControls: source.silent ? views.blind(source.id) : [], assetCount: [...this.company.assets.values()].filter(({ seen }) => source.id in seen).length })));
       case 'invitations':
         return ok(this.invitations.map(({ invitation }) => invitation));
@@ -521,7 +523,8 @@ export class ExampleApi {
         return { status, body: this.views().dataDetail(own) };
       }
       case 'controls':
-        company.changeControlOwner(id!, body, moment);
+        if (part === 'suggestions') company.takeSuggestions(id!, body, moment);
+        else company.changeControlOwner(id!, body, moment);
 
         return ok(this.views().controlDetail(id!, person));
       case 'applicability':
@@ -1069,6 +1072,8 @@ export class ExampleApi {
       keyId: key.keyId,
       envelope,
       observation,
+      sourceName: productOf(observation.source.kind),
+      application: observation.source.kind === APPLICATION.kind,
       results: [{ checkId: check.id, controlId: check.controlId, title: check.title, assetId: asset.id, status, reason: null, failedCount: failedItems.length, failedItems }],
       recheck: [{ name: 'Command', kind: 'CODE', language: 'SHELL', text: '# Every database in this region\naws rds describe-db-instances --region <region>' }]
     };
@@ -1092,6 +1097,7 @@ export class ExampleApi {
       id,
       kind,
       kindName: productOf(kind),
+      application: kind === APPLICATION.kind,
       keyId: exampleKey(id).keyId,
       registeredBy: PEOPLE.mira.name,
       registeredAt: this.time(registeredDays * DAY),

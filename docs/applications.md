@@ -59,6 +59,7 @@ controls:
     owner: technology
     title: Administrators of customers have a second factor
     objective: "An administrator of a customer sees all data of this customer. A stolen password alone must not be enough."
+    nist: [IA-2]
     checks:
       - id: crm.customer-admins-protected
         title: Every administrator of a customer has a second factor
@@ -87,6 +88,7 @@ controls:
     owner: technology
     title: Exports of customer data are deleted in time
     objective: "An export is a copy of the customer base outside of the CRM. The rights of the CRM no longer protect it, so it has to disappear on its date."
+    nist: [SI-12]
     checks:
       - id: crm.exports-deleted
         title: No export of customer data is past its date
@@ -115,6 +117,7 @@ controls:
 - **The file describes only this application.** It can have `format`, `sources`, `facts`, and `controls`. In `sources`, it gives the application a `name` for people, and a `vendor` if somebody else makes it.
 - **A control says which things it's about**, with `fact` and maybe `appliesTo`. The things themselves have no list of controls, because the application could forget one at its weakest thing.
 - **Say in `objective` why it's dangerous**, in plain words. Somebody at the company links your controls to requirements of ISO 27001 or SOC 2 by this text. Leave out the frameworks.
+- **Give a control one or two codes of NIST SP 800-53 in `nist`**, such as `IA-2` for sign-in. They are categories and no framework. XGRC [suggests requirements](catalog.md#codes-of-nist-sp-800-53) by them, and the company decides. A code that doesn't exist is refused.
 - **Each rule has `fixes`**, the ways to repair it. **Each fact has `recheck`**, the way to look at the same thing without XGRC. XGRC shows these texts and never runs them.
 - **A rule compares values.** Regular expressions with `matches` aren't allowed, because a short one can use up the memory of a machine. A fact can't have an `alias` or `restorePoints`.
 - **After release, don't change the attributes of a fact.** Give the new set another ID.

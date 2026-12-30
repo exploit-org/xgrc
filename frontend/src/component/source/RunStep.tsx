@@ -1,32 +1,47 @@
-import { ENROLL_COMMANDS, guidePath, isDeviceSetup, isPeopleSetup, SETTINGS_FILES, type Setup } from '../../constant/collector.ts';
+import type { ComponentChildren } from 'preact';
+import type { SettingsFile } from '../../constant/collector.ts';
 import { text } from '../../text/text.ts';
 import { saveFile } from '../../util/download.ts';
 import { Waiting } from '../common/Answer.tsx';
 import { CopyButton } from '../common/CopyButton.tsx';
 
-type RunStepProps = { readonly kind: Setup; readonly waiting: boolean; readonly serverKeyId: string };
+/** How one collector gets to work. */
+export type Run = {
+  readonly before: readonly string[];
+  readonly settings: SettingsFile | null;
+  readonly commands: readonly string[];
+  /** What to do after the commands, when they do not already do it. */
+  readonly after?: string;
+  readonly guide: string;
+  /** The part of a guide that is about several products. */
+  readonly guidePart?: string;
+};
 
-export function RunStep({ kind, waiting, serverKeyId }: RunStepProps) {
-  const command = ENROLL_COMMANDS[kind](window.location.origin).join('\n');
-  const before = text.connect.before[kind];
+type RunStepProps = { readonly run: Run; readonly waiting: boolean; readonly serverKeyId: string; readonly children?: ComponentChildren };
+
+/** @param children a choice that changes the rest */
+export function RunStep({ run: { before, settings, commands, after, guide, guidePart }, waiting, serverKeyId, children }: RunStepProps) {
+  const command = commands.join('\n');
 
   return (
     <>
-      {before && (
+      {children}
+      {before.length > 0 && (
         <ol class="step-list step-part">
           {before.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
       )}
-      <Settings kind={kind} />
+      {settings && <Settings file={settings} />}
       <div class="command">
         <code>{command}</code>
         <CopyButton value={command} />
       </div>
+      {after && <p class="hint">{after}</p>}
       <p class="hint">
-        {text.connect.guide}: <code>{guidePath(kind)}</code>
-        {(isPeopleSetup(kind) || isDeviceSetup(kind)) && `, ${text.connect.kinds[kind]}`}
+        {text.connect.guide}: <code>{guide}</code>
+        {guidePart && `, ${guidePart}`}
       </p>
       {serverKeyId && (
         <p class="hint">
@@ -39,12 +54,8 @@ export function RunStep({ kind, waiting, serverKeyId }: RunStepProps) {
 }
 
 /** Some values only the person knows, so the file has clear blanks for them. */
-function Settings({ kind }: { readonly kind: Setup }) {
+function Settings({ file }: { readonly file: SettingsFile }) {
   const words = text.connect;
-  const file = SETTINGS_FILES[kind];
-
-  if (!file) return null;
-
   const save = () => saveFile(new Blob([file.content(window.location.origin)], { type: 'text/plain' }), file.name);
 
   return (
