@@ -81,7 +81,7 @@ export type StoredPerson = { readonly id: string; readonly name: string; readonl
 export type DataState = { readonly revision: number; readonly name: string; readonly description: string | null; readonly dataClass: string; readonly personal: boolean; readonly owner: Owner | null; readonly closed: boolean };
 /** @property key the framework and the requirement */
 export type StoredLink = LinkInput & { readonly origin: LinkOrigin; readonly key: string; readonly controlId: string; readonly by: string };
-type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'summary' | 'title'> & { readonly closed: boolean };
+type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'summary' | 'title' | 'waiting'> & { readonly closed: boolean };
 
 const draftKey = ({ frameworkId, requirementId, controlId }: Pick<LinkDraft, 'frameworkId' | 'requirementId' | 'controlId'>) => `${frameworkId}/${requirementId ?? '-'}/${controlId}`;
 
@@ -175,7 +175,7 @@ export class Company {
   /** Everything as it is now, and a way back to it. */
   snapshot(): () => void {
     const { method, approval, sequence } = this;
-    const maps = [this.people, this.assets, this.tasks, this.decisions, this.computers, this.scopes, this.links, this.vendorKinds, this.riskTemplates, this.answeredBy, this.controlOwners] as readonly Map<unknown, unknown>[];
+    const maps = [this.people, this.assets, this.tasks, this.decisions, this.computers, this.scopes, this.links, this.linkDrafts, this.vendorKinds, this.riskTemplates, this.answeredBy, this.controlOwners] as readonly Map<unknown, unknown>[];
     const undo = [...maps.map(snapshotOf), this.systems.snapshot(), this.vendors.snapshot(), this.risks.snapshot(), this.policies.snapshot(), this.book.snapshot(), this.data.snapshot(), this.areas.snapshot(), this.contents.snapshot(), this.incidents.snapshot(), this.reviews.snapshot()];
 
     return () => {

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { LinkDraft } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
-import { keyOf, type LinkEdit } from '../../util/link-draft.ts';
+import { versionOf, type LinkEdit } from '../../util/link-draft.ts';
 import { pathOf } from '../../util/route.ts';
 import { Link } from '../common/Link.tsx';
 import { AreaField, Options } from '../form/Fields.tsx';
@@ -27,7 +27,7 @@ export function SuggestedControl({ drafts, marked, editOf, onMark, onEdit }: Sug
       </h3>
       <ul class="plain suggested" aria-label={title}>
         {drafts.map((draft) => (
-          <Suggested key={keyOf(draft)} draft={draft} edit={editOf(draft)} marked={marked?.includes(keyOf(draft)) ?? null} onMark={() => onMark(keyOf(draft))} onEdit={(edit) => onEdit(draft, edit)} />
+          <Suggested key={versionOf(draft)} draft={draft} edit={editOf(draft)} marked={draft.waiting ? null : (marked?.includes(versionOf(draft)) ?? null)} onMark={() => onMark(versionOf(draft))} onEdit={(edit) => onEdit(draft, edit)} />
         ))}
       </ul>
     </article>
@@ -69,7 +69,7 @@ function Suggested({ draft, edit, marked, onMark, onEdit }: SuggestedProps) {
           </p>
         )}
         <p class="dim">
-          {text.links.from(person, words.origins[origin])}{' '}
+          {text.links.from(person, words.origins[origin])} {draft.waiting && <Link to={pathOf('approvals')}>{text.links.waitsForApproval}</Link>}
           {marked !== null && (
             <button type="button" class="link quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
               {open ? text.common.close : text.links.edit}

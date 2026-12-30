@@ -884,7 +884,7 @@ test('somebody who looks after nothing reads the rules, and is asked only when a
   await page.until(`!!document.querySelector('.sign .button')`);
   await press(page, 'I have read this policy');
   await page.until(`document.querySelector('.sign') === null && document.querySelector('.handbook-link[aria-current=page] .square').dataset.color === 'ok'`);
-  assert.deepEqual([...new Set(requests().slice(earlier).filter((path) => !path.startsWith('/v1/handbook') && !['/v1/me', '/v1/my-work'].includes(path)))], []);
+  assert.deepEqual([...new Set(requests().slice(earlier).filter((path) => !path.startsWith('/v1/handbook') && !['/v1/me', '/v1/my-work', '/v1/ai-entrance'].includes(path)))], []);
   await assertClean(page, origin);
 });
 
@@ -1190,7 +1190,7 @@ test('somebody without a role who decides about risks sees them on their page, a
   await press(page, 'Decide');
   await page.until(`${text('.page')}.includes('Decision byyou')`);
   assert.doesNotMatch(await page.evaluate('document.body.innerText'), /SOC ?2|ISO|CC\d\.\d|\bA\.\d+\.\d/);
-  assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.page a:not([href="/"])')].map((item) => item.getAttribute('href')).filter((path) => path.startsWith('/') && !path.startsWith('/auth') && path !== '/incidents/report')`), [], 'No link leads to a page for others');
+  assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.page a:not([href="/"])')].map((item) => item.getAttribute('href')).filter((path) => path.startsWith('/') && !path.startsWith('/auth') && !['/incidents/report', '/ai'].includes(path))`), [], 'No link leads to a page for others');
   await decide(page, 'Accept');
   await fill(page, { Reason: 'Everybody gets a key by then' });
   await saveDecision(page);

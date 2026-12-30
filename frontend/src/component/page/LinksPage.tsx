@@ -5,7 +5,7 @@ import { removeDrafts, sendLinks } from '../../service/requirements.ts';
 import { say } from '../../service/toast.ts';
 import { useLead } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
-import { editOf, keyOf, MOST_LINKS, MOST_REMOVED, partsOf, toSend, type LinkEdits } from '../../util/link-draft.ts';
+import { editOf, keyOf, MOST_LINKS, partsOf, toSend, versionOf, type LinkEdits } from '../../util/link-draft.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { useAction } from '../../util/useAction.ts';
@@ -34,8 +34,9 @@ function Suggestions({ drafts }: { readonly drafts: readonly LinkDraft[] }) {
   const { links, gaps } = partsOf(drafts);
   const [edits, setEdits] = useState<LinkEdits>({});
   const [marked, setMarked] = useState<readonly string[]>([]);
-  const chosen = links.filter((draft) => marked.includes(keyOf(draft)));
-  const isAll = chosen.length === links.length;
+  const free = links.filter(({ waiting }) => !waiting);
+  const chosen = free.filter((draft) => marked.includes(versionOf(draft)));
+  const isAll = chosen.length === free.length;
   const toggle = (key: string) => setMarked(marked.includes(key) ? marked.filter((item) => item !== key) : [...marked, key]);
 
   if (drafts.length === 0)
@@ -47,14 +48,14 @@ function Suggestions({ drafts }: { readonly drafts: readonly LinkDraft[] }) {
 
   return (
     <>
-      {lead && links.length > 1 && (
-        <button type="button" class="link" onClick={() => setMarked(isAll ? [] : links.map(keyOf))}>
+      {lead && free.length > 1 && (
+        <button type="button" class="link" onClick={() => setMarked(isAll ? [] : free.map(versionOf))}>
           {isAll ? words.chooseNone : words.chooseAll}
         </button>
       )}
       <div class="proposals">
         {[...Map.groupBy(links, ({ controlId }) => controlId)].map(([controlId, own]) => (
-          <SuggestedControl key={controlId} drafts={own} editOf={(draft) => editOf(draft, edits)} marked={lead ? marked : null} onMark={toggle} onEdit={(draft, edit) => setEdits({ ...edits, [keyOf(draft)]: edit })} />
+          <SuggestedControl key={controlId} drafts={own} editOf={(draft) => editOf(draft, edits)} marked={lead ? marked : null} onMark={toggle} onEdit={(draft, edit) => setEdits({ ...edits, [versionOf(draft)]: edit })} />
         ))}
       </div>
       {gaps.length > 0 && (
@@ -82,7 +83,7 @@ function Gap({ gap, removable }: { readonly gap: LinkDraft; readonly removable: 
         <p>{reason}</p>
       </div>
       {removable && (
-        <button type="button" class="link quiet" disabled={action.busy} onClick={() => void action.run(async () => void (await removeDrafts([gap])))}>
+        <button type="button" class="link quiet" disabled={action.busy} onClick={() => void action.run(() => removeDrafts([gap]))}>
           {text.links.remove}
           <span class="visually-hidden"> {title}</span>
         </button>
@@ -113,14 +114,12 @@ function ChosenLinks({ chosen, edits, onDone }: ChosenLinksProps) {
   return (
     <div class="chosen-bar">
       <span role="status">{words.chosen(chosen.length)}</span>
-      <button type="button" class="button button-main" disabled={action.busy || chosen.length > MOST_LINKS} onClick={() => void send()}>
+      <button type="button" class="button button-main" disabled={action.busy || chosen.length > MOST_LINKS || chosen.some((draft) => editOf(draft, edits).reason.trim() === '')} onClick={() => void send()}>
         {words.send}
       </button>
-      {chosen.length <= MOST_REMOVED && (
-        <button type="button" class="link quiet" disabled={action.busy} onClick={() => void remove()}>
-          {words.removeAll}
-        </button>
-      )}
+      <button type="button" class="link quiet" disabled={action.busy} onClick={() => void remove()}>
+        {words.removeAll}
+      </button>
       {chosen.length > MOST_LINKS && <span class="problem">{words.tooMany(MOST_LINKS)}</span>}
       <FormFailure failure={action.failure} />
     </div>

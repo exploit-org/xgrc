@@ -274,7 +274,7 @@ export type LinkedStatement = Infer<typeof linkedStatement>;
 export const linkOrigin = /* @__PURE__ */ oneOf(['XGRC', 'NIST', 'PERSON', 'AI']);
 export type LinkOrigin = Infer<typeof linkOrigin>;
 
-export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: nullable(string), summary: nullable(string), controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer });
+export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: nullable(string), summary: nullable(string), controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer, waiting: boolean });
 export type LinkDraft = Infer<typeof linkDraft>;
 
 export const nistCode = /* @__PURE__ */ object({ code: string, title: string });

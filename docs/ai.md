@@ -109,17 +109,18 @@ Your program asks before the AI changes something. Read what it wants to do, and
 Some things only a person can say. The AI prepares them and gives you the link to the exact page:
 
 - approve or reject what somebody else proposed, a policy, the rules of an application, or the statement of applicability
-- accept a risk, approve a vendor, or vouch for a control
+- accept a risk, approve or review a vendor, or vouch for a control
 - say that you read a policy, now or again
 - agree to look after something, or give it back
+- decide who looks after an area, such as people or technology
 - decide about accounts in an access review, and finish the review
 - confirm the list of incidents, or give the result of the internal audit
 - set a link between a control and a requirement
 - decide who has access, such as an auditor, somebody who left, a source, or AI programs
 
-The server refuses these from an AI in every way, not only in the chat. The ledger refuses them as well, and `xgrc verify` rejects a package that has one of them from an AI.
+The server refuses these from an AI in every way, not only in the chat. The ledger refuses them as well when the record has an author, and `xgrc verify` rejects a package that has one of them from an AI. A few records have none, such as a confirmed policy or a revoked source, and for these the server is the only one that refuses.
 
-Files stay on the screen too. An AI can't upload or download them.
+Files stay on the screen too. An AI can't upload or download them. A suggestion that a person has written or removed stays as it is.
 
 ## What others see
 
@@ -139,5 +140,6 @@ So the protection is somewhere else. Whatever such a text makes the AI do, it ca
 | The identity provider says that the redirect address is wrong | Add the address from its message to the client for AI programs |
 | Error 401 after the sign-in | The audience is missing. Check the audience mapper, or the scope in Entra |
 | Error 403 after the sign-in | The client ID isn't in the list of XGRC, or the person has no role. The claim with the roles has to be in the access token |
+| `ACCESS_NOT_OPEN` | Open XGRC in the browser once and sign in. XGRC takes no new people through an AI, because some providers give every client another ID for the same person. If it still says this, the provider gives another account ID as well, and people can't use an AI with it. For an auditor, the lead hasn't set the date yet |
 | `PERSONAL_DECISION` | Only you can do this. Open the link |
 | `ACCESS_DENIED` | You don't have the right for it. [Roles and rights](roles.md) says who does |

@@ -1,5 +1,6 @@
 import { API } from '../constant/api.ts';
 import { controlDetail, linkDraft, requirementDetail, type ControlDetail, type LinkDraft, type LinkDraftInput, type LinkInput, type RemovedDrafts, type RequirementDetail, type SentLinks, type SuggestedLinksInput } from '../model/api.gen.ts';
+import { MOST_REMOVED } from '../util/link-draft.ts';
 import { itemPath } from '../util/path.ts';
 import { array } from '../util/schema.ts';
 import { record, recordAtOnce } from './application.ts';
@@ -31,8 +32,9 @@ export function sendLinks(links: SentLinks['links']): Promise<readonly LinkDraft
   return record('POST', `${API.linkDrafts}/submission`, DRAFTS, { links });
 }
 
-export function removeDrafts(drafts: readonly LinkDraft[]): Promise<readonly LinkDraft[]> {
+/** One part after the other, because a request takes only so many. */
+export async function removeDrafts(drafts: readonly LinkDraft[]): Promise<void> {
   const chosen: RemovedDrafts['drafts'] = drafts.map(({ frameworkId, requirementId, controlId, revision }) => ({ frameworkId, requirementId, controlId, revision }));
 
-  return recordAtOnce('POST', `${API.linkDrafts}/removal`, DRAFTS, { drafts: chosen });
+  for (let from = 0; from < chosen.length; from += MOST_REMOVED) await recordAtOnce('POST', `${API.linkDrafts}/removal`, DRAFTS, { drafts: chosen.slice(from, from + MOST_REMOVED) });
 }

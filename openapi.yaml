@@ -500,8 +500,7 @@ paths:
     post:
       tags: [Areas]
       operationId: startCompany
-      x-ai: work
-      x-ai-person: Look after an area
+      x-ai: person
       x-roles: [LEAD]
       summary: Record the owners and create the usual work
       description: >-
@@ -617,8 +616,7 @@ paths:
     put:
       tags: [Areas]
       operationId: changeArea
-      x-ai: work
-      x-ai-person: Look after an area
+      x-ai: person
       x-roles: [LEAD, OWNER]
       summary: Give the area to a person
       description: >-
@@ -755,6 +753,7 @@ paths:
       tags: [People]
       operationId: handOverItem
       x-ai: work
+      x-ai-person: Hand over an area
       x-roles: [LEAD, OWNER]
       summary: Give one thing that I look after to somebody else
       description: The other person has to accept it. Until then the lead looks after it.
@@ -1368,7 +1367,7 @@ paths:
       tags: [Vendors]
       operationId: createVendor
       x-ai: work
-      x-ai-person: Approve the vendor, or look after it
+      x-ai-person: Approve or review the vendor, or look after it
       x-roles: [LEAD]
       summary: Record a vendor
       requestBody:
@@ -1413,7 +1412,7 @@ paths:
       tags: [Vendors]
       operationId: changeVendor
       x-ai: work
-      x-ai-person: Approve the vendor, or look after it
+      x-ai-person: Approve or review the vendor, or look after it
       x-roles: [LEAD, OWNER]
       summary: Record the next state of a vendor
       description: The first record that a vendor has ended needs a second person. What is left to do afterwards does not.
@@ -2381,6 +2380,7 @@ paths:
       tags: [People]
       operationId: handOver
       x-ai: work
+      x-ai-person: Hand over an area
       x-roles: [LEAD, OWNER]
       summary: Give everything of one person to another
       description: Each thing waits for the other person. If one of them needs a second person, all of them wait for the same answer, except risks, which nobody has to confirm for this.
@@ -6977,7 +6977,7 @@ components:
       type: object
       description: A link that somebody suggests. It changes no status
       additionalProperties: false
-      required: [frameworkId, frameworkName, requirementId, summary, controlId, title, needed, origin, reason, person, at, revision, linkRevision]
+      required: [frameworkId, frameworkName, requirementId, summary, controlId, title, needed, origin, reason, person, at, revision, linkRevision, waiting]
       properties:
         frameworkId: { type: string }
         frameworkName: { type: string }
@@ -6992,6 +6992,7 @@ components:
         at: { type: string, format: date-time }
         revision: { type: integer }
         linkRevision: { type: integer, description: 'Of the link that the company already has between the two, or 0' }
+        waiting: { type: boolean, description: Whether somebody has sent it and a second person has not answered yet }
     RequirementSummary:
       type: object
       additionalProperties: false
@@ -7046,7 +7047,7 @@ components:
       properties:
         controls: { type: integer, description: All that the question is about }
         linked: { type: integer, description: Those with at least one requirement }
-        suggested: { type: integer, description: Those without a requirement for which the codes of NIST SP 800-53 suggest some }
+        suggested: { type: integer, description: Those without a requirement and without a draft for which the codes of NIST SP 800-53 suggest some }
         open: { type: integer, description: 'Those without a requirement, a suggestion of the codes or a draft' }
         drafts: { type: integer, description: Links that somebody suggests }
         items: { type: array, items: { $ref: '#/components/schemas/ControlLinks' } }

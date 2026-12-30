@@ -900,7 +900,7 @@ export class Views {
   }
 
   linkDrafts(matches: (draft: LinkDraft) => boolean): readonly LinkDraft[] {
-    return [...this.company.linkDrafts.values()].filter(({ closed }) => !closed).map(({ closed: _closed, ...draft }) => ({ ...draft, frameworkName: this.framework(draft.frameworkId).name, summary: this.framework(draft.frameworkId).sections.flatMap(({ requirements }) => requirements).find(({ id }) => id === draft.requirementId)?.summary ?? null, title: controlOf(draft.controlId).title })).filter(matches);
+    return [...this.company.linkDrafts.values()].filter(({ closed }) => !closed).map(({ closed: _closed, ...draft }) => ({ ...draft, frameworkName: this.framework(draft.frameworkId).name, summary: this.framework(draft.frameworkId).sections.flatMap(({ requirements }) => requirements).find(({ id }) => id === draft.requirementId)?.summary ?? null, title: controlOf(draft.controlId).title, waiting: this.states.waitingFor('LINK', `${draft.frameworkId}/${draft.requirementId}/${draft.controlId}`) !== null })).filter(matches);
   }
 
   private requirement(frameworkId: string, section: Section, definition: RequirementDefinition): RequirementSummary {

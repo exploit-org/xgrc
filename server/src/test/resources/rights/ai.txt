@@ -5,9 +5,9 @@
 #   none    it needs a file or belongs to a program, so an AI never sees it
 
 confirmHandbookPolicy                         | person
-startCompany                                  | work
-changeArea: Technology                        | work
-changeArea: Decisions                         | work
+startCompany                                  | person
+changeArea: Technology                        | person
+changeArea: Decisions                         | person
 refuseArea: Technology                        | person
 refuseArea: Decisions                         | person
 decideProposals: an exception                 | person
@@ -41,9 +41,9 @@ createComputer: another one came back         | work
 changeComputer: it came back                  | work
 changeComputer: another model                 | work
 createVendor                                  | work
-changeVendor: documents of own                | work
-changeVendor: documents of free               | work
-changeVendor: documents of gone               | work
+changeVendor: documents of own                | person
+changeVendor: documents of free               | person
+changeVendor: documents of gone               | person
 changeVendor: another purpose                 | work
 changeVendor: no personal data                | work
 ignoreVendorSuggestion                        | work

@@ -243,17 +243,19 @@ A person who used an AI has `"through": "AI"` next to `subject` and `name`. With
 | Proposal decision | A yes or no to somebody else. Taking the own proposal back is allowed |
 | Policy publication, applicability approval, rules decision | The approval |
 | Policy review | Every review |
-| Risk, vendor | A new acceptance or approval |
+| Risk, vendor | A new acceptance, approval, or vendor review |
+| Area | Every change |
 | Control decision | That a person vouches for the control |
 | Link | Every change |
 | Access decisions, other access result, end of an access review | Everything |
 | Incident statement | Everything |
 | Task | The result of an internal audit |
 | Person, auditor admission | That somebody left, or who may read |
-| Any record with an owner | That the author now looks after it, or gives an area back |
+| Any record with an owner | That the author now looks after it |
+| Link draft | A change of what a person wrote or removed |
 | AI entrance | Everything |
 
-A policy acknowledgement has no name, so the ledger can't show how it was made. The server refuses it from an AI.
+A policy acknowledgement and the end of a source have no `Person`, so the ledger can't show how they were made. The server refuses them from an AI.
 
 ### Files and private texts
 

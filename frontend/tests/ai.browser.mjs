@@ -63,6 +63,9 @@ test('the lead corrects what an AI suggests and sends it, and a second person se
     const proposal = waiting.find(({ items }) => items.length === 3 && items.every(({ kind }) => kind === 'LINK'));
 
     assert.ok(proposal, JSON.stringify(waiting.map(({ items }) => items.map(({ kind }) => kind))));
+    // Sending one of them again would replace the whole proposal.
+    await page.until(`${text('.suggested')}.includes('Waits for approval')`);
+    assert.equal(await page.evaluate(`document.querySelectorAll('.suggested input[type=checkbox]').length`), 0);
 
     // The link that an AI gives to the approver.
     await become(page, 'anna', origin);
