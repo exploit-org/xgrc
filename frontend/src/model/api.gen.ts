@@ -112,6 +112,9 @@ export type AddAssetsCall = Infer<typeof addAssetsCall>;
 export const addUsualRisksCall = /* @__PURE__ */ object({ operation: oneOf(['addUsualRisks']) });
 export type AddUsualRisksCall = Infer<typeof addUsualRisksCall>;
 
+export const aiEntrance = /* @__PURE__ */ object({ open: boolean, clientIds: array(string), revision: integer, changedBy: nullable(string), changedAt: nullable(string), mayChange: boolean });
+export type AiEntrance = Infer<typeof aiEntrance>;
+
 export const proofStatus = /* @__PURE__ */ oneOf(['NOT_APPLICABLE', 'NOTHING_TO_CHECK', 'PROVEN', 'STALE', 'UNKNOWN', 'BROKEN']);
 export type ProofStatus = Infer<typeof proofStatus>;
 
@@ -271,7 +274,7 @@ export type LinkedStatement = Infer<typeof linkedStatement>;
 export const linkOrigin = /* @__PURE__ */ oneOf(['XGRC', 'NIST', 'PERSON', 'AI']);
 export type LinkOrigin = Infer<typeof linkOrigin>;
 
-export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: string, controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer });
+export const linkDraft = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, requirementId: nullable(string), summary: nullable(string), controlId: string, title: string, needed: boolean, origin: linkOrigin, reason: string, person: string, at: string, revision: integer, linkRevision: integer });
 export type LinkDraft = Infer<typeof linkDraft>;
 
 export const nistCode = /* @__PURE__ */ object({ code: string, title: string });
@@ -312,6 +315,9 @@ export type NextStep = Infer<typeof nextStep>;
 
 export const controlDetail = /* @__PURE__ */ object({ summary: controlSummary, objective: string, places: array(controlPlace), weeks: array(week), checks: array(checkAnswer), decisions: array(decision), requirements: array(requirementReference), statements: array(linkedStatement), risks: array(linkedRisk), drafts: array(linkDraft), nist: array(nistCode), suggestions: array(linkSuggestion), waiting: nullable(waiting), revision: integer, nextStep: nextStep });
 export type ControlDetail = Infer<typeof controlDetail>;
+
+export const controlLinks = /* @__PURE__ */ object({ id: string, title: string, objective: string, reportedByApplication: boolean, nist: array(nistCode), requirements: array(requirementReference), suggestions: array(linkSuggestion), drafts: array(linkDraft) });
+export type ControlLinks = Infer<typeof controlLinks>;
 
 export const newComputer = /* @__PURE__ */ object({ model: string, serialNumber: string, issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), holderId: nullable(string) });
 export type NewComputer = Infer<typeof newComputer>;
@@ -406,7 +412,7 @@ export type MoreTime = Infer<typeof moreTime>;
 export const repair = /* @__PURE__ */ object({ seenAt: string, sourceId: string, kind: string, kindName: string, gone: boolean });
 export type Repair = Infer<typeof repair>;
 
-export const findingDetail = /* @__PURE__ */ object({ finding: finding, title: string, fixes: array(instruction), care: nullable(string), fixesFor: nullable(string), failedItems: array(string), seenBy: array(seenBy), exception: nullable(decision), requirements: nullable(array(requirementReference)), waiting: nullable(waiting), mayAct: boolean, moreTime: nullable(moreTime), fixed: nullable(repair) });
+export const findingDetail = /* @__PURE__ */ object({ finding: finding, title: string, fixes: array(instruction), recheck: array(instruction), care: nullable(string), fixesFor: nullable(string), failedItems: array(string), seenBy: array(seenBy), exception: nullable(decision), requirements: nullable(array(requirementReference)), waiting: nullable(waiting), mayAct: boolean, moreTime: nullable(moreTime), fixed: nullable(repair) });
 export type FindingDetail = Infer<typeof findingDetail>;
 
 export const findingPage = /* @__PURE__ */ object({ total: integer, findings: array(finding) });
@@ -564,6 +570,9 @@ export type WatchGap = Infer<typeof watchGap>;
 
 export const incidentStatementPreview = /* @__PURE__ */ object({ from: string, to: string, reports: integer, dismissed: integer, incidents: integer, digest: string, sourcesWatched: integer, gapDays: integer, brokenControls: integer, gaps: array(watchGap), current: nullable(incidentStatement) });
 export type IncidentStatementPreview = Infer<typeof incidentStatementPreview>;
+
+export const linkWork = /* @__PURE__ */ object({ controls: integer, linked: integer, suggested: integer, open: integer, drafts: integer, items: array(controlLinks) });
+export type LinkWork = Infer<typeof linkWork>;
 
 export const method = /* @__PURE__ */ object({ revision: integer, importanceNames: array(string), likelihoods: array(string), impacts: array(string), levels: array(string), matrix: array(array(integer)), acceptable: integer, decider: nullable(owner), risksToRateAgain: integer, waiting: nullable(waiting), classes: array(dataClass), downtime: downtimeLimits, dueDays: dueDays });
 export type Method = Infer<typeof method>;
@@ -757,6 +766,9 @@ export type Start = Infer<typeof start>;
 export const started = /* @__PURE__ */ object({ areas: array(area), tasks: integer, policies: integer });
 export type Started = Infer<typeof started>;
 
+export const suggestionResult = /* @__PURE__ */ object({ frameworkId: string, requirementId: nullable(string), controlId: string, problem: nullable(string) });
+export type SuggestionResult = Infer<typeof suggestionResult>;
+
 export const systemImpact = /* @__PURE__ */ object({ noticedBy: oneOf(['CUSTOMERS', 'COLLEAGUES', 'NOBODY']), reason: nullable(oneOf(['MONEY', 'CONTRACT', 'LAW', 'SAFETY', 'WORK'])), mtdMinutes: integer, rtoMinutes: integer, rpoMinutes: nullable(integer), rebuildable: boolean, answeredBy: person, answeredAt: string, current: boolean });
 export type SystemImpact = Infer<typeof systemImpact>;
 
@@ -814,6 +826,8 @@ export type AccountDecisionInput = { readonly accountId: string; readonly keep: 
 
 export type AccountDecisions = { readonly provider: string; readonly place: string; readonly decisions: readonly AccountDecisionInput[]; readonly keepRest: number | null };
 
+export type AiEntranceChange = { readonly revision: number; readonly open: boolean; readonly clientIds: readonly string[] };
+
 export type ApplicabilityApprovalInput = { readonly revision: number; readonly digest: string };
 
 export type AreaChange = { readonly revision: number; readonly personId: string };
@@ -867,6 +881,8 @@ export type IncidentStatementInput = { readonly from: string; readonly to: strin
 export type LinkDraftInput = { readonly revision: number; readonly needed: boolean; readonly reason: string; readonly closed: boolean };
 
 export type LinkInput = { readonly ready: boolean; readonly revision: number; readonly linked: boolean; readonly needed: boolean; readonly reason: string };
+
+export type LinkSuggestions = { readonly suggestions: readonly ({ readonly frameworkId: string; readonly requirementId: string | null; readonly controlId: string; readonly needed: boolean; readonly reason: string })[] };
 
 export type MethodChange = { readonly reason?: string | null; readonly revision: number; readonly importanceNames: readonly string[]; readonly likelihoods: readonly string[]; readonly impacts: readonly string[]; readonly levels: readonly string[]; readonly matrix: readonly (readonly number[])[]; readonly acceptable: number; readonly decider: OwnerInput | null; readonly classes: readonly DataClassInput[]; readonly replacedClasses: readonly Replacement[]; readonly downtime: DowntimeLimits; readonly dueDays: DueDays };
 
@@ -922,6 +938,8 @@ export type PolicyToApprove = { readonly policyId: string; readonly revision: nu
 
 export type ProofInput = { readonly location: string | null; readonly fileHash: string | null };
 
+export type RemovedDrafts = { readonly drafts: readonly ({ readonly frameworkId: string; readonly requirementId: string | null; readonly controlId: string; readonly revision: number })[] };
+
 export type Replacement = { readonly id: string; readonly by: string };
 
 export type RestoreInput = { readonly systemId: string; readonly recoveryMinutes: number; readonly lossMinutes: number };
@@ -937,6 +955,8 @@ export type RiskTransferInput = { readonly to: string | null; readonly vendorId:
 export type RulesAnswer = { readonly revision: number; readonly agreed: boolean };
 
 export type ScopeChange = { readonly reason?: string | null; readonly revision: number; readonly sections: readonly string[]; readonly exclusions: readonly Exclusion[]; readonly periodFrom: string | null; readonly periodTo: string | null; readonly inUse: boolean };
+
+export type SentLinks = { readonly links: readonly ({ readonly frameworkId: string; readonly requirementId: string; readonly controlId: string; readonly revision: number; readonly needed: boolean; readonly reason: string })[] };
 
 export type SeverityRuleInput = { readonly id: string | null; readonly name: string; readonly description: string; readonly confirmClosing: boolean };
 

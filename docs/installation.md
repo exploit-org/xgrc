@@ -67,7 +67,9 @@ The server reads roles from the token claim in `XGRC_OIDC_ROLE_CLAIM`, such as `
 
 Whoever manages your identity provider decides who gets a role, and XGRC can't prevent that. It records every change at the next sign-in of the person, and the approver and the auditor see the history.
 
-A role that you take away stops working after one hour at most. Roles are in the token of your identity provider. When the token expires, XGRC gets a new one with the current roles, so with the default settings of Keycloak it takes 5 minutes. XGRC refuses every token older than one hour, even if your provider makes it valid for longer. The person then signs in again, and an API client needs a new token.
+A role that you take away stops working after one hour at most. Roles are in the token of your identity provider. When the token expires, XGRC gets a new one with the current roles, so with the default settings of Keycloak it takes 5 minutes. XGRC refuses every token older than one hour, even if your provider makes it valid for longer. The person then signs in again.
+
+XGRC takes tokens of people only from its own client `xgrc`. AI programs have [an entrance of their own](ai.md).
 
 A person appears in the list of people at the first sign-in, or as soon as you connect your company directory. The lead can also add somebody by email address before that. XGRC connects the two only when your identity provider says in the claim `email_verified` that the address belongs to the person.
 
@@ -133,6 +135,7 @@ These are the settings of the server. From `.env`, the Compose file passes the o
 | `XGRC_DATABASE_URL`, `XGRC_DATABASE_USER`, `XGRC_DATABASE_PASSWORD_FILE` | PostgreSQL connection |
 | `XGRC_OIDC_ISSUER`, `XGRC_OIDC_CLIENT_ID`, `XGRC_OIDC_CLIENT_SECRET_FILE` | Identity provider |
 | `XGRC_OIDC_TOKEN_ISSUER` | Optional issuer inside the tokens, when the provider has another address for browsers than for the server |
+| `XGRC_OIDC_AI_ISSUER`, `XGRC_OIDC_AI_SCOPES` | Optional, for [AI programs](ai.md#entra-id): another address at which they sign people in, and what they ask for |
 | `XGRC_OIDC_ROLE_CLAIM`, `XGRC_ADMIN_ROLE`, `XGRC_LEAD_ROLE`, `XGRC_APPROVER_ROLE`, `XGRC_AUDITOR_ROLE`, `XGRC_EMPLOYEE_ROLE`, `XGRC_TICKETS_ROLE` | Where roles are and what they're called |
 | `XGRC_SIGNING_KEY_FILE` | Server signing key made by `xgrc keygen` |
 | `XGRC_ARCHIVE_DIRECTORY` | Directory for checkpoints. Without it, they exist only in the database |

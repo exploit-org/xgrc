@@ -6,6 +6,7 @@ import { useResource } from '../../util/useResource.ts';
 import { Answer } from '../common/Answer.tsx';
 import { PageTop, Section } from '../common/PageTop.tsx';
 import { AvailableFramework } from '../framework/AvailableFramework.tsx';
+import { DraftsNote } from '../framework/LinkNotes.tsx';
 import { FrameworkLines } from '../framework/FrameworkLines.tsx';
 
 const FRAMEWORKS = array(framework);
@@ -26,6 +27,7 @@ function Frameworks({ all }: { readonly all: readonly Framework[] }) {
 
   return (
     <>
+      <DraftsNote />
       <FrameworkLines frameworks={all.filter(({ inUse }) => inUse)} />
       {available.length > 0 && (
         <Section title={words.available} count={available.length}>

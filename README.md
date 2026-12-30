@@ -74,6 +74,7 @@ has sample accounts with known passwords, so use it on one computer only.
 | Connect a source | [AWS](deploy/aws/README.md), [Azure](deploy/azure/README.md), [Google Cloud](deploy/gcp/README.md), [Oracle Cloud](deploy/oci/README.md), [GitHub](deploy/github/README.md), [GitLab](deploy/gitlab/README.md), [Linux](deploy/linux/README.md), [company directory](deploy/directory/README.md), [laptops](deploy/devices/README.md), [your own application](deploy/app/README.md) |
 | Write findings as issues | [GitHub](deploy/tickets-github/README.md), [GitLab](deploy/tickets-gitlab/README.md) |
 | See who may do what | [Roles and rights](docs/roles.md) |
+| Work with XGRC in the chat of your own AI | [Work through an AI](docs/ai.md) |
 | Repair findings and record exceptions | [Controls and findings](docs/findings.md) |
 | Describe systems and their data | [Systems](docs/systems.md) |
 | Match accounts with people, and review access | [People and accounts](docs/people.md) |

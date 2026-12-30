@@ -1,0 +1,147 @@
+{
+  "AREA": {
+    "id": "a b/c",
+    "page": "/people?tab=owners#a%20b%2Fc",
+    "list": "/people?tab=owners"
+  },
+  "START": {
+    "id": "a b/c",
+    "page": "/",
+    "list": "/"
+  },
+  "POLICY_BLANKS": {
+    "id": "a b/c",
+    "page": "/policies?tab=blanks#a%20b%2Fc",
+    "list": "/policies?tab=blanks"
+  },
+  "POLICY_APPROVALS": {
+    "id": "a b/c",
+    "page": "/policies?tab=approve",
+    "list": "/policies?tab=approve"
+  },
+  "PROPOSALS": {
+    "id": "p-1",
+    "page": "/approvals?proposal=p-1",
+    "list": "/approvals"
+  },
+  "ASSET": {
+    "id": "a b/c",
+    "page": "/assets/a%20b%2Fc",
+    "list": "/assets"
+  },
+  "SYSTEM": {
+    "id": "a b/c",
+    "page": "/systems/a%20b%2Fc",
+    "list": "/assets"
+  },
+  "VENDOR": {
+    "id": "a b/c",
+    "page": "/vendors/a%20b%2Fc",
+    "list": "/assets?tab=vendors"
+  },
+  "RISK": {
+    "id": "a b/c",
+    "page": "/risks/a%20b%2Fc",
+    "list": "/risks"
+  },
+  "POLICY": {
+    "id": "a b/c",
+    "page": "/policies/a%20b%2Fc",
+    "list": "/policies"
+  },
+  "TASK": {
+    "id": "a b/c",
+    "page": "/tasks/a%20b%2Fc",
+    "list": "/controls?tab=tasks"
+  },
+  "SOURCE": {
+    "id": "a b/c",
+    "page": "/sources",
+    "list": "/sources"
+  },
+  "APPLICATION": {
+    "id": "a b/c",
+    "page": "/applications/a%20b%2Fc",
+    "list": "/sources"
+  },
+  "CONTROL": {
+    "id": "a b/c",
+    "page": "/controls/a%20b%2Fc",
+    "list": "/controls"
+  },
+  "REQUIREMENT": {
+    "id": "iso27001/A.8.5",
+    "page": "/requirements/iso27001/A.8.5",
+    "list": "/frameworks"
+  },
+  "FINDING": {
+    "id": "a b/c",
+    "page": "/findings/a%20b%2Fc",
+    "list": "/controls"
+  },
+  "COMPUTER": {
+    "id": "a b/c",
+    "page": "/assets?tab=computers",
+    "list": "/assets?tab=computers"
+  },
+  "METHOD": {
+    "id": "a b/c",
+    "page": "/method",
+    "list": "/method"
+  },
+  "APPLICABILITY": {
+    "id": "a b/c",
+    "page": "/frameworks/a%20b%2Fc?tab=applicability",
+    "list": "/frameworks"
+  },
+  "SCOPE": {
+    "id": "a b/c",
+    "page": "/frameworks/a%20b%2Fc?tab=scope",
+    "list": "/frameworks"
+  },
+  "PERSON": {
+    "id": "a b/c",
+    "page": "/people/a%20b%2Fc",
+    "list": "/people"
+  },
+  "ACCOUNTS": {
+    "id": "a b/c",
+    "page": "/people?tab=accounts",
+    "list": "/people?tab=accounts"
+  },
+  "DATA": {
+    "id": "a b/c",
+    "page": "/data/a%20b%2Fc",
+    "list": "/assets?tab=data"
+  },
+  "FRAMEWORK": {
+    "id": "a b/c",
+    "page": "/frameworks/a%20b%2Fc",
+    "list": "/frameworks"
+  },
+  "INCIDENT": {
+    "id": "a b/c",
+    "page": "/incidents/a%20b%2Fc",
+    "list": "/incidents"
+  },
+  "INCIDENT_RULES": {
+    "id": "a b/c",
+    "page": "/incidents?tab=rules",
+    "list": "/incidents?tab=rules"
+  },
+  "RETENTION": {
+    "id": "a b/c",
+    "page": "/incidents?tab=rules",
+    "list": "/incidents?tab=rules"
+  },
+  "HOLD": {
+    "id": "a b/c",
+    "page": "/incidents?tab=rules",
+    "list": "/incidents?tab=rules"
+  },
+  "ACCESS_REVIEW": {
+    "id": "a b/c",
+    "page": "/reviews/a%20b%2Fc",
+    "list": "/people?tab=reviews"
+  }
+}

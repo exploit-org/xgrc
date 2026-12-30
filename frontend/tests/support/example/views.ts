@@ -30,6 +30,7 @@ import type {
   ProposalView,
   ReadComputer,
   LinkDraft,
+  LinkWork,
   LinkSuggestion,
   RequirementDetail,
   RequirementLinkView,
@@ -61,7 +62,7 @@ import type {
 import { addDays, addMonths, isOver, toDay } from '../../../src/util/calendar.ts';
 import { isAboveLimit } from '../../../src/util/rating.ts';
 import { statementsOf } from '../../../src/util/policy-text.ts';
-import { AREAS, CHECKS, controlOf, DATA_TEMPLATES, fixesFor, NIST_TITLES, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
+import { AREAS, CHECKS, controlOf, CONTROLS, DATA_TEMPLATES, fixesFor, isOfApplication, NIST_TITLES, RISK_TEMPLATES, SCOPE_QUESTIONS, TASK_TEMPLATES, type RequirementDefinition, type Section } from './catalog.ts';
 import { READ_COMPUTERS, VENDOR_SUGGESTIONS } from './data.ts';
 import { DAY, HOUR, type Repaired, type StoredAsset, type StoredCompletion, type StoredLink } from './Company.ts';
 import { gapsOf, recoveryOf, restoreTargets } from './recovery.ts';
@@ -283,7 +284,7 @@ export class Views {
   private repaired({ finding, repair }: Repaired, person: ExamplePerson): FindingDetail {
     const asset = this.company.asset(finding.assetId);
 
-    return { finding: { ...finding, state: 'FIXED' }, title: CHECKS.find(({ id }) => id === finding.checkId)!.title, fixes: [], care: null, fixesFor: null, failedItems: [], seenBy: this.seenBy(asset), exception: null, requirements: isReader(person) ? this.references(finding.controlId) : null, waiting: null, mayAct: false, moreTime: null, fixed: repair };
+    return { finding: { ...finding, state: 'FIXED' }, title: CHECKS.find(({ id }) => id === finding.checkId)!.title, fixes: [], recheck: [], care: null, fixesFor: null, failedItems: [], seenBy: this.seenBy(asset), exception: null, requirements: isReader(person) ? this.references(finding.controlId) : null, waiting: null, mayAct: false, moreTime: null, fixed: repair };
   }
 
   finding(id: string, person: ExamplePerson, item: string | null = null): FindingDetail {
@@ -307,6 +308,7 @@ export class Views {
       finding,
       title: check.title,
       fixes: fixesFor(check.id, named ?? asset.name),
+      recheck: [{ name: 'Command', kind: 'CODE', language: 'SHELL', text: '# Every database in this region\naws rds describe-db-instances --region <region>' }],
       care: check.care,
       fixesFor: named,
       failedItems,
@@ -496,6 +498,31 @@ export class Views {
         })
       )
     );
+  }
+
+  /** Where controls still have no requirement. */
+  linkWork(query: URLSearchParams): LinkWork {
+    const application = query.get('application');
+    const items = CONTROLS.filter(({ id }) => application === null || id.startsWith(`${application}.`)).map(({ id, title, objective, nist = [] }) => ({
+      id,
+      title,
+      objective,
+      reportedByApplication: isOfApplication(id),
+      nist: nist.map((code) => ({ code, title: NIST_TITLES.get(code)! })),
+      requirements: this.references(id),
+      suggestions: this.suggestions(id).filter(({ needed }) => needed === null),
+      drafts: this.linkDrafts((draft) => draft.controlId === id)
+    }));
+    const unlinked = items.filter(({ requirements }) => requirements.length === 0);
+
+    return {
+      controls: items.length,
+      linked: items.length - unlinked.length,
+      suggested: unlinked.filter(({ suggestions }) => suggestions.length > 0).length,
+      open: unlinked.filter(({ suggestions, drafts }) => suggestions.length + drafts.length === 0).length,
+      drafts: items.flatMap(({ drafts }) => drafts).filter(({ requirementId }) => requirementId !== null).length,
+      items: items.toSorted((a, b) => Math.sign(a.requirements.length) - Math.sign(b.requirements.length))
+    };
   }
 
   /** What fails in the lists of the company. */
@@ -873,7 +900,7 @@ export class Views {
   }
 
   linkDrafts(matches: (draft: LinkDraft) => boolean): readonly LinkDraft[] {
-    return [...this.company.linkDrafts.values()].filter(({ closed }) => !closed).map(({ closed: _closed, ...draft }) => ({ ...draft, frameworkName: this.framework(draft.frameworkId).name, title: controlOf(draft.controlId).title })).filter(matches);
+    return [...this.company.linkDrafts.values()].filter(({ closed }) => !closed).map(({ closed: _closed, ...draft }) => ({ ...draft, frameworkName: this.framework(draft.frameworkId).name, summary: this.framework(draft.frameworkId).sections.flatMap(({ requirements }) => requirements).find(({ id }) => id === draft.requirementId)?.summary ?? null, title: controlOf(draft.controlId).title })).filter(matches);
   }
 
   private requirement(frameworkId: string, section: Section, definition: RequirementDefinition): RequirementSummary {

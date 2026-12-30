@@ -1,0 +1,140 @@
+# What somebody can do through an AI, for each change of the table of rights. The rights are the same as on the screen.
+#
+#   work    the AI does it with the rights of the person
+#   person  only the person says it, on the screen, and the AI gets the way there
+#   none    it needs a file or belongs to a program, so an AI never sees it
+
+confirmHandbookPolicy                         | person
+startCompany                                  | work
+changeArea: Technology                        | work
+changeArea: Decisions                         | work
+refuseArea: Technology                        | person
+refuseArea: Decisions                         | person
+decideProposals: an exception                 | person
+decideProposals: a risk                       | person
+decideProposals: another decider              | person
+decideProposals: the own one of le+ap         | person
+decideProposals: refuse an exception          | person
+takeBackProposal: of le+ap                    | work
+answerApplicationRules: agree                 | person
+answerApplicationRules: refuse                | person
+createInvitation                              | work
+cancelInvitation                              | work
+registerSource                                | work
+proposeAdmission                              | work
+proposeRemoval                                | work
+revokeSource                                  | person
+createSystem                                  | work
+addAssets: own                                | work
+addAssets: free                               | work
+addAssets: gone                               | work
+changeSystem: other words                     | work
+changeSystem: close it                        | work
+recordAsset: a note                           | work
+recordAsset: retire it                        | work
+createData                                    | work
+changeData: another name                      | work
+changeData: not personal                      | work
+createComputer                                | work
+createComputer: a read one came back          | work
+createComputer: another one came back         | work
+changeComputer: it came back                  | work
+changeComputer: another model                 | work
+createVendor                                  | work
+changeVendor: documents of own                | work
+changeVendor: documents of free               | work
+changeVendor: documents of gone               | work
+changeVendor: another purpose                 | work
+changeVendor: no personal data                | work
+ignoreVendorSuggestion                        | work
+markFindingDone: own                          | work
+allowFinding: own                             | work
+reportFinding: own                            | work
+markFindingDone: free                         | work
+allowFinding: free                            | work
+reportFinding: free                           | work
+markFindingDone: gone                         | work
+allowFinding: gone                            | work
+reportFinding: gone                           | work
+changeControlOwner                            | work
+createDecision                                | work
+takeSuggestions: needed                       | person
+takeSuggestions: only helps                   | person
+changeDecision: end it                        | work
+createRisk                                    | work
+addUsualRisks                                 | work
+changeRisk: accept a high one                 | person
+changeRisk: rate it higher                    | work
+changeRisk: rate it lower                     | work
+uploadPolicyFile                              | none
+createPolicy                                  | work
+writeUsualPolicies                            | work
+fillPolicyBlanks                              | work
+savePolicyDraft                               | work
+discardPolicyDraft                            | work
+submitPolicyDraft                             | work
+returnPolicyDraft                             | person
+approvePolicies                               | person
+stopPolicyApproval: of somebody else          | person
+reviewPolicy                                  | person
+retirePolicy                                  | work
+createTask                                    | work
+scheduleUsualTasks                            | work
+completeTask: own                             | work
+completeTask: free                            | work
+completeTask: gone                            | work
+completeTask: internal audit                  | person
+changeTask: sooner                            | work
+changeTask: stop it                           | work
+checkTask: a correction                       | work
+reportIncident                                | work
+assessIncident                                | work
+changeIncident: the cause                     | work
+changeIncident: less severe                   | work
+addIncidentNote                               | work
+decideNotification: tell nobody               | work
+addCorrections                                | work
+closeIncident                                 | work
+reopenIncident                                | work
+confirmIncidents                              | person
+uploadEvidenceFile                            | none
+eraseFile                                     | work
+eraseText                                     | work
+createHold                                    | work
+endHold                                       | work
+changeRetention: longer                       | work
+changeRetention: shorter                      | work
+changeMethod: less time to repair             | work
+changeMethod: more time to repair             | work
+changeIncidentRules: more time to tell        | work
+changeLink: needed                            | person
+changeLink: only helps                        | person
+draftLink                                     | work
+suggestLinks                                  | work
+sendLinkDrafts: needed                        | person
+sendLinkDrafts: only helps                    | person
+removeLinkDrafts                              | work
+changeScope: stop with it                     | work
+approveApplicability                          | person
+invitePerson                                  | work
+changePerson: has left                        | person
+changePerson: is back                         | work
+joinPeople                                    | work
+keepPerson                                    | work
+separatePeople                                | work
+erasePerson                                   | work
+handOver: everything of the owner             | work
+handOverItem: vendor own                      | work
+handOverItem: vendor gone                     | work
+answerOwnership: the owner gives back         | person
+answerOwnership: runs was asked               | person
+assignAccount: of nobody                      | work
+assignAccount: a program                      | work
+assignAccounts                                | work
+admitAuditor                                  | person
+decideAccounts: Rita                          | person
+decideAccounts: the reviewer                  | person
+finishOtherAccess                             | person
+closeAccessReview                             | person
+changeAiEntrance                              | person
+reportTicket                                  | none

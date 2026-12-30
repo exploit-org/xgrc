@@ -1,6 +1,7 @@
 import { API } from '../constant/api.ts';
-import { controlDetail, requirementDetail, type ControlDetail, type LinkDraftInput, type LinkInput, type RequirementDetail, type SuggestedLinksInput } from '../model/api.gen.ts';
+import { controlDetail, linkDraft, requirementDetail, type ControlDetail, type LinkDraft, type LinkDraftInput, type LinkInput, type RemovedDrafts, type RequirementDetail, type SentLinks, type SuggestedLinksInput } from '../model/api.gen.ts';
 import { itemPath } from '../util/path.ts';
+import { array } from '../util/schema.ts';
 import { record, recordAtOnce } from './application.ts';
 
 /** One control behind one requirement. */
@@ -21,4 +22,17 @@ export function takeSuggestions(controlId: string, input: SuggestedLinksInput): 
 /** It changes no status, so nobody has to confirm it. */
 export function saveDraft(place: LinkPlace, input: LinkDraftInput): Promise<RequirementDetail> {
   return recordAtOnce('PUT', pathOfLink('drafts', place), requirementDetail, input);
+}
+
+const DRAFTS = array(linkDraft);
+
+/** Every one of them becomes a link, or none does. The answer is null while a second person has to confirm them. */
+export function sendLinks(links: SentLinks['links']): Promise<readonly LinkDraft[] | null> {
+  return record('POST', `${API.linkDrafts}/submission`, DRAFTS, { links });
+}
+
+export function removeDrafts(drafts: readonly LinkDraft[]): Promise<readonly LinkDraft[]> {
+  const chosen: RemovedDrafts['drafts'] = drafts.map(({ frameworkId, requirementId, controlId, revision }) => ({ frameworkId, requirementId, controlId, revision }));
+
+  return recordAtOnce('POST', `${API.linkDrafts}/removal`, DRAFTS, { drafts: chosen });
 }

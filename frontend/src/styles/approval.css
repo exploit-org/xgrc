@@ -474,3 +474,48 @@
     gap: 0;
   }
 }
+
+/* The one that a link names. */
+.proposal[data-marked] {
+  border-color: var(--ink);
+}
+
+/* Links that somebody suggests, all of one control in one card. */
+.suggested > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.suggested > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggested > li > input {
+  flex: none;
+  margin-top: 4px;
+}
+
+.suggested p {
+  margin: 0;
+}
+
+.suggested p + p,
+.suggested .form {
+  margin-top: 6px;
+}
+
+.gaps > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+}
+
+.gaps p {
+  margin: 4px 0 0;
+}

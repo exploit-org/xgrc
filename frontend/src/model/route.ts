@@ -17,6 +17,8 @@ export type PageName =
   | 'policies'
   | 'controls'
   | 'frameworks'
+  | 'links'
+  | 'ai'
   | 'requirements'
   | 'people'
   | 'reviews'

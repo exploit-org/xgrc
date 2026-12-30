@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
 import { controlSummary, type LinkDraft, type RequirementDetail, type RequirementLinkView } from '../../model/api.gen.ts';
-import { saveDraft, saveLink } from '../../service/requirements.ts';
+import { removeDrafts, saveLink } from '../../service/requirements.ts';
 import { useLead } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { array } from '../../util/schema.ts';
@@ -148,7 +148,7 @@ function RowButton({ label, name, onClick }: { readonly label: string; readonly 
 function DraftButtons({ draft, onUse }: { readonly draft: LinkDraft; onUse(): void }) {
   const words = text.requirement;
   const action = useAction();
-  const drop = () => action.run(async () => void (await saveDraft(draft, { revision: draft.revision, needed: draft.needed, reason: draft.reason, closed: true })));
+  const drop = () => action.run(async () => void (await removeDrafts([draft])));
 
   return (
     <>

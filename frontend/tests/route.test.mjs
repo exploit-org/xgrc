@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { closePeek, openRow } from '../src/service/pages.ts';
 import { router } from '../src/service/navigation.ts';
 import { changeRoute, parseRoute, pathOf, pathOfPeek, redirectOf } from '../src/util/route.ts';
@@ -22,13 +23,22 @@ test('an address with missing or extra parts is not another page', () => {
 });
 
 test('every page of the interface is a page of the server too', () => {
-  const pages = ['work', 'assets', 'systems', 'risks', 'method', 'policies', 'controls', 'frameworks', 'people', 'sources', 'connect', 'handbook'].map((page) => `/${page}`);
+  const pages = ['work', 'assets', 'systems', 'risks', 'method', 'policies', 'controls', 'frameworks', 'people', 'sources', 'connect', 'handbook', 'links', 'ai'].map((page) => `/${page}`);
   const inner = ['/vendors/a', '/controls/a', '/requirements/a/b', '/frameworks/a', '/data/a', '/findings/a', '/sessions/a', '/tasks/a', '/evidence/a', '/new/a'];
 
   for (const path of [...pages, ...inner]) {
     assert.notEqual(parseRoute(path).page, 'missing', path);
     assert.ok(PAGES.has(path.split('/')[1]), path);
   }
+});
+
+/** The server gives an AI the same addresses for people, and its own test reads the same file. */
+test('the server knows the address of every page', () => {
+  const pages = JSON.parse(readFileSync(new URL('../../server/src/test/resources/pages.json', import.meta.url), 'utf8'));
+
+  assert.deepEqual(Object.keys(pages).toSorted(), TARGET_KINDS.filter((kind) => !WITHOUT_PAGE.includes(kind)).toSorted());
+
+  for (const [kind, { id, page, list }] of Object.entries(pages)) assert.deepEqual([pathOfTarget({ kind, id }), pathOfTarget({ kind, id: '' })], [page, list], kind);
 });
 
 test('addresses of the earlier interface lead to the page of the same thing', () => {

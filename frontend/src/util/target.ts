@@ -12,7 +12,7 @@ const PAGES: Readonly<Record<TargetKind, (id: string) => string | undefined>> = 
   START: () => pathOf('home'),
   POLICY_BLANKS: (id) => pathOf('policies', { tab: 'blanks', rule: id }),
   POLICY_APPROVALS: () => pathOf('policies', { tab: 'approve' }),
-  PROPOSALS: () => pathOf('approvals'),
+  PROPOSALS: (id) => pathOf('approvals', { filters: { proposal: id } }),
   ASSET: (id) => pathOf('assets', { id }),
   SYSTEM: (id) => pathOf('systems', { id }),
   VENDOR: (id) => pathOf('vendors', { id }),

@@ -250,6 +250,12 @@ getRequirement                                |     !     -     -     -     +   
 changeLink: needed                            |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
 changeLink: only helps                        |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 draftLink                                     |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+getLinkWork                                   |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+listLinkDrafts                                |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
+suggestLinks                                  |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+sendLinkDrafts: needed                        |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+sendLinkDrafts: only helps                    |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+removeLinkDrafts                              |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 getScope                                      |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 changeScope: stop with it                     |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
 getApplicability                              |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
@@ -290,6 +296,10 @@ decideAccounts: Rita                          |     !     -     -     -     +   
 decideAccounts: the reviewer                  |     !     -     -     -     +     +     -     -     +     +     -     -     -     -     -     -     r     -     -
 finishOtherAccess                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     +     -     -
 closeAccessReview                             |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
+
+# Work through an AI
+getAiEntrance                                 |     !     -     +     +     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -
+changeAiEntrance                              |     !     -     -     +     -     -     -     -     -     -     -     -     -     -     -     -     -     -     -
 
 # Tickets
 listTickets                                   |     !     -     -     -     -     -     -     -     -     -     +     -     -     -     -     -     -     -     -

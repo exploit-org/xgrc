@@ -53,7 +53,10 @@ export const API = {
   retention: '/v1/retention',
   accessReviews: '/v1/access-reviews',
   holds: '/v1/holds',
-  access: '/v1/access'
+  access: '/v1/access',
+  linkDrafts: '/v1/link-drafts',
+  linkWork: '/v1/link-work',
+  aiEntrance: '/v1/ai-entrance'
 } as const;
 
 export const SIGN_OUT_PATH = '/auth/logout';

@@ -21,7 +21,7 @@ export function LinkRequirement({ control: { summary, requirements, drafts }, on
   const all = useResource(frameworkId === null ? null : itemPath(API.requirements, frameworkId), REQUIREMENTS).data ?? [];
   const [query, setQuery] = useState('');
   const [requirementId, setRequirementId] = useState<string | null>(null);
-  const isHere = (item: { readonly frameworkId: string; readonly requirementId: string }, id: string | null) => item.frameworkId === frameworkId && item.requirementId === id;
+  const isHere = (item: { readonly frameworkId: string; readonly requirementId: string | null }, id: string | null) => item.frameworkId === frameworkId && item.requirementId === id;
   const free = all.filter(({ id }) => !requirements.some((item) => isHere(item, id)));
   const draft = drafts.find((item) => isHere(item, requirementId));
 

@@ -1,4 +1,4 @@
-import type { Access, AccountAssignments, AreaChange, AreaId, AssignmentResult, AuditorAccessInput, BlankValues, PolicyApprovalInput, PolicyBlank, StartInput, CreatedInvitation, CurrentUser, ExceptionInput, Handover, IncidentStatementInput, Invitation, NewInvitation, OwnershipAnswer, PersonChange, PersonDifference, PersonJoining, ProposalDecisions, ProposalItem, RecordedObservation, Source, SystemState, UploadedPolicyFile } from '../../../src/model/api.gen.ts';
+import type { Access, AccountAssignments, AiEntrance, AiEntranceChange, AreaChange, AreaId, AssignmentResult, AuditorAccessInput, BlankValues, CreatedInvitation, CurrentUser, ExceptionInput, Handover, IncidentStatementInput, Invitation, NewInvitation, OwnershipAnswer, PersonChange, PersonDifference, PersonJoining, PolicyApprovalInput, PolicyBlank, ProposalDecisions, ProposalItem, RecordedObservation, RemovedDrafts, SentLinks, Source, StartInput, SystemState, UploadedPolicyFile } from '../../../src/model/api.gen.ts';
 import { addDays, addMonths, toDay } from '../../../src/util/calendar.ts';
 import type { Book, Moment } from './Book.ts';
 import { Confirmations } from './Confirmations.ts';
@@ -15,6 +15,7 @@ import { APPLICATION, BLANKS, CHECKS, POLICY_TEMPLATES, POLICY_TOPICS, RISK_TEMP
 import { Company, DAY, HOUR, type Content } from './Company.ts';
 import { ASSETS, ORGANIZATION, SOURCES, type AssetData, type ExampleSource } from './data.ts';
 import { entryHash, exampleKey, sha256, signEnvelope } from './ledger.ts';
+import { AI_SUGGESTIONS } from './suggestions.ts';
 import { asPerson, isReader, PEOPLE, type ExamplePerson, type PersonId, type Role } from './people.ts';
 import { blankNamesIn, EXAMPLE_FILE } from './PolicyBook.ts';
 import { RulesBook } from './RulesBook.ts';
@@ -61,6 +62,8 @@ export class ExampleApi {
   private sessionLost = false;
   private readonly confirmations: Confirmations;
   private readonly rules: RulesBook;
+  /** Whether people work through an AI. */
+  private entrance: Omit<AiEntrance, 'mayChange'>;
   /** While the example tells what happened before today. */
   private hoursBack = 0;
 
@@ -73,6 +76,8 @@ export class ExampleApi {
     this.files.set(sha256(EXAMPLE_FILE), { name: 'Incidents.pdf', content: Buffer.from(EXAMPLE_FILE) });
 
     this.rules = new RulesBook(scenario === 'company', PEOPLE.anna.name, [PEOPLE.mira.name, PEOPLE.anna.name], (days) => this.time(days * DAY));
+    this.entrance = scenario === 'company' ? { open: true, clientIds: ['xgrc-ai'], revision: 1, changedBy: PEOPLE.kaan.name, changedAt: this.time(4 * DAY) } : { open: false, clientIds: [], revision: 0, changedBy: null, changedAt: null };
+    if (scenario === 'company') this.company.suggestByAi(AI_SUGGESTIONS, PEOPLE.dana.name, this.time(DAY));
     this.confirmations = new Confirmations(this.company, (action) => this.attempt(action));
 
     if (scenario === 'large') grow(this.company, this.now);
@@ -272,6 +277,10 @@ export class ExampleApi {
     return [...this.company.people.values()].filter(({ active, roles }) => active && roles.includes(role));
   }
 
+  private aiEntrance({ roles }: ExamplePerson): AiEntrance {
+    return { ...this.entrance, mayChange: roles.includes('ADMINISTRATOR') };
+  }
+
   private access(): Access {
     const { people, auditors } = this.company;
     const steps = this.scenario === 'empty' ? [] : ROLE_STEPS;
@@ -407,6 +416,12 @@ export class ExampleApi {
         return ok(id ? this.rules.find(id, person.roles.includes('APPROVER')) : this.rules.list([...new Set(this.sources.filter(({ application }) => application).map(({ kind }) => kind))]));
       case 'invitations':
         return ok(this.invitations.map(({ invitation }) => invitation));
+      case 'link-work':
+        return ok(views.linkWork(query));
+      case 'link-drafts':
+        return ok(views.linkDrafts(() => true));
+      case 'ai-entrance':
+        return ok(this.aiEntrance(person));
       case 'proposals':
         return ok(this.confirmations.list(person, isReader(person)));
       case 'access':
@@ -514,6 +529,15 @@ export class ExampleApi {
         else company.changeLink(`${id}/${part}`, control, body, moment);
 
         return ok(this.views().requirementDetail(id!, part!));
+      case 'link-drafts':
+        if (id === 'submission') company.sendDrafts(body as SentLinks, moment);
+        else company.removeDrafts(body as RemovedDrafts);
+
+        return ok(this.views().linkDrafts(() => true));
+      case 'ai-entrance':
+        this.entrance = { ...(body as AiEntranceChange), revision: this.entrance.revision + 1, changedBy: person.name, changedAt: this.time(0) };
+
+        return ok(this.aiEntrance(person));
       case 'scopes':
         company.changeScope(id!, body);
 

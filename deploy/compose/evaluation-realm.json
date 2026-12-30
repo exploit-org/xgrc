@@ -74,6 +74,49 @@
       ]
     },
     {
+      "clientId": "xgrc-ai",
+      "name": "AI programs for XGRC",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8765/callback",
+        "http://localhost:8765/oauth/callback",
+        "http://127.0.0.1/callback/*",
+        "http://127.0.0.1:33418/",
+        "http://127.0.0.1:33389/mcp-oauth-callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "xgrc",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "xgrc-tickets",
       "enabled": true,
       "secret": "evaluation-only-secret-do-not-reuse",

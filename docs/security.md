@@ -67,6 +67,15 @@ count only after a second person has approved the source.
 - Whoever manages the identity provider decides who gets a role. XGRC records each change of a role
   at the next sign-in.
 
+### AI programs
+
+- The entrance for AI programs is off until an administrator turns it on. See [Work through an AI](ai.md).
+- An AI program signs a person in with a client of its own at your identity provider. The server compares the issuer, the
+  audience, and the client of each token with every request. The token opens only this entrance.
+- The AI has the rights of the person, except for personal statements such as an approval. The services and the ledger
+  refuse those.
+- What the AI reads leaves XGRC. Where it goes depends on the AI that your company chooses.
+
 ## If a part is taken over
 
 ### A collector
@@ -92,6 +101,13 @@ They can also:
 
 They can't enter your clouds with anything from the server, give an order to a collector, or sign a
 fact in the name of one. An auditor sees a source with another key when they compare the key IDs.
+
+### An AI program
+
+A text of a stranger can bring an AI to do something that the person didn't ask for. Somebody who steals its token can do
+the same for up to one hour. Both can read what the person can read, and do ordinary work in this name. They can't approve
+anything, accept a risk, change who has access, or upload a file. A change that makes protection weaker waits for a second
+person. The ledger marks each record that came this way.
 
 ### The database
 

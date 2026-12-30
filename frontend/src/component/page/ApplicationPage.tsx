@@ -1,6 +1,6 @@
 import { API } from '../../constant/api.ts';
 import { applicationRules, type ApplicationRules, type OfferedRules, type RulesDecision } from '../../model/api.gen.ts';
-import { useOffice } from '../../service/user.ts';
+import { useLead, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { itemPath } from '../../util/path.ts';
 import { pathOf } from '../../util/route.ts';
@@ -9,6 +9,7 @@ import { Answer } from '../common/Answer.tsx';
 import { Moment } from '../common/Day.tsx';
 import { Fact, Facts, More } from '../common/Facts.tsx';
 import { Box, PageTop, Section } from '../common/PageTop.tsx';
+import { UnlinkedNote } from '../framework/LinkNotes.tsx';
 import { OfferedCard } from '../source/OfferedCard.tsx';
 
 /** The rules that an application brings about itself, and what people answered. */
@@ -20,6 +21,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
   const { kind, name, onServer, inUse, unusable, offered, problems, decisions } = rules;
   const words = text.applications;
   const office = useOffice();
+  const lead = useLead();
   const waiting = offered.filter(({ state }) => state === 'WAITING');
   const others = offered.filter(({ state }) => state !== 'WAITING');
   const isEmpty = !inUse && offered.length === 0 && problems.length === 0 && !onServer;
@@ -60,6 +62,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
           ))}
         </div>
       )}
+      {inUse && lead && <UnlinkedNote application={kind} />}
       {inUse && !onServer && <InUse rules={rules} decision={inUse} />}
       {others.length > 0 && <Others versions={others} rules={rules} />}
       {decisions.length > 0 && <History decisions={decisions} kind={kind} />}

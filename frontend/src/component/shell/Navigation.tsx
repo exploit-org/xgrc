@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { API, SIGN_OUT_PATH } from '../../constant/api.ts';
 import type { IconName } from '../../constant/icons.ts';
-import { home, myWork, type CurrentUser } from '../../model/api.gen.ts';
+import { aiEntrance, home, myWork, type CurrentUser } from '../../model/api.gen.ts';
 import type { PageName } from '../../model/route.ts';
 import { isReader, useOffice, useUser } from '../../service/user.ts';
 import { text, type Dictionary } from '../../text/text.ts';
@@ -45,6 +45,7 @@ const PLACE: Partial<Record<PageName, PageName>> = {
   applications: 'assets',
   method: 'risks',
   requirements: 'frameworks',
+  links: 'frameworks',
   evidence: 'controls',
   reviews: 'people',
   data: 'assets',
@@ -115,6 +116,7 @@ export function Navigation({ page }: { readonly page: PageName }) {
         </button>
       )}
       <div class="nav-end">
+        <AiLink />
         <Link to={pathOf('incidents', { id: 'report' })} class="nav-report">
           {text.nav.report}
         </Link>
@@ -132,6 +134,13 @@ function Count({ value }: { readonly value: number }) {
       {value}
     </span>
   );
+}
+
+/** For everybody once an AI may be used, and before that only for whoever can allow it. */
+export function AiLink() {
+  const entrance = useResource(API.aiEntrance, aiEntrance).data;
+
+  return entrance?.open || entrance?.mayChange ? <Link to={pathOf('ai')}>{text.ai.nav}</Link> : null;
 }
 
 /** On a phone it stands at the end of the page. */

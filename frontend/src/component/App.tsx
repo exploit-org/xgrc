@@ -19,7 +19,7 @@ import { Page } from './page/Page.tsx';
 import { StartPage } from './page/StartPage.tsx';
 import { PeekContent } from './peek/PeekContent.tsx';
 import { StopBar } from './policy/StopBar.tsx';
-import { Navigation, SignOut } from './shell/Navigation.tsx';
+import { AiLink, Navigation, SignOut } from './shell/Navigation.tsx';
 import { SidePeek } from './shell/SidePeek.tsx';
 import { Toast } from './shell/Toast.tsx';
 
@@ -94,6 +94,7 @@ function Shell({ user }: { readonly user: CurrentUser }) {
           <main ref={page} id="page" class="page" tabIndex={-1} data-peek={wide && peek ? 'open' : undefined}>
             <Page key={`${route.page}/${route.id}/${route.part}`} route={route} />
             <footer class="page-end">
+              <AiLink />
               <Link to={pathOf('incidents', { id: 'report' })} class="">
                 {text.nav.report}
               </Link>

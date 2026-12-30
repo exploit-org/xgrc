@@ -13,6 +13,10 @@ info:
 
     `x-roles` lists who may use an operation. OWNER is the person who looks after the item, who was asked to,
     or who has to decide about it. For something without an owner of its own, that is the owner of its area. EMPLOYEE is everybody in the company, PUBLIC needs no session.
+
+    `x-ai` says what somebody can do with it through an AI. `read` and `work` need the same rights as on the screen. With
+    `person`, only the person can do it, on the screen, and an AI gets the link to the page. `x-ai-person` names the part of a
+    `work` operation for which that is true as well. `none` is for programs and files.
   license:
     name: Apache-2.0
     identifier: Apache-2.0
@@ -48,6 +52,7 @@ paths:
     post:
       tags: [Evidence]
       operationId: submitObservation
+      x-ai: none
       x-roles: [PUBLIC]
       summary: Submit a signed observation
       description: >-
@@ -91,6 +96,7 @@ paths:
     post:
       tags: [Evidence]
       operationId: submitAccountProfiles
+      x-ai: none
       x-roles: [PUBLIC]
       summary: Submit the names behind the accounts of an observation
       description: >-
@@ -114,6 +120,7 @@ paths:
     post:
       tags: [Evidence]
       operationId: submitDeviceProfiles
+      x-ai: none
       x-roles: [PUBLIC]
       summary: Submit the serial numbers and users behind the computers of an observation
       description: >-
@@ -137,6 +144,7 @@ paths:
     get:
       tags: [Evidence]
       operationId: getObservation
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Read an observation with its signature and place in the ledger
       parameters:
@@ -157,6 +165,7 @@ paths:
     get:
       tags: [Status]
       operationId: getCurrentUser
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: The signed-in person
       description: >-
@@ -174,6 +183,7 @@ paths:
     get:
       tags: [Home]
       operationId: getHome
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: What needs attention
       description: What waits for a second person is in /v1/proposals.
@@ -300,6 +310,7 @@ paths:
     get:
       tags: [Home]
       operationId: getMyWork
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: What the signed-in person has to do and looks after
       description: For everybody. It never names a standard or a requirement.
@@ -431,6 +442,7 @@ paths:
     get:
       tags: [Areas]
       operationId: getStart
+      x-ai: read
       x-roles: [LEAD]
       summary: What a new company starts with
       description: >-
@@ -488,6 +500,8 @@ paths:
     post:
       tags: [Areas]
       operationId: startCompany
+      x-ai: work
+      x-ai-person: Look after an area
       x-roles: [LEAD]
       summary: Record the owners and create the usual work
       description: >-
@@ -542,6 +556,7 @@ paths:
     get:
       tags: [Areas]
       operationId: listAreas
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: The five areas and who answers for them
       description: >-
@@ -602,6 +617,8 @@ paths:
     put:
       tags: [Areas]
       operationId: changeArea
+      x-ai: work
+      x-ai-person: Look after an area
       x-roles: [LEAD, OWNER]
       summary: Give the area to a person
       description: >-
@@ -660,6 +677,7 @@ paths:
     post:
       tags: [Areas]
       operationId: refuseArea
+      x-ai: person
       x-roles: [OWNER]
       summary: Say that the area is not mine
       description: >-
@@ -704,6 +722,7 @@ paths:
     post:
       tags: [People]
       operationId: answerOwnership
+      x-ai: person
       x-roles: [OWNER]
       summary: Accept or refuse to look after something
       description: Accepting records the person as the owner. Refusing gives it back to the lead. Whoever answered how important the system is needs a second person to accept it.
@@ -735,6 +754,7 @@ paths:
     post:
       tags: [People]
       operationId: handOverItem
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Give one thing that I look after to somebody else
       description: The other person has to accept it. Until then the lead looks after it.
@@ -766,6 +786,7 @@ paths:
     get:
       tags: [Confirmation]
       operationId: listProposals
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Changes that wait for a second person, and those that were decided
       description: Whoever may read everything sees all of them. Everybody else sees their own and those that they may answer.
@@ -781,6 +802,7 @@ paths:
     post:
       tags: [Confirmation]
       operationId: decideProposals
+      x-ai: person
       x-roles: [EMPLOYEE]
       summary: Confirm or refuse several proposals
       description: Each proposal takes effect as a whole or not at all, and independently of the others.
@@ -804,6 +826,7 @@ paths:
     delete:
       tags: [Confirmation]
       operationId: takeBackProposal
+      x-ai: work
       x-roles: [EMPLOYEE]
       summary: Take the own proposal back
       parameters:
@@ -817,6 +840,7 @@ paths:
     get:
       tags: [Access]
       operationId: getAccess
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Who has which role since when, and what people confirmed for themselves
       responses:
@@ -831,6 +855,7 @@ paths:
     put:
       tags: [Access]
       operationId: admitAuditor
+      x-ai: person
       x-roles: [LEAD]
       summary: Let an auditor read until a date, or close the access
       description: The company's sign-in gives the role. Without this date, the role opens nothing.
@@ -856,6 +881,7 @@ paths:
     get:
       tags: [Findings]
       operationId: listFindings
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Everything that fails now, once for each control and asset
       description: The most important ones come first.
@@ -878,6 +904,7 @@ paths:
     get:
       tags: [Findings]
       operationId: getFinding
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: One failure with the ways to fix it
       description: >-
@@ -940,6 +967,8 @@ paths:
                       In S3, open shop-uploads > Permissions
                       Next to Block public access, choose Edit
                       Select Block all public access and save
+                recheck:
+                  - { name: Command, kind: CODE, language: SHELL, text: aws s3api get-public-access-block --bucket shop-uploads }
                 care: Pictures that a website loads from this bucket stop working
                 fixesFor: shop-uploads
                 failedItems: [shop-uploads]
@@ -962,6 +991,7 @@ paths:
     post:
       tags: [Findings]
       operationId: markFindingDone
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Say that it is fixed. The next reading decides
       description: 'The owner of the system or the asset says it, or whoever runs the system. Without one, the owner of the area does, and without that one the lead.'
@@ -982,6 +1012,7 @@ paths:
     post:
       tags: [Findings]
       operationId: allowFinding
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Live with it until a date
       description: A second person has to confirm it. Only an earlier end of the same exception takes effect at once.
@@ -1012,6 +1043,7 @@ paths:
     get:
       tags: [Assets]
       operationId: listAssets
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: Everything that the sources found
       description: What is broken comes first, then the names in order. An owner sees the assets that they look after.
@@ -1035,6 +1067,7 @@ paths:
     get:
       tags: [Assets]
       operationId: getAsset
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: "One asset, the controls that apply to it and who sees it"
       parameters:
@@ -1052,6 +1085,7 @@ paths:
     put:
       tags: [Assets]
       operationId: recordAsset
+      x-ai: work
       x-roles: [LEAD]
       summary: "Separate two things that were taken for one, or retire an asset"
       parameters:
@@ -1081,6 +1115,7 @@ paths:
     get:
       tags: [Assets]
       operationId: listSystems
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: All systems with the state of their assets
       description: An owner sees their own systems.
@@ -1095,6 +1130,7 @@ paths:
     post:
       tags: [Assets]
       operationId: createSystem
+      x-ai: work
       x-roles: [LEAD]
       summary: "Create a system, with its assets if you like"
       requestBody:
@@ -1121,6 +1157,7 @@ paths:
     get:
       tags: [Assets]
       operationId: getSystem
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: One system with everything about it
       parameters:
@@ -1137,6 +1174,7 @@ paths:
     put:
       tags: [Assets]
       operationId: changeSystem
+      x-ai: work
       x-roles: [LEAD]
       summary: Record the next state of a system
       description:
@@ -1167,6 +1205,7 @@ paths:
     post:
       tags: [Assets]
       operationId: addAssets
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Put assets into a system
       description: An asset that belongs to another system moves. The owner of the system may do it too.
@@ -1197,6 +1236,7 @@ paths:
     get:
       tags: [Assets]
       operationId: listData
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Kinds of data and where they are
       description: Closed ones are left out.
@@ -1211,6 +1251,7 @@ paths:
     post:
       tags: [Assets]
       operationId: createData
+      x-ai: work
       x-roles: [LEAD]
       summary: Add a kind of data
       requestBody:
@@ -1231,6 +1272,7 @@ paths:
     get:
       tags: [Assets]
       operationId: listComputers
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: Computers that the company gave to people
       responses:
@@ -1244,6 +1286,7 @@ paths:
     post:
       tags: [Assets]
       operationId: createComputer
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Record a computer
       description: >-
@@ -1268,6 +1311,7 @@ paths:
     get:
       tags: [Assets]
       operationId: listReadComputers
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: Laptops and desktops that device management tools know
       description: The same computer in two tools or in a record is one computer. The serial number joins them. OWNER looks after the area `people`
@@ -1283,6 +1327,7 @@ paths:
     put:
       tags: [Assets]
       operationId: changeComputer
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Record its return or that it was wiped
       parameters:
@@ -1307,6 +1352,7 @@ paths:
     get:
       tags: [Vendors]
       operationId: listVendors
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: All vendors
       description: OWNER looks after the area `contracts`
@@ -1321,6 +1367,8 @@ paths:
     post:
       tags: [Vendors]
       operationId: createVendor
+      x-ai: work
+      x-ai-person: Approve the vendor, or look after it
       x-roles: [LEAD]
       summary: Record a vendor
       requestBody:
@@ -1347,6 +1395,7 @@ paths:
     get:
       tags: [Vendors]
       operationId: getVendor
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: "One vendor, what the company needs from it and what is missing"
       parameters:
@@ -1363,6 +1412,8 @@ paths:
     put:
       tags: [Vendors]
       operationId: changeVendor
+      x-ai: work
+      x-ai-person: Approve the vendor, or look after it
       x-roles: [LEAD, OWNER]
       summary: Record the next state of a vendor
       description: The first record that a vendor has ended needs a second person. What is left to do afterwards does not.
@@ -1393,6 +1444,7 @@ paths:
     get:
       tags: [Vendors]
       operationId: listVendorSuggestions
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Companies that the sources reveal and nobody has recorded yet
       responses:
@@ -1407,6 +1459,7 @@ paths:
     delete:
       tags: [Vendors]
       operationId: ignoreVendorSuggestion
+      x-ai: work
       x-roles: [LEAD]
       summary: Say that this is no vendor. It does not come back
       parameters:
@@ -1420,6 +1473,7 @@ paths:
     get:
       tags: [Company]
       operationId: getMethod
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: "Levels, data and the way to rate risks"
       responses:
@@ -1433,6 +1487,7 @@ paths:
     put:
       tags: [Company]
       operationId: changeMethod
+      x-ai: work
       x-roles: [LEAD]
       summary: Record the method of the company
       description: A second person confirms every change of the method. Only less time for repairs takes effect at once, after the company has recorded its first method. The decider is a person who has signed in.
@@ -1460,6 +1515,7 @@ paths:
     get:
       tags: [Risks]
       operationId: listRiskTemplates
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Common risks to start from
       responses:
@@ -1474,6 +1530,7 @@ paths:
     get:
       tags: [Risks]
       operationId: listRisks
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All open risks
       responses:
@@ -1487,6 +1544,8 @@ paths:
     post:
       tags: [Risks]
       operationId: createRisk
+      x-ai: work
+      x-ai-person: Accept the risk, or look after it
       x-roles: [LEAD]
       summary: Record a risk
       requestBody:
@@ -1508,6 +1567,7 @@ paths:
     post:
       tags: [Risks]
       operationId: addUsualRisks
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Add the risks that nearly every company has
       description: >-
@@ -1530,6 +1590,7 @@ paths:
     get:
       tags: [Risks]
       operationId: getRisk
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: "One risk, what makes it smaller and who decides"
       parameters:
@@ -1546,6 +1607,8 @@ paths:
     put:
       tags: [Risks]
       operationId: changeRisk
+      x-ai: work
+      x-ai-person: Accept the risk, or look after it
       x-roles: [LEAD, OWNER]
       summary: Record the next state of a risk
       description: The person whom the method names as the decider may accept a risk without the role of the lead. Everything else in the request has to stay as it is. Nobody else can accept one.
@@ -1576,6 +1639,7 @@ paths:
     get:
       tags: [Controls]
       operationId: listControls
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All controls with their state and kind of proof
       responses:
@@ -1590,6 +1654,7 @@ paths:
     get:
       tags: [Controls]
       operationId: getControl
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: "One control, how to close it, and everywhere it applies"
       parameters:
@@ -1607,6 +1672,7 @@ paths:
     post:
       tags: [Controls]
       operationId: takeSuggestions
+      x-ai: person
       x-roles: [LEAD]
       summary: Link the control to requirements that have the same codes of NIST SP 800-53
       description: All links are recorded together with the origin NIST. When a requirement needs the control, a second person confirms all of them. When it only helps everywhere, they count at once.
@@ -1637,6 +1703,7 @@ paths:
     get:
       tags: [Controls]
       operationId: listDecisions
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: "Where controls do not apply, exceptions and vouched controls"
       responses:
@@ -1650,6 +1717,8 @@ paths:
     post:
       tags: [Controls]
       operationId: createDecision
+      x-ai: work
+      x-ai-person: Vouch for a control
       x-roles: [LEAD]
       summary: Decide about a control in one place
       description: A second person confirms every decision that a control does not count somewhere.
@@ -1672,6 +1741,8 @@ paths:
     put:
       tags: [Controls]
       operationId: changeDecision
+      x-ai: work
+      x-ai-person: Vouch for a control again
       x-roles: [LEAD]
       summary: Change or end a decision
       parameters:
@@ -1701,6 +1772,7 @@ paths:
     get:
       tags: [Audit]
       operationId: listRequirements
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Requirements of a framework with what stands behind each
       parameters:
@@ -1719,6 +1791,7 @@ paths:
     get:
       tags: [Audit]
       operationId: getRequirement
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: "One requirement: what is in the way and what covers it"
       parameters:
@@ -1738,6 +1811,7 @@ paths:
     put:
       tags: [Audit]
       operationId: changeLink
+      x-ai: person
       x-roles: [LEAD]
       summary: Link a control to a requirement, or turn a link off
       description: A link of the company stands next to the ready ones. A second person confirms every change of a link that the requirement needs. One that only helps changes at once.
@@ -1770,6 +1844,7 @@ paths:
     put:
       tags: [Audit]
       operationId: draftLink
+      x-ai: work
       x-roles: [LEAD]
       summary: Suggest a link, or close the suggestion
       description: A draft changes no status. It ends when the company records the link.
@@ -1793,10 +1868,161 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+  /v1/link-work:
+    get:
+      tags: [Audit]
+      operationId: getLinkWork
+      x-ai: read
+      x-roles: [LEAD, APPROVER, AUDITOR]
+      summary: Controls without a requirement, and what could fit
+      parameters:
+        - { name: application, in: query, description: Only the controls of this application, schema: { type: string } }
+        - { name: q, in: query, description: 'Part of the title or the ID, in any case', schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: Those without a requirement come first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LinkWork' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /v1/link-drafts:
+    get:
+      tags: [Audit]
+      operationId: listLinkDrafts
+      x-ai: read
+      x-roles: [LEAD, APPROVER, AUDITOR]
+      summary: Every link that somebody suggests
+      responses:
+        '200':
+          description: By control. Those that say that nothing fits come last
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Audit]
+      operationId: suggestLinks
+      x-ai: work
+      x-roles: [LEAD]
+      summary: Suggest up to 100 links at once
+      description: >-
+        A draft changes no status. Each suggestion stands on its own, so one that cannot be recorded does not stop the
+        others. An AI changes no draft that a person has written or removed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LinkSuggestions' }
+      responses:
+        '200':
+          description: What became of each one, in the same order
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SuggestionResult' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /v1/link-drafts/submission:
+    post:
+      tags: [Audit]
+      operationId: sendLinkDrafts
+      x-ai: person
+      x-roles: [LEAD]
+      summary: Turn up to 500 drafts into links
+      description: >-
+        All of them together. When a requirement cannot do without one of the links, a second person confirms all of them in
+        one proposal. Otherwise they count at once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SentLinks' }
+      responses:
+        '200':
+          description: The links count. The answer has the drafts that are left
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
+        '202':
+          description: Nothing has changed yet. A second person has to confirm it
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proposed' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/link-drafts/removal:
+    post:
+      tags: [Audit]
+      operationId: removeLinkDrafts
+      x-ai: work
+      x-roles: [LEAD]
+      summary: Remove up to 100 drafts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemovedDrafts' }
+      responses:
+        '200':
+          description: The drafts that are left
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/ai-entrance:
+    get:
+      tags: [Access]
+      operationId: getAiEntrance
+      x-ai: read
+      x-roles: [EMPLOYEE]
+      summary: Whether people may work through an AI
+      responses:
+        '200':
+          description: Closed until an administrator opens it
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiEntrance' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Access]
+      operationId: changeAiEntrance
+      x-ai: person
+      x-roles: [ADMINISTRATOR]
+      summary: Open or close the entrance for AI
+      description: >-
+        Behind it, people keep exactly their own rights, and what only a person can say stays on the screen. The server takes
+        only tokens that the identity provider made for one of the named clients. It becomes a signed ledger entry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AiEntranceChange' }
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiEntrance' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
   /v1/scopes/{id}:
     get:
       tags: [Audit]
       operationId: getScope
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: The scope of one framework
       parameters:
@@ -1813,6 +2039,7 @@ paths:
     put:
       tags: [Audit]
       operationId: changeScope
+      x-ai: work
       x-roles: [LEAD]
       summary: "Choose sections, period and what is left out"
       description: Starting to use a framework needs nobody else. A second person confirms every other change.
@@ -1843,6 +2070,7 @@ paths:
     get:
       tags: [Audit]
       operationId: getApplicability
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: The statement of applicability with a reason in each line
       parameters:
@@ -1860,6 +2088,7 @@ paths:
     post:
       tags: [Audit]
       operationId: approveApplicability
+      x-ai: person
       x-roles: [APPROVER]
       summary: Approve the statement exactly as it was shown
       parameters:
@@ -1884,6 +2113,7 @@ paths:
     get:
       tags: [People]
       operationId: listPeople
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: People and what they look after
       responses:
@@ -1897,6 +2127,7 @@ paths:
     post:
       tags: [People]
       operationId: invitePerson
+      x-ai: work
       x-roles: [LEAD]
       summary: Add somebody who has not signed in yet
       requestBody:
@@ -1918,6 +2149,7 @@ paths:
     get:
       tags: [People]
       operationId: getPerson
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: What one person is responsible for
       parameters:
@@ -1934,6 +2166,8 @@ paths:
     put:
       tags: [People]
       operationId: changePerson
+      x-ai: work
+      x-ai-person: Say that somebody has left
       x-roles: [LEAD]
       summary: Say that somebody left or came back
       description: From then on, nothing in XGRC opens for a person who left, also with a role. 400 for the own entry. Coming back needs a second person.
@@ -1964,6 +2198,7 @@ paths:
     post:
       tags: [People]
       operationId: joinPeople
+      x-ai: work
       x-roles: [LEAD]
       summary: Say that two entries are the same person
       description: All accounts of this entry go to the other one, and this entry disappears. It must look after nothing and must not be the decider. It waits for a second person when this entry has an account. 409 PERSON_WORKS_HERE when only one of them has left. 400 when the other entry has the last word and has never signed in. Then choose the person as another owner.
@@ -1994,6 +2229,7 @@ paths:
     post:
       tags: [People]
       operationId: keepPerson
+      x-ai: work
       x-roles: [LEAD]
       summary: Say that somebody still works here although an account is closed
       description: It always waits for a second person. It is about the accounts that are closed now. When another one closes, the question comes back. Without a closed account the answer is 409.
@@ -2019,6 +2255,7 @@ paths:
     post:
       tags: [People]
       operationId: separatePeople
+      x-ai: work
       x-roles: [LEAD]
       summary: Say that two people who look like one are different people
       description: Only this pair stops being suggested in sameAs. It changes no account and no status, so it needs no second person. When exact numbers of accounts say that the two are one person, the answer is 409.
@@ -2044,6 +2281,7 @@ paths:
     post:
       tags: [People]
       operationId: erasePerson
+      x-ai: work
       x-roles: [LEAD]
       summary: Delete the name and the address of somebody who left
       description: It always waits for a second person. The number of the person stays in the ledger.
@@ -2069,6 +2307,7 @@ paths:
     get:
       tags: [People]
       operationId: listAccounts
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: Accounts that belong to no single person, and the places that accounts come from
       responses:
@@ -2083,6 +2322,7 @@ paths:
     post:
       tags: [People]
       operationId: assignAccounts
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Say whose accounts these are
       description: >-
@@ -2110,6 +2350,7 @@ paths:
     put:
       tags: [People]
       operationId: assignAccount
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Say whose account it is
       parameters:
@@ -2139,6 +2380,7 @@ paths:
     post:
       tags: [People]
       operationId: handOver
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Give everything of one person to another
       description: Each thing waits for the other person. If one of them needs a second person, all of them wait for the same answer, except risks, which nobody has to confirm for this.
@@ -2169,6 +2411,7 @@ paths:
     get:
       tags: [Policies]
       operationId: listPolicyTopics
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: What a policy has to answer about each topic
       responses:
@@ -2183,6 +2426,7 @@ paths:
     post:
       tags: [Policies]
       operationId: uploadPolicyFile
+      x-ai: none
       x-roles: [LEAD]
       summary: Store a PDF or Word document and look for answers in it
       description: The server detects the type from the content and reads the text without running anything. What it finds are suggestions that a person has to confirm.
@@ -2208,6 +2452,7 @@ paths:
     post:
       tags: [Policies]
       operationId: reviewPolicy
+      x-ai: person
       x-roles: [LEAD]
       summary: Say that the policy is still right. Nobody has to read it again
       parameters:
@@ -2232,6 +2477,7 @@ paths:
     get:
       tags: [Tickets]
       operationId: listTickets
+      x-ai: none
       x-roles: [TICKETS]
       summary: Findings that need a ticket or whose ticket can be closed
       description: Only for the separate connection that writes issues (role TICKETS). It never says which standard is behind a finding.
@@ -2249,6 +2495,7 @@ paths:
     put:
       tags: [Tickets]
       operationId: reportTicket
+      x-ai: none
       x-roles: [TICKETS]
       summary: Tell where the ticket of a finding is
       parameters:
@@ -2269,6 +2516,7 @@ paths:
     get:
       tags: [Tasks]
       operationId: listTaskTemplates
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Work that companies usually repeat
       responses:
@@ -2283,6 +2531,7 @@ paths:
     get:
       tags: [Tasks]
       operationId: listTasks
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All repeated work
       responses:
@@ -2296,6 +2545,7 @@ paths:
     post:
       tags: [Tasks]
       operationId: createTask
+      x-ai: work
       x-roles: [LEAD]
       summary: Plan a task
       requestBody:
@@ -2317,6 +2567,7 @@ paths:
     post:
       tags: [Tasks]
       operationId: scheduleUsualTasks
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Plan every usual task that nobody has planned
       description: >-
@@ -2339,6 +2590,7 @@ paths:
     get:
       tags: [Tasks]
       operationId: getTask
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: A task with every completion
       parameters:
@@ -2355,6 +2607,7 @@ paths:
     put:
       tags: [Tasks]
       operationId: changeTask
+      x-ai: work
       x-roles: [LEAD]
       summary: Change the owner, the interval or the next date, or stop the task
       description:
@@ -2385,6 +2638,8 @@ paths:
     post:
       tags: [Tasks]
       operationId: completeTask
+      x-ai: work
+      x-ai-person: Give the result of the internal audit
       x-roles: [LEAD, AUDITOR, OWNER]
       summary: Record that the task is done, in the name of the signed-in person
       description: The owner does it. While nobody has accepted the task, the owner of the area does, and without that one the lead. Only an auditor can finish the independent check.
@@ -2410,6 +2665,7 @@ paths:
     get:
       tags: [Policies]
       operationId: downloadPolicyFile
+      x-ai: none
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Download the file of a policy
       parameters:
@@ -2426,6 +2682,7 @@ paths:
     get:
       tags: [Handbook]
       operationId: listHandbook
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Policies in effect, for every employee
       description: Any signed-in person with a role may read it. It never shows checks, contradictions, drafts or names of approvers.
@@ -2441,6 +2698,7 @@ paths:
     get:
       tags: [Handbook]
       operationId: getHandbookPolicy
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: The text of one policy in effect
       parameters:
@@ -2458,6 +2716,7 @@ paths:
     get:
       tags: [Handbook]
       operationId: downloadHandbookFile
+      x-ai: none
       x-roles: [EMPLOYEE]
       summary: Download a policy in effect that is a file
       parameters:
@@ -2474,6 +2733,7 @@ paths:
     post:
       tags: [Handbook]
       operationId: confirmHandbookPolicy
+      x-ai: person
       x-roles: [EMPLOYEE]
       summary: Say that I have read this version
       parameters:
@@ -2498,6 +2758,7 @@ paths:
     get:
       tags: [Sources]
       operationId: listInvitations
+      x-ai: read
       x-roles: [ADMINISTRATOR]
       summary: Invitations that can still be used
       responses:
@@ -2511,6 +2772,7 @@ paths:
     post:
       tags: [Sources]
       operationId: createInvitation
+      x-ai: work
       x-roles: [ADMINISTRATOR]
       summary: Invite a collector to connect
       description: The code works once and for one hour. Only its hash is stored.
@@ -2533,6 +2795,7 @@ paths:
     delete:
       tags: [Sources]
       operationId: cancelInvitation
+      x-ai: work
       x-roles: [ADMINISTRATOR]
       summary: Cancel an invitation
       parameters:
@@ -2546,6 +2809,7 @@ paths:
     post:
       tags: [Sources]
       operationId: enrollCollector
+      x-ai: none
       x-roles: [PUBLIC]
       summary: Register the public key of a collector with an invitation
       description: The collector signs the code with its new key, so nobody can register the key of somebody else. Until the code expires, the same code with the same key gives the same answer again, because the first answer can get lost.
@@ -2570,6 +2834,7 @@ paths:
     get:
       tags: [Sources]
       operationId: listSources
+      x-ai: read
       x-roles: [ADMINISTRATOR, LEAD, APPROVER, AUDITOR]
       summary: Registered sources, including revoked ones
       responses:
@@ -2585,6 +2850,7 @@ paths:
     post:
       tags: [Sources]
       operationId: registerSource
+      x-ai: work
       x-roles: [ADMINISTRATOR]
       summary: Register the public key of a collector
       description: The source sends its answers from now on, but they count only after its admission. An ID can't be used again after revocation.
@@ -2607,6 +2873,7 @@ paths:
     get:
       tags: [Sources]
       operationId: listApplications
+      x-ai: read
       x-roles: [ADMINISTRATOR, LEAD, APPROVER, AUDITOR]
       summary: Applications that describe themselves
       responses:
@@ -2621,6 +2888,7 @@ paths:
     get:
       tags: [Sources]
       operationId: getApplicationRules
+      x-ai: read
       x-roles: [ADMINISTRATOR, LEAD, APPROVER, AUDITOR]
       summary: The rules that an application brings about itself, and what people answered
       parameters:
@@ -2638,6 +2906,7 @@ paths:
     post:
       tags: [Sources]
       operationId: answerApplicationRules
+      x-ai: person
       x-roles: [APPROVER]
       summary: Agree to one version of the rules, or refuse it
       description: >-
@@ -2667,6 +2936,7 @@ paths:
     post:
       tags: [Evidence]
       operationId: submitApplicationRules
+      x-ai: none
       x-roles: [PUBLIC]
       summary: Submit the rules of an application
       description: >-
@@ -2704,6 +2974,7 @@ paths:
     post:
       tags: [Sources]
       operationId: proposeAdmission
+      x-ai: work
       x-roles: [ADMINISTRATOR]
       summary: Propose that the answers of a source count
       description: The approver sees which accounts it reads and which it could not read.
@@ -2723,6 +2994,7 @@ paths:
     post:
       tags: [Sources]
       operationId: proposeRemoval
+      x-ai: work
       x-roles: [ADMINISTRATOR]
       summary: Propose that the last answers of a revoked source stop counting
       parameters:
@@ -2747,6 +3019,7 @@ paths:
     post:
       tags: [Sources]
       operationId: revokeSource
+      x-ai: person
       x-roles: [ADMINISTRATOR]
       summary: Stop accepting observations from a source
       description: It can send nothing any more. Its last answers still count and grow old, so that its failures do not disappear. A removal ends that.
@@ -2769,6 +3042,7 @@ paths:
     get:
       tags: [Policies]
       operationId: listPolicyTemplates
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Starting points for policies
       responses:
@@ -2783,6 +3057,7 @@ paths:
     get:
       tags: [Policies]
       operationId: listPolicies
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All policies with their state
       responses:
@@ -2796,6 +3071,7 @@ paths:
     post:
       tags: [Policies]
       operationId: createPolicy
+      x-ai: work
       x-roles: [LEAD]
       summary: Start the first draft of a policy
       description: Only the lead writes policies.
@@ -2818,6 +3094,7 @@ paths:
     post:
       tags: [Policies]
       operationId: writeUsualPolicies
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Write a draft from every policy template that is not used yet
       description: >-
@@ -2839,6 +3116,7 @@ paths:
     get:
       tags: [Policies]
       operationId: listPolicyBlanks
+      x-ai: read
       x-roles: [LEAD, OWNER]
       summary: Places that somebody has to fill in, once for all drafts
       description: >-
@@ -2872,6 +3150,7 @@ paths:
     put:
       tags: [Policies]
       operationId: fillPolicyBlanks
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Fill in blanks in all drafts at once
       description: >-
@@ -2904,6 +3183,7 @@ paths:
     get:
       tags: [Policies]
       operationId: listPolicyApprovals
+      x-ai: read
       x-roles: [LEAD, APPROVER]
       summary: Approvals that can still be stopped
       description: >-
@@ -2929,6 +3209,7 @@ paths:
     post:
       tags: [Policies]
       operationId: approvePolicies
+      x-ai: person
       x-roles: [APPROVER]
       summary: Approve exactly these drafts
       description: >-
@@ -2969,6 +3250,7 @@ paths:
     delete:
       tags: [Policies]
       operationId: stopPolicyApproval
+      x-ai: person
       x-roles: [APPROVER]
       summary: Stop the approval, or remove a failed one from the list
       description: >-
@@ -2986,6 +3268,7 @@ paths:
     get:
       tags: [Policies]
       operationId: getPolicy
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: A policy with its draft and versions
       description: An auditor and an owner get no draft.
@@ -3004,6 +3287,7 @@ paths:
     get:
       tags: [Policies]
       operationId: getPolicyVersion
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: One approved version
       parameters:
@@ -3022,6 +3306,7 @@ paths:
     put:
       tags: [Policies]
       operationId: savePolicyDraft
+      x-ai: work
       x-roles: [LEAD]
       summary: Save the draft, or start one from the latest version
       description: Everybody who saves becomes an author.
@@ -3046,6 +3331,7 @@ paths:
     delete:
       tags: [Policies]
       operationId: discardPolicyDraft
+      x-ai: work
       x-roles: [LEAD]
       summary: Throw the draft away
       parameters:
@@ -3059,6 +3345,7 @@ paths:
     post:
       tags: [Policies]
       operationId: submitPolicyDraft
+      x-ai: work
       x-roles: [LEAD]
       summary: Ask for approval
       description: The draft must have no empty places. It cannot be edited until it is returned.
@@ -3084,6 +3371,7 @@ paths:
     post:
       tags: [Policies]
       operationId: returnPolicyDraft
+      x-ai: person
       x-roles: [APPROVER]
       summary: Send the draft back with a comment
       parameters:
@@ -3108,6 +3396,7 @@ paths:
     post:
       tags: [Policies]
       operationId: retirePolicy
+      x-ai: work
       x-roles: [LEAD]
       summary: End a policy for good
       parameters:
@@ -3132,6 +3421,7 @@ paths:
     get:
       tags: [Audit]
       operationId: downloadAuditPackage
+      x-ai: none
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Download evidence that can be verified offline
       description: For everybody who may read everything.
@@ -3162,6 +3452,7 @@ paths:
     get:
       tags: [Status]
       operationId: signOut
+      x-ai: none
       x-roles: [PUBLIC]
       summary: End the session here and at the identity provider
       security:
@@ -3172,6 +3463,7 @@ paths:
     put:
       tags: [Controls]
       operationId: changeControlOwner
+      x-ai: work
       x-roles: [LEAD]
       summary: Say who answers for a control
       parameters:
@@ -3196,6 +3488,7 @@ paths:
     get:
       tags: [Audit]
       operationId: listFrameworks
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All frameworks of the catalog
       description: One that is not in use counts nowhere, so its counts are null.
@@ -3211,6 +3504,7 @@ paths:
     get:
       tags: [Assets]
       operationId: getData
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: One kind of data with its history
       parameters:
@@ -3227,6 +3521,7 @@ paths:
     put:
       tags: [Assets]
       operationId: changeData
+      x-ai: work
       x-roles: [LEAD]
       summary: Change or close a kind of data
       description: A lower class, no longer personal, and closing data that a system or vendor has need a second person.
@@ -3257,6 +3552,7 @@ paths:
     get:
       tags: [People]
       operationId: listResponsibilities
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Who answers for what, and who does it
       description: An asset is in the list only when it has an owner of its own. A task is part of its control and is in the list only when it has none.
@@ -3272,6 +3568,7 @@ paths:
     post:
       tags: [Evidence files]
       operationId: uploadEvidenceFile
+      x-ai: none
       x-roles: [EMPLOYEE]
       summary: Store a file as evidence
       description: 'PDF, PNG, JPEG, Word, Excel or plain text in UTF-8, up to 10 MB. The content decides and never the name. FILE_TYPE_REFUSED for anything else, FILE_HAS_SECRET with the line when a text has a known key, FILE_TOO_LARGE, TOO_MANY_UNUSED_FILES after 20 files that nothing uses, STORAGE_FULL, and CONTENT_ERASED for a file that somebody had erased. A file that nothing uses is deleted after a day.'
@@ -3297,6 +3594,7 @@ paths:
     get:
       tags: [Evidence files]
       operationId: downloadEvidenceFile
+      x-ai: none
       x-roles: [EMPLOYEE]
       summary: Download a file
       description: For people with a role, for whoever uploaded it, and for everybody who may see the record that it belongs to. Everybody else gets 404.
@@ -3318,6 +3616,7 @@ paths:
     get:
       tags: [Evidence files]
       operationId: listUsesOfFile
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Everything that loses a file when it is erased
       parameters:
@@ -3335,6 +3634,7 @@ paths:
     post:
       tags: [Evidence files]
       operationId: eraseFile
+      x-ai: work
       x-roles: [LEAD]
       summary: Propose to erase a file for good
       description: 'A second person has to confirm it. Then it is gone everywhere, and only its hash, size, author and time stay. 409 CONTENT_HELD while a hold keeps it.'
@@ -3360,6 +3660,7 @@ paths:
     get:
       tags: [Evidence files]
       operationId: listUsesOfText
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Everything that loses a text when it is erased
       parameters:
@@ -3377,6 +3678,7 @@ paths:
     post:
       tags: [Evidence files]
       operationId: eraseText
+      x-ai: work
       x-roles: [LEAD]
       summary: Propose to erase a text for good
       description: 'A second person has to confirm it. Then it is gone everywhere, and only its hash, size, author and time stay. 409 CONTENT_HELD while a hold keeps it.'
@@ -3402,6 +3704,7 @@ paths:
     post:
       tags: [Tasks]
       operationId: checkTask
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Say whether a correction worked
       description: 'When it did not work, the incident first needs another correction. Otherwise the answer is 409 CORRECTION_MISSING.'
@@ -3427,6 +3730,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: listIncidents
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Incidents and reports, the newest first
       description: 'People with a role see all. Others see what they reported, what they lead, and what is about a system that they look after.'
@@ -3450,6 +3754,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: reportIncident
+      x-ai: work
       x-roles: [EMPLOYEE]
       summary: Report something that could be an incident
       description: 409 TOO_MANY_REPORTS when nobody has assessed 50 reports of the same person.
@@ -3471,6 +3776,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: listIncidentSystems
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Names of the systems that a report can be about
       responses:
@@ -3484,6 +3790,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: getIncident
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: One incident with everything around it
       description: 'Whoever only reported it gets the ID, title, state and times. The rest is null or empty, and limited is true. Everybody without a right gets 404.'
@@ -3500,6 +3807,7 @@ paths:
     put:
       tags: [Incidents]
       operationId: changeIncident
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Change an open incident
       parameters:
@@ -3529,6 +3837,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: assessIncident
+      x-ai: work
       x-roles: [LEAD]
       summary: Decide whether it is an incident
       description: Also for a dismissed report that turns out to be one. Dismissing a report about personal data or a critical system needs a second person.
@@ -3559,6 +3868,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: addIncidentNote
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Add a note to the timeline
       parameters:
@@ -3583,6 +3893,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: decideNotification
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Say that somebody was told, or why not
       description: Not telling anybody needs a reason and a second person.
@@ -3614,6 +3925,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: addCorrections
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Create the tasks that prevent it next time
       parameters:
@@ -3638,6 +3950,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: closeIncident
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Close an incident
       description: 409 INCIDENT_INCOMPLETE while something in missingToClose is left. Some levels need a second person.
@@ -3668,6 +3981,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: reopenIncident
+      x-ai: work
       x-roles: [LEAD, OWNER]
       summary: Open a closed incident again
       parameters:
@@ -3692,6 +4006,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: reportFinding
+      x-ai: work
       x-roles: [LEAD, APPROVER, AUDITOR, OWNER]
       summary: Report that a failure could have been used
       description: 'For everybody who sees the finding. The report starts with the title, the system and the time of the finding.'
@@ -3711,6 +4026,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: listIncidentStatements
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Confirmed lists of incidents, the newest first
       responses:
@@ -3724,6 +4040,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: confirmIncidents
+      x-ai: person
       x-roles: [LEAD]
       summary: Confirm that a list of incidents is complete
       description: 409 STATEMENT_CHANGED when the list is not the one of the preview any more.
@@ -3746,6 +4063,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: previewIncidentStatement
+      x-ai: none
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: What a statement about these days would say
       parameters:
@@ -3764,6 +4082,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: getIncidentRules
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: Levels of incidents and who has to be told
       responses:
@@ -3777,6 +4096,7 @@ paths:
     put:
       tags: [Incidents]
       operationId: changeIncidentRules
+      x-ai: work
       x-roles: [LEAD]
       summary: Change levels and duties
       description: 'Taking something away, more time, or fewer cases need a second person.'
@@ -3804,6 +4124,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: getRetention
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: How long content is kept
       responses:
@@ -3817,6 +4138,7 @@ paths:
     put:
       tags: [Incidents]
       operationId: changeRetention
+      x-ai: work
       x-roles: [LEAD]
       summary: Change how long content is kept
       description: A shorter time needs a second person.
@@ -3844,6 +4166,7 @@ paths:
     get:
       tags: [Incidents]
       operationId: listHolds
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: What must not be deleted now, and earlier ones
       responses:
@@ -3857,6 +4180,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: createHold
+      x-ai: work
       x-roles: [LEAD]
       summary: Stop the deletion of content
       requestBody:
@@ -3878,6 +4202,7 @@ paths:
     post:
       tags: [Incidents]
       operationId: endHold
+      x-ai: work
       x-roles: [LEAD]
       summary: End a hold
       description: It always waits for a second person.
@@ -3908,6 +4233,7 @@ paths:
     get:
       tags: [Access reviews]
       operationId: listAccessReviews
+      x-ai: read
       x-roles: [LEAD, APPROVER, AUDITOR]
       summary: All reviews, the newest first
       responses:
@@ -3921,6 +4247,7 @@ paths:
     post:
       tags: [Access reviews]
       operationId: startAccessReview
+      x-ai: work
       x-roles: [LEAD]
       summary: Start a review of all accounts
       description: 'The lists of accounts stay as they are now. 409 SOURCES_UNREAD while a source has no complete and recent list, REVIEW_OPEN while another one is open, and REVIEW_CHANGED when the places are not the ones of the draft any more.'
@@ -3943,6 +4270,7 @@ paths:
     get:
       tags: [Access reviews]
       operationId: draftAccessReview
+      x-ai: read
       x-roles: [LEAD]
       summary: What a review would look at now, with suggestions
       responses:
@@ -3957,6 +4285,7 @@ paths:
     get:
       tags: [Access reviews]
       operationId: getAccessReview
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: One review
       description: Reviewers without a role see only their own places. Everybody else gets 404.
@@ -3974,6 +4303,7 @@ paths:
     get:
       tags: [Access reviews]
       operationId: listReviewedAccounts
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Accounts of a review. Those with a flag come first
       parameters:
@@ -3998,6 +4328,7 @@ paths:
     post:
       tags: [Access reviews]
       operationId: decideAccounts
+      x-ai: person
       x-roles: [LEAD, APPROVER, OWNER]
       summary: Decide which accounts stay
       description: For the reviewer of the place and the lead. An approver decides about accounts of the reviewer. Nobody decides about an own account while another lead or approver can. An account with a flag stays only with a reason. 409 REVIEW_CHANGED when keepRest is not the number of accounts without a flag and without a decision.
@@ -4023,6 +4354,7 @@ paths:
     put:
       tags: [Access reviews]
       operationId: finishOtherAccess
+      x-ai: person
       x-roles: [LEAD, OWNER]
       summary: Say what somebody found in a place that no source reads
       description: 'It needs at least one proof, such as the list of accounts.'
@@ -4049,6 +4381,7 @@ paths:
     post:
       tags: [Access reviews]
       operationId: closeAccessReview
+      x-ai: person
       x-roles: [LEAD]
       summary: Finish a review
       description: 'It also completes the task with the topic access-review, whoever owns it. 409 REVIEW_INCOMPLETE while something in missingToClose is left.'
@@ -4068,6 +4401,7 @@ paths:
     get:
       tags: [Access reviews]
       operationId: listAccountRemovals
+      x-ai: read
       x-roles: [EMPLOYEE]
       summary: Accounts that somebody decided to remove, and whether they are gone
       description: Reviewers without a role see only those of their own places.
@@ -5784,11 +6118,12 @@ components:
     FindingDetail:
       type: object
       additionalProperties: false
-      required: [finding, title, fixes, care, fixesFor, failedItems, seenBy, exception, requirements, waiting, mayAct, moreTime, fixed]
+      required: [finding, title, fixes, recheck, care, fixesFor, failedItems, seenBy, exception, requirements, waiting, mayAct, moreTime, fixed]
       properties:
         finding: { $ref: '#/components/schemas/Finding' }
         title: { type: string }
         fixes: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: 'The best way first' }
+        recheck: { type: array, items: { $ref: '#/components/schemas/Instruction' }, description: How a person sees the same thing. It only reads }
         care: { type: [string, 'null'], description: What the repair can break }
         fixesFor: { type: [string, 'null'], description: Which of the failed items the fixes name. Null when something is missing altogether }
         failedItems: { type: array, items: { type: string }, description: "Up to 100, such as the people without a second factor" }
@@ -6642,11 +6977,12 @@ components:
       type: object
       description: A link that somebody suggests. It changes no status
       additionalProperties: false
-      required: [frameworkId, frameworkName, requirementId, controlId, title, needed, origin, reason, person, at, revision, linkRevision]
+      required: [frameworkId, frameworkName, requirementId, summary, controlId, title, needed, origin, reason, person, at, revision, linkRevision]
       properties:
         frameworkId: { type: string }
         frameworkName: { type: string }
-        requirementId: { type: string }
+        requirementId: { type: [string, 'null'], description: Null when somebody says that nothing in the framework fits }
+        summary: { type: [string, 'null'], description: Of the requirement }
         controlId: { type: string }
         title: { type: string, description: Of the control }
         needed: { type: boolean }
@@ -6703,6 +7039,115 @@ components:
         summary: { type: string }
         needed: { type: [boolean, 'null'], description: How strong the link is that they already have. Null without one }
         waiting: { type: boolean, description: A second person has to confirm a change of their link }
+    LinkWork:
+      type: object
+      additionalProperties: false
+      required: [controls, linked, suggested, open, drafts, items]
+      properties:
+        controls: { type: integer, description: All that the question is about }
+        linked: { type: integer, description: Those with at least one requirement }
+        suggested: { type: integer, description: Those without a requirement for which the codes of NIST SP 800-53 suggest some }
+        open: { type: integer, description: 'Those without a requirement, a suggestion of the codes or a draft' }
+        drafts: { type: integer, description: Links that somebody suggests }
+        items: { type: array, items: { $ref: '#/components/schemas/ControlLinks' } }
+    ControlLinks:
+      type: object
+      additionalProperties: false
+      required: [id, title, objective, reportedByApplication, nist, requirements, suggestions, drafts]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        objective: { type: string }
+        reportedByApplication: { type: boolean }
+        nist: { type: array, items: { $ref: '#/components/schemas/NistCode' } }
+        requirements: { type: array, items: { $ref: '#/components/schemas/RequirementReference' } }
+        suggestions: { type: array, items: { $ref: '#/components/schemas/LinkSuggestion' }, description: Only those that are not linked yet }
+        drafts: { type: array, items: { $ref: '#/components/schemas/LinkDraft' } }
+    LinkSuggestions:
+      type: object
+      additionalProperties: false
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [frameworkId, requirementId, controlId, needed, reason]
+            properties:
+              frameworkId: { type: string }
+              requirementId: { type: [string, 'null'], description: Null when nothing in the framework fits. The reason says why }
+              controlId: { type: string }
+              needed: { type: boolean, description: False when the control only helps }
+              reason: { type: string }
+    SuggestionResult:
+      type: object
+      additionalProperties: false
+      required: [frameworkId, requirementId, controlId, problem]
+      properties:
+        frameworkId: { type: string }
+        requirementId: { type: [string, 'null'] }
+        controlId: { type: string }
+        problem: { type: [string, 'null'], description: 'Why it was not recorded, or null when it was' }
+    SentLinks:
+      type: object
+      additionalProperties: false
+      required: [links]
+      properties:
+        links:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            additionalProperties: false
+            required: [frameworkId, requirementId, controlId, revision, needed, reason]
+            properties:
+              frameworkId: { type: string }
+              requirementId: { type: string }
+              controlId: { type: string }
+              revision: { type: integer, description: Of the draft that the person read }
+              needed: { type: boolean }
+              reason: { type: string }
+    RemovedDrafts:
+      type: object
+      additionalProperties: false
+      required: [drafts]
+      properties:
+        drafts:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [frameworkId, requirementId, controlId, revision]
+            properties:
+              frameworkId: { type: string }
+              requirementId: { type: [string, 'null'] }
+              controlId: { type: string }
+              revision: { type: integer }
+    AiEntrance:
+      type: object
+      additionalProperties: false
+      required: [open, clientIds, revision, changedBy, changedAt, mayChange]
+      properties:
+        open: { type: boolean }
+        clientIds: { type: array, items: { type: string }, description: With which AI programs sign people in at the identity provider }
+        revision: { type: integer, description: 0 while nobody has decided anything }
+        changedBy: { type: [string, 'null'] }
+        changedAt: { type: [string, 'null'], format: date-time }
+        mayChange: { type: boolean, description: Whether the viewer can open and close it }
+    AiEntranceChange:
+      type: object
+      additionalProperties: false
+      required: [revision, open, clientIds]
+      properties:
+        revision: { type: integer }
+        open: { type: boolean }
+        clientIds: { type: array, maxItems: 10, items: { type: string } }
     SuggestedLinksInput:
       type: object
       additionalProperties: false

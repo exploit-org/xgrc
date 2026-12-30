@@ -168,6 +168,7 @@ The server adds each accepted envelope to one append-only ledger. Entries are nu
 | 39 | `AREA_RECORDED` | `application/vnd.xgrc.area.v1+json` |
 | 40 | `LINK_DRAFTED` | `application/vnd.xgrc.link-draft.v1+json` |
 | 41 | `RULES_DECIDED` | `application/vnd.xgrc.rules-decision.v1+json` |
+| 42 | `AI_ENTRANCE_RECORDED` | `application/vnd.xgrc.ai-entrance.v1+json` |
 
 Source registrations are in the same ledger. A key can sign observations only between its registration and its revocation. Whether the answers of a source count is a separate decision, described in [Second person](#second-person).
 
@@ -187,7 +188,8 @@ The server signs these documents in the name of the signed-in person. Each docum
 - **Area.** The person who answers for one of the five areas in `areaId`. This counts at once, without the consent of the person. A record without `owner` says that the person refused. The same person can't have the areas `security` and `decisions`. After the first record of `decisions`, another owner needs a proposal and an approver who didn't propose it. That can be the new owner. Before the owner has signed in, a new account for this number needs the same. Somebody whose person record has `leftOn` can't accept a risk. A system, vendor, risk, or task without `owner` belongs to the owner of its area.
 - **Control decision.** A control that doesn't apply, an exception, or a person who vouches for something that no source sees.
 - **Link.** What the company decided about one link between a requirement and a control. See [Links](#links).
-- **Link draft.** A link that somebody suggests. It never changes a status.
+- **Link draft.** A link that somebody suggests. It never changes a status. Without `requirementId`, it says that nothing in the framework fits the control.
+- **AI entrance.** Whether people may work through an AI, and with which clients of the identity provider. See [Work through an AI](#work-through-an-ai).
 - **Applicability approval.** The digest of the statement of applicability that somebody approved.
 - **Policy review.** Somebody found a version still right.
 - **Computer.** The number of the person who has it, or when it came back and was wiped. It goes to another person only after both.
@@ -228,6 +230,30 @@ A verifier replays them, and the documents of the next section, in ledger order 
 - Only somebody who left can be erased. Nobody can undo it.
 - Leaving out a requirement has no effect when the packaged framework does not allow it.
 - The time in the document is at most 5 minutes away from `recordedAt`.
+
+### Work through an AI
+
+A person who used an AI has `"through": "AI"` next to `subject` and `name`. Without this field, the person used the screen. A verifier rejects a document with it:
+
+- while the last AI entrance record isn't `open`, or before the first one
+- when the document has a statement from the next table
+
+| Record | What only the person can say |
+| --- | --- |
+| Proposal decision | A yes or no to somebody else. Taking the own proposal back is allowed |
+| Policy publication, applicability approval, rules decision | The approval |
+| Policy review | Every review |
+| Risk, vendor | A new acceptance or approval |
+| Control decision | That a person vouches for the control |
+| Link | Every change |
+| Access decisions, other access result, end of an access review | Everything |
+| Incident statement | Everything |
+| Task | The result of an internal audit |
+| Person, auditor admission | That somebody left, or who may read |
+| Any record with an owner | That the author now looks after it, or gives an area back |
+| AI entrance | Everything |
+
+A policy acknowledgement has no name, so the ledger can't show how it was made. The server refuses it from an AI.
 
 ### Files and private texts
 

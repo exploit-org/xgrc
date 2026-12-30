@@ -3,6 +3,7 @@ import { controlDetail, type ControlDetail } from '../../model/api.gen.ts';
 import { recordAtOnce } from '../../service/application.ts';
 import { useLead } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
+import { partsOf } from '../../util/link-draft.ts';
 import { itemPath } from '../../util/path.ts';
 import { OwnerName } from '../common/Avatar.tsx';
 import { Fact, Facts } from '../common/Facts.tsx';
@@ -17,6 +18,7 @@ export function ControlFacts({ control }: { readonly control: ControlDetail }) {
   const { summary, requirements, drafts, revision } = control;
   const words = text.control;
   const lead = useLead();
+  const { links: suggested } = partsOf(drafts);
   const { id, owner, ownOwner, doneBy, behind, proof, lastProofAt, areaId } = summary;
 
   return (
@@ -38,9 +40,9 @@ export function ControlFacts({ control }: { readonly control: ControlDetail }) {
         <Reported by={summary.reportedByApplication} />
       </Fact>
       <Fact name={words.neededFor} edit={lead && ((close) => <LinkRequirement control={control} onClose={close} />)}>{requirements.length > 0 ? <RequirementLinks items={requirements} /> : <span class="dim">{words.neededForNothing}</span>}</Fact>
-      {drafts.length > 0 && (
+      {suggested.length > 0 && (
         <Fact name={words.linkDrafts}>
-          <RequirementLinks items={drafts} />
+          <RequirementLinks items={suggested} />
         </Fact>
       )}
     </Facts>

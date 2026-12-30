@@ -28,6 +28,8 @@ export const PAGES = new Set([
   'sources',
   'applications',
   'connect',
+  'links',
+  'ai',
   'findings',
   'sessions',
   'tasks',

@@ -157,8 +157,10 @@ has left, nobody can, until there is another one.
 | Stop using a framework, or change its scope or period | Lead | Approver |
 | Add, turn off, or change a link that a requirement needs, also from a suggestion | Lead | Approver |
 | Add, turn off, or change a link that only helps, or suggest a link as a draft | Lead | Nobody |
+| Send several suggested links at once | Lead | Approver, when a requirement needs one of them |
 | Approve the statement of applicability | Approver | Nobody |
 | Give an auditor access until a date | Lead | Nobody |
+| Let people [work through an AI](ai.md), or end it | Administrator | Nobody |
 | **People and accounts** | | |
 | Add a person, or record that somebody left, but not themselves | Lead | Nobody |
 | Say that somebody is back, or still works here with a closed account | Lead | Approver |
@@ -189,6 +191,10 @@ the only way in which rules from a collector begin to count.
 
 An approver sees the state before, the state after, and the reason. Repairs, usual risks, and stronger
 protection never wait.
+
+### Work through an AI
+
+An AI has the rights of the person who uses it, and no others. Each action in the table that is a personal statement stays on the screen, such as an approval or an accepted risk. [Work through an AI](ai.md#what-stays-with-you) has the full list.
 
 ## Who sees what
 

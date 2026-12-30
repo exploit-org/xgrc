@@ -9,6 +9,8 @@ import type {
   Finding,
   LinkDraft,
   LinkDraftInput,
+  RemovedDrafts,
+  SentLinks,
   LinkInput,
   LinkOrigin,
   SuggestedLinksInput,
@@ -79,7 +81,9 @@ export type StoredPerson = { readonly id: string; readonly name: string; readonl
 export type DataState = { readonly revision: number; readonly name: string; readonly description: string | null; readonly dataClass: string; readonly personal: boolean; readonly owner: Owner | null; readonly closed: boolean };
 /** @property key the framework and the requirement */
 export type StoredLink = LinkInput & { readonly origin: LinkOrigin; readonly key: string; readonly controlId: string; readonly by: string };
-type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'title'> & { readonly closed: boolean };
+type StoredDraft = Omit<LinkDraft, 'frameworkName' | 'summary' | 'title'> & { readonly closed: boolean };
+
+const draftKey = ({ frameworkId, requirementId, controlId }: Pick<LinkDraft, 'frameworkId' | 'requirementId' | 'controlId'>) => `${frameworkId}/${requirementId ?? '-'}/${controlId}`;
 
 /** Only one person, a company whose sources have just answered, or one that has worked for months. */
 export type Content = 'nothing' | 'sources' | 'everything';
@@ -513,6 +517,32 @@ export class Company {
     if ((before && !before.closed ? before.revision : 0) !== revision) throw new Rejection(409, 'REVISION_OUTDATED', 'The link was changed in the meantime. Load it again');
 
     this.linkDrafts.set(id, { ...input, frameworkId, requirementId, controlId, origin: before?.origin ?? 'PERSON', person: moment.person.name, at: new Date(moment.at).toISOString(), revision: (before?.revision ?? 0) + 1, linkRevision: own?.linked ? own.revision : 0 });
+  }
+
+  /** What an AI has written in a chat, so that somebody finds it on the first visit. */
+  suggestByAi(suggestions: readonly Pick<StoredDraft, 'frameworkId' | 'requirementId' | 'controlId' | 'needed' | 'reason'>[], person: string, at: string) {
+    for (const item of suggestions) this.linkDrafts.set(draftKey(item), { ...item, origin: 'AI', person, at, revision: 1, linkRevision: 0, closed: false });
+  }
+
+  /** @return the drafts, or a refusal when one of them has changed */
+  private openDrafts(wanted: readonly { readonly frameworkId: string; readonly requirementId: string | null; readonly controlId: string; readonly revision: number }[]): readonly StoredDraft[] {
+    return wanted.map((item) => {
+      const draft = this.linkDrafts.get(draftKey(item));
+
+      if (!draft || draft.closed || draft.revision !== item.revision) throw new Rejection(409, 'REVISION_OUTDATED', 'One of the suggestions was changed in the meantime. Load them again');
+
+      return draft;
+    });
+  }
+
+  removeDrafts({ drafts }: RemovedDrafts) {
+    for (const draft of this.openDrafts(drafts)) this.linkDrafts.set(draftKey(draft), { ...draft, revision: draft.revision + 1, closed: true });
+  }
+
+  sendDrafts({ links }: SentLinks, moment: Moment) {
+    this.openDrafts(links);
+
+    for (const { frameworkId, requirementId, controlId, needed, reason } of links) this.changeLink(`${frameworkId}/${requirementId}`, controlId, { ready: false, revision: 0, linked: true, needed, reason }, moment, 'AI');
   }
 
   /** The person answers whether they look after something. */

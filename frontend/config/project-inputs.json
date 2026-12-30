@@ -18,6 +18,7 @@
   ],
   "others": [
     "openapi.yaml",
+    "server/src/test/resources/pages.json",
     "catalog/src/main/resources/catalog",
     "collector-app/src/testFixtures/resources/applications/crm-controls.yaml",
     "deploy/aws/variables.tf",

@@ -4,6 +4,7 @@ import { isReader, useHasRole, useOffice, useUser, type Role } from '../../servi
 import { PASTE_KINDS } from '../../util/paste.ts';
 import { NotForYou } from '../common/Answer.tsx';
 import { AddAssetsPage } from './AddAssetsPage.tsx';
+import { AiPage } from './AiPage.tsx';
 import { ApplicationPage } from './ApplicationPage.tsx';
 import { ApprovalsPage } from './ApprovalsPage.tsx';
 import { AssetPage } from './AssetPage.tsx';
@@ -22,6 +23,7 @@ import { HandbookPage } from './HandbookPage.tsx';
 import { HomePage } from './HomePage.tsx';
 import { IncidentPage } from './IncidentPage.tsx';
 import { IncidentsPage } from './IncidentsPage.tsx';
+import { LinksPage } from './LinksPage.tsx';
 import { MethodPage } from './MethodPage.tsx';
 import { MissingPage } from './MissingPage.tsx';
 import { MySystemsPage } from './MySystemsPage.tsx';
@@ -50,7 +52,7 @@ import { WorkPage } from './WorkPage.tsx';
 
 type PageProps = { readonly route: Route };
 
-const FOR_EVERYBODY: readonly PageName[] = ['home', 'handbook', 'incidents', 'missing'];
+const FOR_EVERYBODY: readonly PageName[] = ['home', 'handbook', 'incidents', 'ai', 'missing'];
 const FOR_OWNERS: readonly PageName[] = [...FOR_EVERYBODY, 'work', 'approvals', 'systems', 'assets', 'vendors', 'findings', 'tasks', 'sessions', 'data', 'reviews'];
 /** The server knows who looks after one of these or decides about it. Their list is for people with a role. */
 const ONE_BY_ONE: readonly PageName[] = ['risks', 'controls', 'policies', 'people'];
@@ -119,6 +121,10 @@ function Content({ route }: PageProps) {
       return <MethodPage />;
     case 'frameworks':
       return id ? <FrameworkPage id={id} route={route} /> : <FrameworksPage />;
+    case 'links':
+      return <LinksPage />;
+    case 'ai':
+      return <AiPage />;
     case 'requirements':
       return <RequirementPage frameworkId={id} id={part} />;
     case 'controls':
