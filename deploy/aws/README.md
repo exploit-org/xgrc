@@ -6,7 +6,7 @@ Use this page to connect an AWS account to XGRC. The collector reads security se
 
 You need Terraform 1.11 or later and the collector image in a registry, such as Amazon ECR. [Put the image into your registry](../../docs/installation.md#put-a-collector-image-into-your-registry) first.
 
-1. In XGRC, create an invitation for an AWS source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page. They are also in this directory.
+1. In XGRC, create an invitation for an AWS source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page.
 2. Describe your account:
 
    ```hcl

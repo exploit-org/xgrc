@@ -6,7 +6,7 @@ Use this page to connect an Oracle Cloud tenancy to XGRC. The collector reads se
 
 You need Terraform 1.5 or later, the command-line tool of Oracle Cloud, and the collector image in a registry. [Put the image into your registry](../../docs/installation.md#put-a-collector-image-into-your-registry) first. The registry must give the image without a sign-in, such as a public repository in Container Registry. The image has no secrets.
 
-1. In XGRC, create an invitation for an Oracle Cloud source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page. They are also in this directory.
+1. In XGRC, create an invitation for an Oracle Cloud source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page.
 2. Choose a compartment for the collector. One that has nothing else in it is best. Then describe your setup:
 
    ```hcl

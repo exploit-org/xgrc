@@ -6,7 +6,7 @@ Use this page to connect a Microsoft Entra tenant with its Azure subscriptions t
 
 You need Terraform 1.11 or later, the command-line tool of Azure, and the collector image in a registry, such as Azure Container Registry. [Put the image into your registry](../../docs/installation.md#put-a-collector-image-into-your-registry) first.
 
-1. In XGRC, create an invitation for an Azure source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page. They are also in this directory.
+1. In XGRC, create an invitation for an Azure source. It downloads `invite.txt` with a code that works once and for one hour. Put it into the folder with the Terraform files, which XGRC offers on the same page.
 2. Choose a subscription for the collector. Then describe your setup:
 
    ```hcl
