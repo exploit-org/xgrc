@@ -1,0 +1,29 @@
+{
+  "assets": [
+    {
+      "fact": "crm.exports",
+      "scope": "main",
+      "completeness": { "complete": true, "pages": 1 },
+      "items": [
+        { "id": "q4", "attributes": { "export": "crm:main/q4", "name": "q4", "owner": "sales", "shared": false, "endsAt": "2099-01-31T00:00:00Z" } },
+        { "id": "q3", "attributes": { "export": "crm:main/q3", "name": "q3", "owner": "sales", "shared": true, "endsAt": "2026-10-31T00:00:00Z" } }
+      ]
+    },
+    {
+      "fact": "crm.people",
+      "scope": "main",
+      "completeness": { "complete": true, "pages": 1 },
+      "items": [
+        { "id": "1077", "attributes": { "kind": "person", "state": "active", "administrator": "yes", "secondFactor": "unknown", "createdAt": "", "lastSignInAt": "2026-11-02T16:40:00Z", "linkIssuer": "https://sso.example.com/realms/staff", "linkId": "a90b77e1" } }
+      ]
+    },
+    {
+      "fact": "crm.customer-admins",
+      "scope": "main",
+      "completeness": { "complete": true, "pages": 1 },
+      "items": [
+        { "id": "c-17/4", "attributes": { "customer": "c-17", "secondFactor": true } }
+      ]
+    }
+  ]
+}

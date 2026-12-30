@@ -73,7 +73,7 @@ A person appears in the list of people at the first sign-in, or as soon as you c
 
 ## Connect a source
 
-A source is an AWS account, an Azure tenant, a Google Cloud organization, an Oracle Cloud tenancy, a company directory, a GitHub organization, a GitLab group, a device management tool, or a Linux host. Its collector creates a signing key, and the private part stays with the collector.
+A source is an AWS account, an Azure tenant, a Google Cloud organization, an Oracle Cloud tenancy, a company directory, a GitHub organization, a GitLab group, a device management tool, a Linux host, or an [application that describes itself](applications.md). Its collector creates a signing key, and the private part stays with the collector.
 
 1. As an administrator, open **Assets > Sources**, select **+ Source**, and choose the source. **Download invite.txt** creates an invitation. The code in it works once and for one hour.
 2. Use the invitation as the page of your collector describes:
@@ -82,6 +82,7 @@ A source is an AWS account, an Azure tenant, a Google Cloud organization, an Ora
    - [Oracle Cloud](../deploy/oci/README.md). You save the code in a private bucket. The collector reads it there and runs `enroll` at its first start.
    - [Company directory](../deploy/directory/README.md), [GitHub](../deploy/github/README.md), [GitLab](../deploy/gitlab/README.md), and [laptops](../deploy/devices/README.md). You run `enroll` once in the container.
    - [Linux](../deploy/linux/README.md). You run `enroll` once on each host, with an invitation for each.
+   - [Your own application](../deploy/app/README.md). Its page also has the command for the invitation.
 
 3. Compare the server key ID that the collector prints with the one from `setup.sh`. If they differ, the collector talks to another server. Revoke the source.
 4. When the first answer has arrived, select **Send for approval**. An approver sees what the source reads and approves it. Until then, statuses don't use its answers.
@@ -135,7 +136,7 @@ These are the settings of the server. From `.env`, the Compose file passes the o
 | `XGRC_OIDC_ROLE_CLAIM`, `XGRC_ADMIN_ROLE`, `XGRC_LEAD_ROLE`, `XGRC_APPROVER_ROLE`, `XGRC_AUDITOR_ROLE`, `XGRC_EMPLOYEE_ROLE`, `XGRC_TICKETS_ROLE` | Where roles are and what they're called |
 | `XGRC_SIGNING_KEY_FILE` | Server signing key made by `xgrc keygen` |
 | `XGRC_ARCHIVE_DIRECTORY` | Directory for checkpoints. Without it, they exist only in the database |
-| `XGRC_CATALOG_DIRECTORY` | Optional directory with your [catalog files](catalog.md) |
+| `XGRC_CATALOG_DIRECTORY` | Optional directory with your [catalog files](catalog.md). Files that end with something else than `.yaml` or `.json` stop the start |
 | `XGRC_TSA_URL` | Optional RFC 3161 timestamp authority |
 | `XGRC_TRUST_CA_FILE` | Optional certificates of your own certificate authority |
 | `XGRC_TLS_CERT_FILE`, `XGRC_TLS_KEY_FILE` | Optional certificate, to serve HTTPS on port 8443 |

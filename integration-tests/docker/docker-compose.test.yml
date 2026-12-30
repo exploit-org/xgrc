@@ -4,6 +4,8 @@ services:
     ports: !override ["127.0.0.1::8080"]
     environment:
       XGRC_OIDC_TOKEN_ISSUER: http://keycloak:8080/realms/xgrc
+      XGRC_CATALOG_DIRECTORY: /catalog
+    volumes: ["./catalog:/catalog:ro"]
 
   # The ticket program runs in this network and accepts only an issuer with the address that it was given.
   keycloak:

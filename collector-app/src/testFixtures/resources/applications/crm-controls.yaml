@@ -1,0 +1,92 @@
+# An example for any application: what it has, and what has to be true for it.
+format: 1
+sources:
+  - { kind: crm, name: Customer CRM }
+facts:
+  - id: crm.exports
+    title: Exports of customer data from the CRM
+    asset: { type: file_store, by: item, names: [name], owner: owner }
+    attributes:
+      export: identity
+      name: string
+      owner: string
+      shared: boolean
+      endsAt: timestamp
+    recheck:
+      - name: Console
+        kind: steps
+        text: |
+          In the CRM, open Data and then Exports
+          Compare the names and the dates with this list
+  - id: crm.people
+    title: People who work in the CRM
+    accounts: true
+    asset: { type: other, by: scope }
+    attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
+    recheck:
+      - { name: Console, kind: steps, text: "In the CRM, open Settings and then People" }
+  # Customers are ordinary things, not accounts. Nobody looks for them in the directory of the company.
+  - id: crm.customer-admins
+    title: Administrators on the side of the customers
+    asset: { type: other, by: scope }
+    attributes:
+      customer: string
+      secondFactor: boolean
+    recheck:
+      - { name: Console, kind: steps, text: "In the CRM, open a customer and then Administrators" }
+controls:
+  - id: crm.customer-admins-protected
+    area: Access
+    owner: technology
+    title: Administrators of customers have a second factor
+    objective: "An administrator of a customer sees all data of this customer. A stolen password alone must not be enough."
+    checks:
+      - id: crm.customer-admins-protected
+        title: Every administrator of a customer has a second factor
+        label: MFA for customer administrators
+        action: Require a second factor
+        why: A stolen password opens all data of this customer.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              In the CRM, require a second factor for the administrator ${item}
+              Tell the customer before the next sign-in
+        placeholders: { item: number of the administrator }
+        fact: crm.customer-admins
+        expression: secondFactor
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Require a second factor for this administrator.
+        examples:
+          proven: { customer: "c-17", secondFactor: true }
+          broken: { customer: "c-17", secondFactor: false }
+
+  - id: crm.exports-deleted
+    area: Data
+    owner: technology
+    title: Exports of customer data are deleted in time
+    objective: "An export is a copy of the customer base outside of the CRM. The rights of the CRM no longer protect it, so it has to disappear on its date."
+    checks:
+      - id: crm.exports-deleted
+        title: No export of customer data is past its date
+        label: Old exports deleted
+        action: Delete the export
+        why: Whoever finds an old export has the customer base.
+        severity: high
+        fixes:
+          - name: Steps
+            kind: steps
+            text: |
+              In the CRM, open the export ${item} and delete it
+              Ask its owner whether copies exist elsewhere
+        placeholders: { item: name of the export }
+        fact: crm.exports
+        expression: endsAt > observedAt
+        maxAge: P2D
+        whenEmpty: nothing
+        remediation: Delete the export and its copies.
+        examples:
+          proven: { export: "crm:main/q4", name: q4, owner: sales, shared: false, endsAt: "2027-01-31T00:00:00Z" }
+          broken: { export: "crm:main/q3", name: q3, owner: sales, shared: false, endsAt: "2026-10-31T00:00:00Z" }

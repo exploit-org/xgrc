@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "facts": [
+    {
+      "id": "warehouse.rooms",
+      "title": "Rooms of the warehouse",
+      "asset": { "type": "other", "by": "item", "names": ["label"], "owner": "keptBy" },
+      "attributes": { "room": "identity", "label": "string", "keptBy": "string", "cardReader": "boolean", "doors": "integer" },
+      "recheck": [
+        { "name": "Console", "kind": "steps", "text": "In the warehouse program, open Site \/ Rooms\nLook at the column Entry" }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "warehouse.entry-by-card",
+      "area": "Access",
+      "owner": "technology",
+      "title": "Rooms with goods open only with a card",
+      "objective": "Whoever walks into an open room can take goods, and nobody knows who it was.",
+      "nist": ["PE-3"],
+      "checks": [
+        {
+          "id": "warehouse.entry-by-card",
+          "title": "Every room with goods has a card reader",
+          "label": "Entry by card",
+          "action": "Install a card reader",
+          "why": "Anybody can take goods from an open room without a trace.",
+          "severity": "medium",
+          "fixes": [
+            { "name": "Steps", "kind": "steps", "text": "Install a card reader at ${item}\nTurn it on in the warehouse program" }
+          ],
+          "placeholders": { "item": "number of the room" },
+          "fact": "warehouse.rooms",
+          "expression": "cardReader",
+          "maxAge": "P2D",
+          "whenEmpty": "nothing",
+          "remediation": "Install a card reader.",
+          "examples": {
+            "proven": { "room": "warehouse:north/1", "label": "Cold store", "keptBy": "logistics", "cardReader": true, "doors": 2 },
+            "broken": { "room": "warehouse:north/1", "label": "Cold store", "keptBy": "logistics", "cardReader": false, "doors": 2 }
+          }
+        }
+      ]
+    }
+  ]
+}

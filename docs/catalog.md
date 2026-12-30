@@ -1,6 +1,6 @@
 # Catalog
 
-Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of YAML files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. The server refuses to start with a catalog that has an error, and the message gives the reason.
+Use this page to add your own framework, check, source of accounts, or template. The catalog is a set of files with the facts, controls, checks, frameworks, and templates. The built-in ones are in `catalog/src/main/resources/catalog`. Put your own files in a directory and set `XGRC_CATALOG_DIRECTORY`. They are YAML or JSON and end with `.yaml` or `.json`. The server refuses to start with any other file there, except hidden ones. It also refuses a catalog that has an error, and the message gives the reason.
 
 Each file begins with the version of the format:
 
@@ -206,6 +206,8 @@ These attribute types help to recognize an asset:
 An observation with another value in an `asset_type` attribute is rejected. Don't use a name that two things can share as an `identity` or an `alias`, because XGRC joins them without asking.
 
 ## Add a source
+
+For an application that can describe itself, you don't write a collector. See [Connect your own application](applications.md).
 
 You don't have to change the code of XGRC for a new source. Its facts say what it reports, and its collector signs the answers. The part of a fact's ID before the first dot is the kind of the source, such as `bitbucket` in `bitbucket.members`.
 

@@ -9,7 +9,7 @@ account.
 ## Connect the sources of accounts
 
 Connect Keycloak, Microsoft Entra, Google Workspace, or AWS IAM Identity Center as a
-[company directory](../deploy/directory/README.md). You can connect several. Accounts in GitHub, GitLab, AWS IAM, and Oracle Cloud come from their own
+[company directory](../deploy/directory/README.md). You can connect several. Accounts in GitHub, GitLab, AWS IAM, Oracle Cloud, and [your own applications](applications.md#people) come from their own
 collectors.
 
 | What XGRC learns about an account | Why |

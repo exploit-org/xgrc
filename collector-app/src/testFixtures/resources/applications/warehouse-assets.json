@@ -1,0 +1,13 @@
+{
+  "assets": [
+    {
+      "fact": "warehouse.rooms",
+      "scope": "main",
+      "completeness": { "complete": true, "pages": 3 },
+      "items": [
+        { "id": "1", "attributes": { "room": "warehouse:north/1", "label": "Cold store", "keptBy": "logistics", "cardReader": true, "doors": 2 } },
+        { "id": "2", "attributes": { "room": "warehouse:north/2", "label": "Loading dock", "keptBy": "logistics", "cardReader": false, "doors": 1 } }
+      ]
+    }
+  ]
+}

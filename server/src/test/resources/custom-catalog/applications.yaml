@@ -17,3 +17,17 @@ facts:
     attributes: { kind: string, state: string, administrator: string, secondFactor: string, createdAt: string, lastSignInAt: string, linkIssuer: string, linkId: string, profileDigest: string }
     recheck:
       - { name: Console, kind: steps, text: Open the list of people in the warehouse }
+  # Customers are ordinary things. Nobody looks for them in the directory of the company.
+  - id: crm.customer-admins
+    title: Administrators on the side of the customers
+    asset: { type: other, by: scope }
+    attributes: { customer: string, secondFactor: boolean }
+    recheck:
+      - { name: Console, kind: steps, text: "In the CRM, open a customer and then Administrators" }
+  # An application without people.
+  - id: gate.doors
+    title: Doors
+    asset: { type: other, by: item }
+    attributes: { door: identity, cardReader: boolean }
+    recheck:
+      - { name: Console, kind: steps, text: Look at the doors }

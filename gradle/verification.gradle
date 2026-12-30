@@ -8,6 +8,7 @@ rootProject.ext.imageTag = findProperty('imageTag') ?: version
 def images = [
         server                : 'quarkusBuild',
         cli                   : 'installDist',
+        'collector-app'       : 'installDist',
         'collector-aws'       : 'installDist',
         'collector-azure'     : 'installDist',
         'collector-devices'   : 'installDist',

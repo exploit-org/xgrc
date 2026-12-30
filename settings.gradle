@@ -18,6 +18,6 @@ rootProject.name = 'xgrc'
 
 include 'connection', 'rest', 'github', 'gitlab'
 include 'contract', 'timestamp', 'catalog', 'assessment', 'register', 'cli', 'server'
-include 'collector', 'collector-aws', 'collector-azure', 'collector-devices', 'collector-directory', 'collector-gcp', 'collector-github', 'collector-gitlab', 'collector-linux', 'collector-oci'
+include 'collector', 'collector-app', 'collector-aws', 'collector-azure', 'collector-devices', 'collector-directory', 'collector-gcp', 'collector-github', 'collector-gitlab', 'collector-linux', 'collector-oci'
 include 'tickets', 'tickets-github', 'tickets-gitlab'
 include 'integration-tests', 'integration-tests:commands', 'integration-tests:functional'

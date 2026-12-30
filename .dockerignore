@@ -1,6 +1,7 @@
 **
 !LICENSE.md
 !server/build/quarkus-app
+!collector-app/build/install
 !collector-aws/build/install
 !collector-azure/build/install
 !collector-devices/build/install

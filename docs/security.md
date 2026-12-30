@@ -40,6 +40,9 @@ collector takes, such as the startup scripts of machines. See
 [Azure](../deploy/azure/README.md#permissions), [Google Cloud](../deploy/gcp/README.md#permissions),
 [Oracle Cloud](../deploy/oci/README.md#rights), and [GitLab](../deploy/gitlab/README.md#role-of-the-token).
 
+An [application](../deploy/app/README.md) says itself what it has. Its rules come from a file that somebody at your
+company puts on the server, so the application can't make them weaker. It can still lie about what it has.
+
 To connect, a collector needs a code that works once and for one hour, and it doesn't send this code
 over plain HTTP to another machine. Afterwards, the signature identifies the collector. Its answers
 count only after a second person has approved the source.

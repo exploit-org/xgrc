@@ -1,5 +1,6 @@
 dependencies {
     testImplementation testFixtures(project(':integration-tests'))
+    testImplementation testFixtures(project(':collector-app'))
     testImplementation testFixtures(project(':collector-devices'))
     testImplementation platform("software.amazon.awssdk:bom:${awsSdkVersion}")
     testImplementation 'software.amazon.awssdk:iam'

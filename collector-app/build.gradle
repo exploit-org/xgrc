@@ -1,0 +1,32 @@
+plugins {
+    id 'application'
+    id 'java-test-fixtures'
+}
+
+dependencies {
+    implementation project(':collector')
+    implementation project(':assessment')
+    implementation project(':rest')
+
+    testImplementation testFixtures(project(':collector'))
+    testImplementation testFixtures(project(':connection'))
+    testImplementation testFixtures(project(':contract'))
+    testImplementation testFixtures(project(':rest'))
+}
+
+application {
+    applicationName = 'collector-app'
+    mainClass = 'org.exploit.xgrc.collector.app.Application'
+}
+
+tasks.named('jar') {
+    manifest { attributes 'Implementation-Version': project.version }
+}
+
+tasks.named('test') {
+    var guide = rootProject.file('docs/applications.md')
+    var collectorGuide = rootProject.file('deploy/app/README.md')
+    inputs.files(guide, collectorGuide)
+    systemProperty 'xgrc.application-guide', guide.absolutePath
+    systemProperty 'xgrc.collector-guide', collectorGuide.absolutePath
+}

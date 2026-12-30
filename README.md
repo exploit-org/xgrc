@@ -71,7 +71,7 @@ has sample accounts with known passwords, so use it on one computer only.
 | Try XGRC on your computer | [Getting started](docs/getting-started.md) |
 | Decide whether to trust it | [Security model](docs/security.md) |
 | Install the server and give people access | [Installation](docs/installation.md) |
-| Connect a source | [AWS](deploy/aws/README.md), [Azure](deploy/azure/README.md), [Google Cloud](deploy/gcp/README.md), [Oracle Cloud](deploy/oci/README.md), [GitHub](deploy/github/README.md), [GitLab](deploy/gitlab/README.md), [Linux](deploy/linux/README.md), [company directory](deploy/directory/README.md), [laptops](deploy/devices/README.md) |
+| Connect a source | [AWS](deploy/aws/README.md), [Azure](deploy/azure/README.md), [Google Cloud](deploy/gcp/README.md), [Oracle Cloud](deploy/oci/README.md), [GitHub](deploy/github/README.md), [GitLab](deploy/gitlab/README.md), [Linux](deploy/linux/README.md), [company directory](deploy/directory/README.md), [laptops](deploy/devices/README.md), [your own application](deploy/app/README.md) |
 | Write findings as issues | [GitHub](deploy/tickets-github/README.md), [GitLab](deploy/tickets-gitlab/README.md) |
 | See who may do what | [Roles and rights](docs/roles.md) |
 | Repair findings and record exceptions | [Controls and findings](docs/findings.md) |
@@ -85,6 +85,7 @@ has sample accounts with known passwords, so use it on one computer only.
 | Keep and delete files and names | [Files and personal data](docs/personal-data.md) |
 | Prepare an audit | [Audit preparation](docs/audit-preparation.md) |
 | Verify an audit package | [Check an audit package](docs/audit.md) |
+| Let XGRC check an application that you develop | [Connect your own application](docs/applications.md) |
 | Add a framework, control, or check | [Catalog](docs/catalog.md) |
 | Write a collector or a verifier | [Evidence format](docs/evidence-format.md) |
 | Call the server | [OpenAPI contract](openapi.yaml) |
