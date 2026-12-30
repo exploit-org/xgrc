@@ -93,6 +93,16 @@ If the connection breaks during `enroll`, run the command again with the same co
 
 Never pass the code as an argument, because other processes can see it. `enroll` reads it from standard input or from the file in `--code-file`.
 
+### Lists that a source can't read
+
+A source can work and still miss a list, such as the accounts of an application. XGRC then shows this in the same words in three places:
+
+- **Assets > Sources**: the source is yellow, with each list and the reason.
+- The page of the application, if it is one.
+- **Home** and **My work**: one line for the source with the next step. It begins with **Complete the data of**. The owner of Technology gets it. It's due in 7 days for a list of accounts, and in 14 days for anything else.
+
+XGRC also notices lists without a check, missing lists, and accounts that are older than two days. As long as accounts are unread, the control **Offboarding** is unknown and an access review can't begin.
+
 ### Put a collector image into your registry
 
 The Terraform modules take the collector image from a registry. Their machines have x86-64 processors, so build for them, also on a computer with an ARM processor. This example is for AWS. The tasks for the other clouds are `imageCollectorAzure`, `imageCollectorGcp`, and `imageCollectorOci`:

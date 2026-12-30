@@ -4,6 +4,7 @@ import { useHasRole } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { pathOf } from '../../util/route.ts';
 import { Link } from '../common/Link.tsx';
+import { SourceName } from '../common/Names.tsx';
 
 /** Nobody can say whether it works, because no source sees it. */
 export function MissingSources({ sources }: { readonly sources: NextStep['sources'] }) {
@@ -19,7 +20,7 @@ export function MissingSources({ sources }: { readonly sources: NextStep['source
         {sources.map(({ kind, kindName, sourceId, problem }) => (
           <li key={`${kind}/${sourceId}`}>
             <span>
-              {kindName} {sourceId && <span class="dim">{sourceId}</span>} <span class="dim">{words.problems[problem]}</span>
+              <SourceName kindName={kindName} id={sourceId} /> <span class="dim">{words.problems[problem]}</span>
             </span>
             <Link class="button small" to={problem === 'NOT_CONNECTED' && administrator ? pathOf('connect', { id: connectId(kind) }) : pathOf('sources')}>
               {problem === 'NOT_CONNECTED' && administrator ? words.connect : text.common.open}

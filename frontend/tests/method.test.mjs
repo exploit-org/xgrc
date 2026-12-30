@@ -236,7 +236,8 @@ test('age is said the way people say it', () => {
 
   assert.deepEqual([ago(0.5), ago(2), ago(74)], ['30 minutes ago', '2 hours ago', '3 days ago']);
   assert.equal(ago(24 * 60), '26 Oct 2026');
-  assert.equal(ago(-1), '0 minutes ago', 'The clock of the server can be ahead');
+  assert.deepEqual([ago(0), ago(0.01), ago(-1)], ['just now', 'just now', 'just now'], 'The clock of the server can be ahead');
+  assert.equal(ago(1 / 59), '1 minute ago');
 });
 
 test('only other choices or another table ask for a new rating', () => {

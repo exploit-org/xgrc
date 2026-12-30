@@ -418,10 +418,10 @@ tr, li { break-inside: avoid; }
 <h2>Sources</h2>
 <p>Compare each key ID with the value that the company gives you through another channel. Only a source with the state COUNTS or REVOKED counts here. A revoked source can send nothing any more, and its last answers grow old.</p>
 <table>
-<thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Key ID</th><th scope="col">Registered</th><th scope="col">Revoked</th><th scope="col">State</th></tr></thead>
+<thead><tr><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Key ID</th><th scope="col">Registered</th><th scope="col">Revoked</th><th scope="col">State</th><th scope="col">Not read</th></tr></thead>
 <tbody>
 {#for item in page.sources}
-<tr><td>{item.source.id}</td><td>{item.name}{#if item.application}<br>Reported by the application{/if}</td><td><code>{item.source.keyId}</code></td><td>{item.source.registeredAt} by {item.source.registeredBy}</td><td>{item.source.revokedAt ?: '-'}</td><td>{item.state}</td></tr>
+<tr><td>{item.source.id}</td><td>{item.name}{#if item.application}<br>Reported by the application{/if}</td><td><code>{item.source.keyId}</code></td><td>{item.source.registeredAt} by {item.source.registeredBy}</td><td>{item.source.revokedAt ?: '-'}</td><td>{item.state}</td><td>{#for text in item.unread}{text}{#if text_hasNext}<br>{/if}{#else}-{/for}</td></tr>
 {/for}
 </tbody>
 </table>

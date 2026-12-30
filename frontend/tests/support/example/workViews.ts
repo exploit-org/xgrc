@@ -212,6 +212,7 @@ export class WorkViews {
 
     return [
       ...this.views.sources.filter(({ silent, state }) => silent && state === 'COUNTS').map(({ id }) => this.item('technology', `source-${id}`, 'SOURCE', `Reconnect ${id}`, owner, open('Open', 'SOURCE', id), { detail: `No answer for 3 days. ${count(this.views.blind(id).length, 'control')} not checked`, severity: 'HIGH', broken: true })),
+      ...this.views.sources.filter(({ gaps }) => gaps.length > 0).map(({ id, kind, kindName, application, gaps: [gap] }) => this.item('technology', `source-unread-${id}`, 'SOURCE', `Complete the data of ${kindName} ${id}`, owner, open('Open', application ? 'APPLICATION' : 'SOURCE', application ? kind : id), { detail: gap!.expected ? `${gap!.title}: the developer of the application has to correct the field ${gap!.problem.split(' ')[1]}. It must be ${gap!.expected}` : `${gap!.title} is not read in full`, severity: 'HIGH', broken: true })),
       ...(this.views.sources.length === 0 ? [this.item('technology', 'connect', 'SOURCE', 'Connect the cloud and the code', owner, open('Connect', 'SOURCE'), { severity: 'HIGH' })] : [])
     ];
   }

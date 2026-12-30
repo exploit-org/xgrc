@@ -3,7 +3,7 @@ import { useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { pathOf } from '../../util/route.ts';
 import { Line, Lines } from '../common/Lines.tsx';
-import { Ago } from '../common/Names.tsx';
+import { Ago, SourceName } from '../common/Names.tsx';
 import { Mark } from '../common/Square.tsx';
 
 export function SeenBy({ sources }: { readonly sources: AssetDetail['seenBy'] }) {
@@ -19,7 +19,7 @@ export function SeenBy({ sources }: { readonly sources: AssetDetail['seenBy'] })
           start={<Mark color={silent ? 'bad' : 'ok'} />}
           title={
             <>
-              {kindName} <span class="dim">{sourceId}</span>
+              <SourceName kindName={kindName} id={sourceId} />
             </>
           }
           detail={sees.join(', ')}

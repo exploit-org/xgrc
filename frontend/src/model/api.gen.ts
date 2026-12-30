@@ -751,10 +751,13 @@ export type ScopeQuestion = Infer<typeof scopeQuestion>;
 export const scope = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, revision: integer, sections: array(scopeSection), exclusions: array(exclusion), questions: array(scopeQuestion), periodFrom: nullable(string), periodTo: nullable(string), waiting: nullable(waiting), inUse: boolean });
 export type Scope = Infer<typeof scope>;
 
+export const sourceGap = /* @__PURE__ */ object({ title: string, scope: nullable(string), problem: string, expected: nullable(string) });
+export type SourceGap = Infer<typeof sourceGap>;
+
 export const sourceScope = /* @__PURE__ */ object({ name: string, product: string, place: string, complete: boolean, problem: nullable(string) });
 export type SourceScope = Infer<typeof sourceScope>;
 
-export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, application: boolean, rules: nullable(rulesState), rulesProblem: nullable(string), keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), problems: array(string), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
+export const source = /* @__PURE__ */ object({ id: string, kind: string, kindName: string, application: boolean, rules: nullable(rulesState), rulesProblem: nullable(string), keyId: string, registeredBy: string, registeredAt: string, lastObservedAt: nullable(string), silent: boolean, revokedAt: nullable(string), sees: array(string), assetCount: integer, blindControls: array(controlState), gaps: array(sourceGap), state: oneOf(['WAITING', 'PROPOSED', 'COUNTS', 'REVOKED', 'REMOVED']), scopes: array(sourceScope), waiting: nullable(waiting) });
 export type Source = Infer<typeof source>;
 
 export const startArea = /* @__PURE__ */ object({ id: areaId, name: string, summary: string, revision: integer, owner: nullable(owner), controls: array(namedLink), suggestions: array(areaSuggestion) });

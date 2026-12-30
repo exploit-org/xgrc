@@ -12,6 +12,8 @@ type InlineFormProps<T> = {
   readonly initial: T;
   readonly action?: string;
   readonly cancel?: string;
+  /** For something that nobody should do by the way. */
+  readonly quiet?: boolean;
   /** What is still missing. The person sees it after the first try. */
   check?(value: T): string | undefined;
   /**
@@ -27,7 +29,7 @@ type InlineFormProps<T> = {
 };
 
 /** A few fields in the place of the value that they change. */
-export function InlineForm<T>({ initial, action, cancel, check, needsReason, onSave, onClose, children }: InlineFormProps<T>) {
+export function InlineForm<T>({ initial, action, cancel, quiet = false, check, needsReason, onSave, onClose, children }: InlineFormProps<T>) {
   const element = useRef<HTMLFormElement>(null);
   const [value, setValue] = useState(initial);
   const [tried, setTried] = useState(false);
@@ -71,7 +73,7 @@ export function InlineForm<T>({ initial, action, cancel, check, needsReason, onS
       {why.field}
       <FormFailure failure={failure} />
       <div class="foot">
-        <button type="submit" class="button button-main" disabled={busy}>
+        <button type="submit" class={quiet ? 'button' : 'button button-main'} disabled={busy}>
           <BusyLabel busy={busy} idle={action ?? text.common.save} active={text.common.saving} />
         </button>
         {onClose && (

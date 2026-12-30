@@ -3,7 +3,7 @@ import { text } from '../../text/text.ts';
 import { pathOf } from '../../util/route.ts';
 import type { SquareColor } from '../../util/square.ts';
 import { Line, Lines } from '../common/Lines.tsx';
-import { agoOf } from '../common/Names.tsx';
+import { agoOf, SourceName } from '../common/Names.tsx';
 import { Reported } from '../common/Reported.tsx';
 import { Mark } from '../common/Square.tsx';
 
@@ -19,7 +19,9 @@ function colorOf(source: Source): SquareColor {
   if (source.state !== 'COUNTS') return 'wait';
   if (!source.lastObservedAt) return 'none';
 
-  return isSilent(source) ? 'bad' : 'ok';
+  if (isSilent(source)) return 'bad';
+
+  return source.gaps.length > 0 ? 'wait' : 'ok';
 }
 
 /** When it was read last, or what is still in the way. */
@@ -31,7 +33,11 @@ function endOf(source: Source): string {
   if (!source.lastObservedAt) return words.never;
   if (source.state !== 'COUNTS') return words.states[source.state];
 
-  return isSilent(source) ? words.silentFor(agoOf(source.lastObservedAt)) : agoOf(source.lastObservedAt);
+  const ago = agoOf(source.lastObservedAt);
+
+  if (isSilent(source)) return words.silentFor(ago);
+
+  return source.gaps.length > 0 ? words.incomplete(ago) : ago;
 }
 
 /** All sources, each with the page of its application if it has one. */
@@ -49,7 +55,7 @@ export function SourceLines({ sources }: { readonly sources: readonly Source[] }
           start={<Mark color={colorOf(source)} />}
           title={
             <>
-              {source.kindName} <span class="dim">{source.id}</span> <Reported by={source.application} />
+              <SourceName kindName={source.kindName} id={source.id} /> <Reported by={source.application} />
             </>
           }
           detail={source.sees.length > 0 && words.sees(source.sees.slice(0, FIRST_FACTS), source.sees.length - FIRST_FACTS)}

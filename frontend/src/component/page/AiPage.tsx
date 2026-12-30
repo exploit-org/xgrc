@@ -102,6 +102,7 @@ function Setting({ entrance: { open, clientIds, revision, changedBy, changedAt }
       <InlineForm
         initial={clientIds.join('\n')}
         action={open ? words.turnOff : words.turnOn}
+        quiet={open}
         check={(value) => (!open && clientsIn(value).length === 0 ? words.needClient : undefined)}
         onSave={(value) => recordAtOnce('PUT', API.aiEntrance, aiEntrance, { revision, open: !open, clientIds: open ? clientIds : clientsIn(value) })}
       >

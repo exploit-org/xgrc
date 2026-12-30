@@ -19,6 +19,7 @@ import { Mark } from '../common/Square.tsx';
 import { UnlinkedNote } from '../framework/LinkNotes.tsx';
 import { Admissions } from '../source/Admission.tsx';
 import { OfferedCard } from '../source/OfferedCard.tsx';
+import { SourceGaps } from '../source/SourceGaps.tsx';
 import { Installations } from '../source/SourceLines.tsx';
 
 const SOURCES = array(sourceSchema);
@@ -69,6 +70,9 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
       {isEmpty && <p class="empty">{words.empty}</p>}
       {mayDecide && <Waiting versions={waiting} rules={rules} />}
       {own && <Things sources={own} />}
+      {own?.map((source) => (
+        <SourceGaps key={source.id} source={source} />
+      ))}
       <Controls controls={controls} />
       {inUse && lead && <UnlinkedNote application={kind} />}
       {own && <Sources kind={kind} own={own} />}

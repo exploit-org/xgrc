@@ -185,6 +185,16 @@ The file has these limits:
 | `completeness` | `complete` says whether this is the whole list. `pages` is the number of reads that you needed for it, usually 1. For a list that isn't complete, add a `reason`, which is a short code such as `DATABASE_TIMEOUT` |
 | `items` | The things. Each has a permanent `id` and exactly the attributes of the fact |
 
+Each attribute has the type from your rules:
+
+| Type | Value in the answer |
+| --- | --- |
+| `string` | A text in quotation marks |
+| `boolean` | `true` or `false`, without quotation marks |
+| `integer` | A whole number, without quotation marks |
+| `timestamp` | A time in quotation marks, such as `"2026-12-01T00:00:00Z"` |
+| `identity` | A text that begins with the short name of the application and a colon, such as `"crm:main/q4"` |
+
 - **Say so when a list isn't complete.** XGRC then shows the status as unknown. If something is missing from a "complete" list, nobody notices the problem.
 - **Send important things one by one, and masses as a group.** For a million payments, list each kind of payment with the number that nobody approved.
 - **An `identity` names one thing in the world.** It begins with the name of the application and a colon. Your application may run twice in one company. Then add the name of the installation, such as `crm:eu/exports/q4`.
@@ -202,7 +212,18 @@ People of the company and people of its customers need different lists.
 
 Customers in the list of accounts would look like unknown employees, and somebody would have to explain each one.
 
-A fact with `accounts: true` has the attributes in the example. [Add a source of accounts](catalog.md#add-a-source-of-accounts) lists their values. The collector adds `profileDigest` itself, so the answer must not have it. Use `unknown` for everything that the application doesn't know, and an empty text for an unknown time.
+A fact with `accounts: true` has exactly these attributes, and each is a text:
+
+| Attribute | Value |
+| --- | --- |
+| `kind` | `person`, `guest`, `service`, or `unknown`. Use `service` for a program |
+| `state` | `active`, `suspended`, or `deleted` |
+| `administrator` | `yes`, `no`, or `unknown` |
+| `secondFactor` | `on`, `off`, or `unknown` |
+| `createdAt`, `lastSignInAt` | A time such as `2026-12-01T00:00:00Z`, or an empty text when you don't know it |
+| `linkIssuer`, `linkId` | Where and under which number the same person is in the company directory, or both empty |
+
+Any other value, such as `yes` for `secondFactor`, makes the whole list unknown. Then nobody finds people who left in this application, and XGRC says so on the page of the application and on the home page. The rules also list `profileDigest`, but the collector adds it, so your answer must not have it.
 
 `linkIssuer` and `linkId` matter most. With them, XGRC finds the person in the company directory by itself:
 
@@ -236,12 +257,14 @@ docker run --rm --network host -v "$PWD/token:/token:ro" \
   xgrc-collector-app check
 ```
 
-A mistake looks like this, with the name of the field and never its value:
+A mistake looks like this, with the name of the field, what it must be, and never the wrong value:
 
 ```text
 Rules of crm: facts: 3, controls: 2
 
 crm.exports, localhost:8000/main: UNKNOWN, FIELD_UNEXPECTED onwer, items: 0
+
+crm.people, localhost:8000/main: UNKNOWN, FIELD_WRONG secondFactor (secondFactor must be on, off, or unknown), items: 0
 ```
 
 The exit code is 0 only when the rules load and each list is complete, so you can run `check` in your tests. The page of the collector [explains every reason](../deploy/app/README.md#if-something-is-missing).

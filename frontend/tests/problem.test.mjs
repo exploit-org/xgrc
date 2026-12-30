@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { REASON_FILES } from '../config/build-inputs.mjs';
 import { text } from '../src/text/text.ts';
 import { explainFailure } from '../src/util/failure.ts';
-import { explainProblem } from '../src/util/problem.ts';
+import { explainGap, explainProblem } from '../src/util/problem.ts';
 import { partsOfScope, productOf } from './support/example/products.ts';
 import { nameOfScope, namesOfScopes } from '../src/util/scope.ts';
 import { contract } from './support/openapi.mjs';
@@ -71,9 +71,9 @@ test('every code of every collector has a sentence and the way on', () => {
 });
 
 test('a code after the sentence of a check gets its words too', () => {
-  const sentence = explainProblem('Exports (Customer CRM crm-1/main): The source did not return the full answer: RULES_INVALID', words);
+  const sentence = explainProblem('The source did not return the full answer: RULES_INVALID', words);
 
-  assert.equal(sentence, `Exports (Customer CRM crm-1/main): ${words.codes.RULES_INVALID}`);
+  assert.equal(sentence, words.codes.RULES_INVALID);
 });
 
 test('every reason that a guide explains has words on the page too', () => {
@@ -95,8 +95,6 @@ test('the field of an application stands behind the sentence, and only as text',
 test('a problem keeps its question, its regions and its number, and nothing is a code', () => {
   const { codes } = words;
 
-  assert.equal(explainProblem('Accounts (guests): LIST_KEEPS_CHANGING', words), `Accounts (guests): ${codes.LIST_KEEPS_CHANGING}`);
-  assert.equal(explainProblem('All resources (000000000000/global): VIEW_NOT_CONFIGURED', words, (scope) => nameOfScope(sourceOf('aws', ['000000000000/global']), scope)), `All resources (AWS account 000000000000, global services): ${codes.VIEW_NOT_CONFIGURED}`);
   assert.equal(explainProblem('NotAuthorizedOrNotFound (not read: 2)', words), `${words.refused} (not read: 2)`);
   assert.equal(explainProblem('INDEX_MISSING in eu-west-1, us-east-1; VIEW_HAS_FILTER', words), `${codes.INDEX_MISSING} (eu-west-1, us-east-1). ${codes.VIEW_HAS_FILTER}`);
   assert.equal(explainProblem('TAGS_NOT_READ: AccessDenied (not read: 1)', words), `${codes.TAGS_NOT_READ} (not read: 1)`);
@@ -109,6 +107,14 @@ test('a problem keeps its question, its regions and its number, and nothing is a
   // Nobody can know every code of a provider. It stays in a sentence, so that somebody can look it up.
   assert.equal(explainProblem('NoSuchThing', words), words.other('NoSuchThing'));
   assert.equal(explainProblem('The rate limit does not reset in time', words), 'The rate limit does not reset in time');
+});
+
+test('a gap says which list it is, where, and what its developer has to send', () => {
+  const gap = (title, scope, problem, expected = null) => explainGap({ title, scope, problem, expected }, words, (name) => nameOfScope(sourceOf('aws', ['000000000000/global']), name));
+
+  assert.equal(gap('All resources', '000000000000/global', 'VIEW_NOT_CONFIGURED'), `All resources (AWS account 000000000000, global services): ${words.codes.VIEW_NOT_CONFIGURED}`);
+  assert.equal(gap('IAM users', null, 'LIST_MISSING'), `IAM users: ${words.codes.LIST_MISSING}`);
+  assert.match(gap('People', null, 'FIELD_WRONG secondFactor', 'on, off, or unknown'), /Its developer has to correct it \(secondFactor\)\. It must be on, off, or unknown$/);
 });
 
 test('a scope has the name that people use', () => {

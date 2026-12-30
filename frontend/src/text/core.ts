@@ -27,6 +27,7 @@ export const coreText = {
   },
   common: {
     save: 'Save',
+    justNow: 'just now',
     saving: 'Saving…',
     saved: 'Saved',
     cancel: 'Cancel',

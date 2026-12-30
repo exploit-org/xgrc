@@ -692,6 +692,27 @@ test('the page of an application says what it has, how its controls are, and whe
   }
 });
 
+test('a list that nobody can read shows on the source, on its application and as one item of work', TIMEOUT, async (t) => {
+  for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+    const { page, origin } = await site(t, '/sources', 'company', size);
+    const step = /People who work in the CRM \(Customer CRM crm\.tinybarge\.example\): [\s\S]*\(secondFactor\)\. It must be on, off, or unknown/;
+
+    await page.until(`${line('Customer CRM')}?.textContent.includes('incomplete, ')`);
+    assert.equal(await page.evaluate(`${line('Customer CRM')}.querySelector('.square').dataset.color`), 'wait', 'It is not green');
+    assert.match(await page.evaluate(text('.page')), step);
+
+    await go(page, '/applications/crm');
+    await page.until(`${text('.page')}.includes('Customer CRM crm does not read everything')`);
+    assert.match(await page.evaluate(text('.page')), step);
+    assert.match(await page.evaluate(`${fact('What it has')}.textContent`), /People who work in the CRM/);
+    assert.deepEqual(await page.evaluate(FITS), []);
+
+    await become(page, 'theo', origin);
+    await page.until(`${text('.page')}.includes('Complete the data of Customer CRM crm')`);
+    await assertClean(page, origin);
+  }
+});
+
 test('weaker rules stand first in red, with every command in full, and a no keeps the earlier ones', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/');
 
@@ -834,7 +855,7 @@ test('"Done" never makes a finding green, only the next look of the source does'
   await go(page, BACKUPS);
   // The page asks every ten seconds.
   await page.evaluate(`new Promise((resolve) => setTimeout(() => resolve(true), 6_000))`);
-  await page.until(`/^ ?Fixed.*AWS \\(aws-production\\) saw it 0 minutes ago/.test(${text('.fixed-box')})`);
+  await page.until(`/^ ?Fixed.*AWS \\(aws-production\\) saw it just now/.test(${text('.fixed-box')})`);
   assert.equal(await page.evaluate(`!!document.querySelector('.fixed-box .square[data-color=ok]') && !document.querySelector('.finding-answers, .fixes')`), true);
   await assertClean(page, origin);
 });

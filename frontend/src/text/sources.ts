@@ -13,17 +13,22 @@ export const sourcesText = {
     never: 'no data yet',
     rulesWait: 'rules not approved',
     rulesBad: 'rules cannot be used',
-    silentTitle: (name: string, id: string) => `${name} ${id} is silent`,
+    silentTitle: (source: string) => `${source} is silent`,
     blind: (titles: readonly string[]) => `Unknown until it reports again: ${titles.join(', ')}`,
-    problems: 'Incomplete data',
+    /** Nobody can rely on these lists, and the source itself can be fine otherwise. */
+    gaps: (source: string) => `${source} does not read everything`,
+    incomplete: (ago: string) => `incomplete, ${ago}`,
     /** Why something could not be read, and what to do about it. */
     reasons: {
       refused: 'A permission is missing. The setup guide has all that the collector needs',
       busy: 'The provider limits the number of requests. The next read usually works',
       failed: 'The provider had an error. The next read usually works',
       unreachable: 'The provider did not answer. Check the network of the collector',
+      mustBe: (expected: string) => `It must be ${expected}`,
       other: (code: string) => `The provider sent an unexpected answer (${code}). Look into the log of the collector`,
       codes: {
+        LIST_MISSING: 'It has not arrived yet. If the next read does not bring it, install the newest collector',
+        LIST_OUTDATED: 'The last answer is older than two days. Look into the log of the collector',
         SIGN_IN_FAILED: 'The sign-in failed. Check the client ID and the key or secret',
         ADMIN_SCOPE_MISSING: 'The client may not read the accounts. Add the client scope kc-admin-api',
         LICENCE_MISSING: 'The license does not include it. It needs Entra ID P1 or P2',

@@ -1153,7 +1153,7 @@ export class ExampleApi {
       sees,
       assetCount: 0,
       blindControls: [],
-      problems: scopes.flatMap(({ name, problem: reason }) => (reason ? [`${sees.at(-1)} (${name}): ${reason}`] : [])),
+      gaps: waits ? [] : scopes.flatMap(({ name, problem: reason }) => (reason ? [{ title: sees.at(-1)!, scope: name, problem: reason, expected: reason.startsWith('FIELD_WRONG') ? 'on, off, or unknown' : null }] : [])),
       state: waits ? 'WAITING' : 'COUNTS',
       scopes: scopes.map((scope) => ({ ...scope, ...partsOfScope(kind, scope.name) })),
       waiting: null

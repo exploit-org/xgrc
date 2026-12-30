@@ -7695,7 +7695,7 @@ components:
     Source:
       type: object
       additionalProperties: false
-      required: [id, kind, kindName, application, rules, rulesProblem, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, problems, state, scopes, waiting]
+      required: [id, kind, kindName, application, rules, rulesProblem, keyId, registeredBy, registeredAt, lastObservedAt, silent, revokedAt, sees, assetCount, blindControls, gaps, state, scopes, waiting]
       properties:
         id: { type: string }
         kind: { type: string }
@@ -7712,10 +7712,19 @@ components:
         sees: { type: array, items: { type: string }, description: Titles of its facts }
         assetCount: { type: integer }
         blindControls: { type: array, items: { $ref: '#/components/schemas/ControlState' }, description: What nobody can see while it is silent }
-        problems: { type: array, items: { type: string }, description: Incomplete answers with their reasons }
+        gaps: { type: array, items: { $ref: '#/components/schemas/SourceGap' }, description: 'Lists that it could not read, or not in full, also those that no check needs' }
         state: { type: string, enum: [WAITING, PROPOSED, COUNTS, REVOKED, REMOVED], description: 'WAITING: nobody has proposed it yet. REVOKED: it still counts and grows old. REMOVED: it no longer counts, or never did' }
         scopes: { type: array, items: { $ref: '#/components/schemas/SourceScope' }, description: What it has read so far }
         waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
+    SourceGap:
+      type: object
+      additionalProperties: false
+      required: [title, scope, problem, expected]
+      properties:
+        title: { type: string, description: What people call the list }
+        scope: { type: [string, 'null'], description: The part of the source. Null when the whole list is missing }
+        problem: { type: string, description: 'The code of the reason. The name of a field can follow it' }
+        expected: { type: [string, 'null'], description: 'What the field in the reason can be, in words' }
     ObservationResult:
       type: object
       additionalProperties: false

@@ -15,8 +15,6 @@ const WITH_CAUSE = /^([A-Z][A-Z_]+): ([A-Z][\w.]*)$/;
 const WITH_FIELD = /^([A-Z]+(?:_[A-Z]+)+) ([A-Za-z]\w*|\?)$/;
 /** Before the code, when a check has nothing to look at. */
 const PARTLY = /^The source did not return the full answer: /;
-/** The question, and where it was asked. */
-const WITH_FACT = /^(.+) \(([^()]*)\): (.+)$/;
 const NOT_READ = /^(.*?)( \(not read: \d+\))?$/;
 
 const REFUSED = /^(?:HTTP_40[13]|NotAuthorizedOrNotFound|IAM_PERMISSION_DENIED|Authorization(?:Failed|_RequestDenied)|Forbidden|AccessDenied(?:Exception)?|Unauthorized(?:Operation|Exception)?)$/;
@@ -25,11 +23,7 @@ const FAILED = /^(?:HTTP_5\d\d|Internal(?:Error|Failure|ServerError|ServerExcept
 const UNREACHABLE = /^(?:Sdk|Api|Http|Connect|Socket|UnknownHost|SSL|IO)\w*Exception$/;
 
 /** A collector says why it could not read everything with codes. Nobody has to know them, so each becomes a sentence with the next step. */
-export function explainProblem(problem: string, words: Explanations, placeOf = (scope: string) => scope): string {
-  const [, fact, scope, answer] = WITH_FACT.exec(problem) ?? [];
-
-  if (fact !== undefined && scope !== undefined && answer !== undefined) return `${fact} (${placeOf(scope)}): ${explainProblem(answer, words)}`;
-
+export function explainProblem(problem: string, words: Explanations): string {
   const [, reasons = problem, count = ''] = NOT_READ.exec(problem) ?? [];
 
   return reasons.split('; ').map((reason) => explainReason(reason, words)).join('. ') + count;
@@ -58,4 +52,11 @@ function explainCode(code: string, words: Explanations): string {
   if (FAILED.test(code)) return words.failed;
 
   return words.codes[code] ?? (UNREACHABLE.test(code) ? words.unreachable : words.other(code));
+}
+
+type Gap = { readonly title: string; readonly scope: string | null; readonly problem: string; readonly expected: string | null };
+
+/** Which list is not read, where, why, and what its field has to be when somebody can correct it. */
+export function explainGap({ title, scope, problem, expected }: Gap, words: Explanations & { mustBe(expected: string): string }, placeOf: (scope: string) => string): string {
+  return [`${title}${scope === null ? '' : ` (${placeOf(scope)})`}: ${explainProblem(problem, words)}`, expected && words.mustBe(expected)].filter(Boolean).join('. ');
 }

@@ -21,7 +21,7 @@ const SOURCE = {
   sees: [],
   assetCount: 0,
   blindControls: [],
-  problems: [],
+  gaps: [],
   state: 'COUNTS',
   scopes: [],
   waiting: null

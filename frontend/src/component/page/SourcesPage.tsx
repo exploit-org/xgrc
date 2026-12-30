@@ -1,15 +1,11 @@
 import { useState } from 'preact/hooks';
 import { API } from '../../constant/api.ts';
 import { connectId } from '../../constant/collector.ts';
-import { APPLICATION_GUIDE } from '../../constant/guides.ts';
 import { source as sourceSchema, type Source } from '../../model/api.gen.ts';
 import { record } from '../../service/application.ts';
 import { useHasRole, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
-import { guideOf, pathOfGuide } from '../../util/guide.ts';
 import { itemPath } from '../../util/path.ts';
-import { explainProblem } from '../../util/problem.ts';
-import { nameOfScope } from '../../util/scope.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { useAction } from '../../util/useAction.ts';
@@ -19,9 +15,11 @@ import { Answer } from '../common/Answer.tsx';
 import { Moment } from '../common/Day.tsx';
 import { More } from '../common/Facts.tsx';
 import { Link } from '../common/Link.tsx';
+import { nameOfSource } from '../common/Names.tsx';
 import { Box, PageTop } from '../common/PageTop.tsx';
 import { Admissions, Removal } from '../source/Admission.tsx';
 import { FormFailure } from '../form/Form.tsx';
+import { SourceGaps } from '../source/SourceGaps.tsx';
 import { isSilent, SourceLines } from '../source/SourceLines.tsx';
 
 const SOURCES = array(sourceSchema);
@@ -55,21 +53,9 @@ export function SourcesPage() {
             {sources.filter(isSilent).map((source) => (
               <SilentBox key={source.id} source={source} />
             ))}
-            {sources
-              .filter(({ problems, revokedAt }) => problems.length > 0 && !revokedAt)
-              .map((source) => (
-                <Box key={source.id} tone="ask">
-                  <b>
-                    {source.kindName} {source.id}: {words.problems}
-                  </b>
-                  <ul class="plain">
-                    {source.problems.map((problem) => (
-                      <li key={problem}>{explainProblem(problem, words.reasons, (scope) => nameOfScope(source, scope))}</li>
-                    ))}
-                  </ul>
-                  <SetupGuide source={source} />
-                </Box>
-              ))}
+            {sources.map((source) => (
+              <SourceGaps key={source.id} source={source} />
+            ))}
             {sources.length > 0 && (
               <More title={text.common.details}>
                 {sources.map((source) => (
@@ -111,14 +97,6 @@ function NewRules({ sources }: { readonly sources: readonly Source[] }) {
   );
 }
 
-/** Most of these are a missing permission, and the guide has all of them. */
-function SetupGuide({ source: { kind, application } }: { readonly source: Source }) {
-  const administrator = useHasRole('ADMINISTRATOR');
-  const name = application ? APPLICATION_GUIDE.name : guideOf(kind);
-
-  return administrator && name ? <Link to={pathOfGuide({ name })}>{text.connect.guide}</Link> : null;
-}
-
 function SilentBox({ source: { id, kind, kindName, blindControls } }: { readonly source: Source }) {
   const administrator = useHasRole('ADMINISTRATOR');
   const { silentSteps, again } = text.source;
@@ -126,7 +104,7 @@ function SilentBox({ source: { id, kind, kindName, blindControls } }: { readonly
   return (
     <Box tone="bad">
       <p>
-        <b>{text.sources.silentTitle(kindName, id)}</b>
+        <b>{text.sources.silentTitle(nameOfSource({ kindName, id }))}</b>
       </p>
       <ol class="step-list">
         <li>{silentSteps.first}</li>

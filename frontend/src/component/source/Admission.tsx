@@ -8,12 +8,12 @@ import { itemPath } from '../../util/path.ts';
 import { explainProblem } from '../../util/problem.ts';
 import { namesOfScopes } from '../../util/scope.ts';
 import { useAction } from '../../util/useAction.ts';
+import { nameOfSource as nameOf } from '../common/Names.tsx';
 import { Box } from '../common/PageTop.tsx';
 import { FormFailure } from '../form/Form.tsx';
 import { ReasonForm } from '../form/ReasonForm.tsx';
 
 const propose = ({ id }: Source) => record('POST', itemPath(API.sources, id, 'admission'), proposed, undefined);
-const nameOf = ({ id, kindName }: Source) => `${kindName} ${id}`;
 const hasRead = ({ scopes }: Source) => scopes.length > 0;
 
 /** A new source answers, but nothing counts before a second person has seen what it reads. */

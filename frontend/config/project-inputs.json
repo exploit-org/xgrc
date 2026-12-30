@@ -2,7 +2,7 @@
   "reasons": [
     "collector/src/main/java/org/exploit/xgrc/collector/constant/IncompleteReason.java",
     "collector/src/main/java/org/exploit/xgrc/collector/constant/ProviderReason.java",
-    "collector-app/src/main/java/org/exploit/xgrc/collector/app/constant/ApplicationReason.java",
+    "contract/src/main/java/org/exploit/xgrc/contract/constant/ApplicationReason.java",
     "collector-aws/src/main/java/org/exploit/xgrc/collector/aws/constant/ExplorerReason.java",
     "collector-aws/src/main/java/org/exploit/xgrc/collector/aws/constant/GapReason.java",
     "collector-azure/src/main/java/org/exploit/xgrc/collector/azure/constant/AzureReason.java",

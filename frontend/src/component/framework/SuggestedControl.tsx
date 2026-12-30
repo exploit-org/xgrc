@@ -48,7 +48,7 @@ function Suggested({ draft, edit, marked, onMark, onEdit }: SuggestedProps) {
       {marked !== null && <input type="checkbox" checked={marked} aria-label={`${text.links.choose} ${name}`} onChange={onMark} />}
       <div>
         <p>
-          <Link to={pathOf('requirements', { id: frameworkId, part: requirementId })}>{name}</Link> {summary}
+          <Link to={pathOf('requirements', { id: frameworkId, part: requirementId })}>{name}</Link> {summary} {!open && <span class="reported">{edit.needed ? words.needed : words.helps}</span>}
         </p>
         {open && marked !== null ? (
           <div class="form">
@@ -64,9 +64,7 @@ function Suggested({ draft, edit, marked, onMark, onEdit }: SuggestedProps) {
             <AreaField label={text.common.why} value={edit.reason} problem={edit.reason.trim() === '' ? text.problem.required : undefined} onChange={(reason) => onEdit({ ...edit, reason })} />
           </div>
         ) : (
-          <p>
-            <span class="dim">{edit.needed ? words.needed : words.helps}:</span> {edit.reason}
-          </p>
+          <p>{edit.reason}</p>
         )}
         <p class="dim">
           {text.links.from(person, words.origins[origin])} {draft.waiting && <Link to={pathOf('approvals')}>{text.links.waitsForApproval}</Link>}

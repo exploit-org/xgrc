@@ -80,7 +80,7 @@ export const SOURCES: readonly ExampleSource[] = [
   { id: 'microsoft', kind: 'directory', silentHours: 3, registeredDays: 33, sees: ACCOUNT_FACTS, scopes: [read('tinymaps.example/entra')] },
   { id: 'keycloak', kind: 'directory', silentHours: 5, registeredDays: 61, sees: ACCOUNT_FACTS, scopes: [{ name: 'guests/keycloak', complete: false, problem: 'LIST_KEEPS_CHANGING' }] },
   { id: 'fleet', kind: 'devices', silentHours: 2, registeredDays: 20, sees: ['Laptops', 'Disk encryption', 'Screen lock'], scopes: [read('fleet.tinybarge.example/fleet')] },
-  { id: 'crm', kind: 'crm', silentHours: 1, registeredDays: 12, sees: ['Administrators on the side of the customers', 'Exports of customer data from the CRM', 'People who work in the CRM'], scopes: [read('crm.tinybarge.example/main')] },
+  { id: 'crm', kind: 'crm', silentHours: 1, registeredDays: 12, sees: ['Administrators on the side of the customers', 'Exports of customer data from the CRM', 'People who work in the CRM'], scopes: [{ name: 'crm.tinybarge.example/main', complete: false, problem: 'FIELD_WRONG secondFactor' }] },
   { id: 'aws-people', kind: 'directory', silentHours: 4, registeredDays: 61, sees: ['Accounts'], scopes: [read('d-93671b20ac/aws')] },
   {
     id: 'aws-backups',

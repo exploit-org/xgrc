@@ -13,6 +13,7 @@ import { Answer } from '../common/Answer.tsx';
 import { Moment } from '../common/Day.tsx';
 import { Fact, Facts, More } from '../common/Facts.tsx';
 import { Line, Lines, useFold } from '../common/Lines.tsx';
+import { SourceName } from '../common/Names.tsx';
 import { PageTop, Section } from '../common/PageTop.tsx';
 import { Reported } from '../common/Reported.tsx';
 import { Mark } from '../common/Square.tsx';
@@ -38,7 +39,7 @@ function Evidence({ recorded: { observation, sourceName, application, factTitle,
       </PageTop>
       <Facts>
         <Fact name={words.source}>
-          {sourceName} <span class="dim">{source.id}</span> <Reported by={application} />
+          <SourceName kindName={sourceName} id={source.id} /> <Reported by={application} />
         </Fact>
         <Fact name={words.fact}>{factTitle ?? fact}</Fact>
         <Fact name={words.scope}>{nameOfScope({ kind: source.kind, kindName: sourceName, scopes: [] }, scope)}</Fact>

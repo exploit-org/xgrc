@@ -83,6 +83,7 @@ One person at the company may make protection stronger. Making it weaker, or cha
 | Most confirmations came within a minute | Nobody read them, or a program wrote them |
 | A source waits, or was removed, with failures | The failures don't count |
 | The second person didn't see an account | The proposal was incomplete |
+| A source doesn't read everything | Nobody sees what is in the missing list, such as people who left |
 | One person moved assets by a wider rule | The assets now get less attention |
 | A closed account opened again | The company said earlier that its closing means nothing |
 | The directories show one person, the company several | A wrong record, or an attempt to hide an account |

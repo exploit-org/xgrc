@@ -63,3 +63,16 @@ export function Ago({ value }: { readonly value: string }) {
 export function agoOf(value: string): string {
   return formatAgo(value, Date.now());
 }
+
+/** An application without a name of its own is called like its source, and once is enough. */
+export function nameOfSource({ kindName, id }: { readonly kindName: string; readonly id: string }): string {
+  return kindName === id ? id : `${kindName} ${id}`;
+}
+
+export function SourceName({ kindName, id }: { readonly kindName: string; readonly id: string | null }) {
+  return (
+    <>
+      {kindName} {id !== null && id !== kindName && <span class="dim">{id}</span>}
+    </>
+  );
+}

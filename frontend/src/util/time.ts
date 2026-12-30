@@ -1,4 +1,5 @@
 import { LOCALE } from '../constant/locale.ts';
+import { text } from '../text/text.ts';
 
 const DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
 const MOMENT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' };
@@ -34,6 +35,8 @@ export function formatAgo(value: string, now: number): string {
   const age = Math.max(0, now - Date.parse(value));
 
   if (age >= DAYS_UNTIL) return formatDay(value);
+
+  if (age < MINUTE) return text.common.justNow;
 
   const format = new Intl.RelativeTimeFormat(LOCALE);
 
