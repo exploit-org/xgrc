@@ -25,7 +25,7 @@ A source that counts and isn't revoked has a gap in these cases. The report of `
 
 - The newest answer for a fact and a scope is incomplete, also when no check uses the fact.
 - The newest answer with accounts is older than 2 days, and the source has a newer answer of another kind.
-- A fact of this kind of source has no answer at all. This counts from 2 days after the approval of the source, after the last approved rules of the application, or after `evidenceFrom`, whichever is later. For accounts it counts at once. It never counts for `devices`, because not every tool knows everything.
+- A fact of this kind of source has no answer at all. This counts from 2 days after the approval of the source, after the last approved rules of the application, or after `evidenceFrom`, whichever is later. It never counts for `devices`, because not every tool knows everything.
 
 An attribute is a string, an integer, or a boolean. These limits apply to one observation:
 
