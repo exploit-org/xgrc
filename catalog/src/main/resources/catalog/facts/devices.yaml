@@ -67,6 +67,7 @@ facts:
           curl --header @<file with the header> 'https://<address of Jamf Pro>/api/v4/computers-inventory?section=GENERAL&section=OPERATING_SYSTEM&sort=id:asc&page-size=100'
   - id: devices.screen-lock
     title: Automatic screen lock of laptops and desktops
+    optional: true
     asset: { type: account, by: scope }
     attributes:
       platform: string
@@ -95,6 +96,7 @@ facts:
           Look at the profile that locks the screen
   - id: devices.os-version
     title: Operating systems of laptops and desktops
+    optional: true
     asset: { type: account, by: scope }
     attributes:
       platform: string

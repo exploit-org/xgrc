@@ -24,8 +24,10 @@ An incomplete observation never proves a check. A failed item in it still counts
 A source that counts and isn't revoked has a gap in these cases. The report of `xgrc verify` and the page of the package name each one:
 
 - The newest answer for a fact and a scope is incomplete, also when no check uses the fact.
-- The newest answer with accounts is older than 2 days, and the source has a newer answer of another kind.
-- A fact of this kind of source has no answer at all. This counts from 2 days after the approval of the source, after the last approved rules of the application, or after `evidenceFrom`, whichever is later. It never counts for `devices`, because not every tool knows everything.
+- The newest answer for a fact and a scope no longer fits the packaged rules. It then counts like an incomplete observation without items, with the reason `RULES_CHANGED`, until this scope has a newer answer. Otherwise new rules would hide a failure in a part that nobody has read since.
+- The newest answer is older than 2 days, and the source has a newer answer about something else. This counts for accounts, and for every fact without a check. The status of a check grows old by itself.
+- A fact of this kind of source has no answer at all. This counts from 2 days after an administrator asked for the approval of the source, after the last approved rules of the application, or after `evidenceFrom`, whichever is later. It never counts for a fact with `optional: true`, because not every product knows it.
+- The packaged rules have no fact at all for this kind of source. This is an application whose rules nobody has approved, or whose approved rules can't be loaded any more. Nobody reads its lists then, so it also counts as a source without a list of accounts.
 
 An attribute is a string, an integer, or a boolean. These limits apply to one observation:
 
@@ -355,14 +357,14 @@ A flag says why an account needs a closer look:
 
 A verifier rejects a package that breaks one of these rules:
 
-- The list has every open account with the right person and flags. A verifier builds it again when the package has all observations of the 2 days before.
+- The list has every open account with the right person and flags. A verifier builds it again when the package has all observations of the 2 days before. For an application, it also needs the rules of that time. They are unknown when the ledger has no usable rules of the application at this place. With a file in `catalog/`, they are unknown when a newest answer of a counting source doesn't fit the file, or when the file has no accounts and the review does. A verifier can't compare the accounts of such an application, so it says so in a warning. The lists of all other sources still have to be right. Only the person behind an account can differ there, because an account in the application can join two others.
 - A review starts only when every source of accounts has a complete list from the last 2 days.
 - `notCovered` names each open system in the audit that is neither in `places` nor in `others`.
 - One review is open at a time, and nobody can cancel it. It is due within 92 days.
 - The reviewer of the place or the lead of the program decides. An approver decides only about accounts of the reviewer.
 - Nobody decides about an own account while another lead or approver exists. All accounts of the same person in the list count as own.
 - Keeping an account with a flag needs a reason. So does keeping one after a decision to remove it.
-- The `seenAt` of an access removal belongs to an answer that really shows the end.
+- The `seenAt` of an access removal belongs to an answer that really shows the end. For an application whose rules of that time are unknown, a verifier marks the end as unchecked and names the account in a warning. The list has to be one that had the account before.
 
 ### Second person
 
@@ -426,7 +428,7 @@ For each kind and scope, the newest answer of a counting source is used. With eq
 | `register.accounts` | Active accounts without a person, except those of the kind `service`. `owned` is true when the account has a purpose, and the person who answers for it has a record and didn't leave |
 | `register.sign-in-places` | Each `linkIssuer` of an active directory account. `connected` is true when a counting source reads this directory |
 
-The facts are incomplete when an answer is incomplete or older than 2 days, or when a counting source never listed its accounts. For `register.sign-in-places`, only directories matter. The first two are also incomplete without any directory, and when a person with open accounts was only in a directory that nobody reads any more.
+The facts are incomplete when an answer is incomplete or older than 2 days, or when a counting source never listed its accounts. A counting application without rules is such a source too. For `register.sign-in-places`, only directories matter. The first two are also incomplete without any directory, and when a person with open accounts was only in a directory that nobody reads any more.
 
 ### Computers and people
 

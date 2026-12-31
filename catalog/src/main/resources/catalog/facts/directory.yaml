@@ -92,6 +92,7 @@ facts:
   # Apart from the people of the company: a guest often signs in at home, and the directory cannot see a second factor there.
   - id: directory.guest-second-factor
     title: Second factor of the guests in the directory
+    optional: true
     asset: { type: account, by: scope }
     attributes:
       enabled: boolean

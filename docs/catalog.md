@@ -201,6 +201,8 @@ A task belongs to the area of the control `task.<topic>`, and a policy to the ar
 | `tag` | The attribute with the name of the system that the asset belongs to |
 | `owner` | The attribute with the person or team that looks after it |
 
+With `optional: true`, a collector can leave the fact out, because not every product behind this kind of source knows it. Keycloak doesn't mark guests. Its collector never sends the list about them. Without it, a list that never arrives is a gap of the source. Use it only when one product can't know the fact at all. The rules of an application can't have it.
+
 With `restorePoints: true`, the recovery rules read the restore points of a cloud. Such a fact has exactly one `identity`, and the attributes `restorable`, `latestRestorableAt`, and `stopped`.
 
 A database with tags has `asset: { type: database, by: item, tag: tagApplication, owner: tagOwner }`.

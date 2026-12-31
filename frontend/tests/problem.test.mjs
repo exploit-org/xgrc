@@ -114,6 +114,7 @@ test('a gap says which list it is, where, and what its developer has to send', (
 
   assert.equal(gap('All resources', '000000000000/global', 'VIEW_NOT_CONFIGURED'), `All resources (AWS account 000000000000, global services): ${words.codes.VIEW_NOT_CONFIGURED}`);
   assert.equal(gap('IAM users', null, 'LIST_MISSING'), `IAM users: ${words.codes.LIST_MISSING}`);
+  assert.equal(gap(null, null, 'RULES_MISSING'), words.codes.RULES_MISSING);
   assert.match(gap('People', null, 'FIELD_WRONG secondFactor', 'on, off, or unknown'), /The developer of the application has to correct the field secondFactor\. It must be on, off, or unknown$/);
 });
 

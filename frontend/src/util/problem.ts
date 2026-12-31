@@ -56,9 +56,18 @@ function explainCode(code: string, words: Explanations): string {
   return words.codes[code] ?? (UNREACHABLE.test(code) ? words.unreachable : words.other(code));
 }
 
-type Gap = { readonly title: string; readonly scope: string | null; readonly problem: string; readonly expected: string | null };
+type Gap = { readonly title: string | null; readonly scope: string | null; readonly problem: string; readonly expected: string | null };
+
+/** Nobody has approved usable rules of the application, so nobody reads any of its lists. */
+export function isWithoutRules({ gaps }: { readonly gaps: readonly { readonly title: string | null }[] }): boolean {
+  return gaps.some(({ title }) => title === null);
+}
 
 /** Which list is not read, where, why, and what its field has to be when somebody can correct it. */
 export function explainGap({ title, scope, problem, expected }: Gap, words: Explanations & { mustBe(expected: string): string }, placeOf: (scope: string) => string): string {
-  return [`${title}${scope === null ? '' : ` (${placeOf(scope)})`}: ${explainProblem(problem, words)}`, expected && words.mustBe(expected)].filter(Boolean).join('. ');
+  const reason = explainProblem(problem, words);
+
+  if (title === null) return reason;
+
+  return [`${title}${scope === null ? '' : ` (${placeOf(scope)})`}: ${reason}`, expected && words.mustBe(expected)].filter(Boolean).join('. ');
 }

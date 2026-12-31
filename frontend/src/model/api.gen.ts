@@ -139,7 +139,7 @@ export type RulesDecision = Infer<typeof rulesDecision>;
 export const rulesState = /* @__PURE__ */ oneOf(['WAITING', 'IN_USE', 'EARLIER', 'DECLINED', 'UNUSABLE', 'ON_SERVER']);
 export type RulesState = Infer<typeof rulesState>;
 
-export const rulesField = /* @__PURE__ */ object({ field: oneOf(['NAME', 'VENDOR', 'TITLE', 'THINGS', 'ACCOUNTS', 'ATTRIBUTES', 'OBJECTIVE', 'TOPIC', 'NIST', 'CONTROL', 'WHY', 'SEVERITY', 'FACT', 'APPLIES_TO', 'EXPRESSION', 'QUANTIFIER', 'MAX_AGE', 'WHEN_EMPTY', 'LABEL', 'ACTION', 'REMEDIATION', 'CARE', 'EXAMPLES']), before: nullable(string), after: nullable(string), weaker: boolean });
+export const rulesField = /* @__PURE__ */ object({ field: oneOf(['NAME', 'VENDOR', 'TITLE', 'THINGS', 'ACCOUNTS', 'ATTRIBUTES', 'OBJECTIVE', 'TOPIC', 'NIST', 'CONTROL', 'WHY', 'SEVERITY', 'FACT', 'APPLIES_TO', 'EXPRESSION', 'PARTS', 'QUANTIFIER', 'MAX_AGE', 'WHEN_EMPTY', 'LABEL', 'ACTION', 'REMEDIATION', 'CARE', 'EXAMPLES']), before: nullable(string), after: nullable(string), weaker: boolean });
 export type RulesField = Infer<typeof rulesField>;
 
 export const rulesChange = /* @__PURE__ */ object({ change: oneOf(['ADDED', 'REMOVED', 'CHANGED']), part: oneOf(['APPLICATION', 'FACT', 'CONTROL', 'CHECK']), id: string, title: string, weaker: boolean, fields: array(rulesField) });
@@ -751,7 +751,7 @@ export type ScopeQuestion = Infer<typeof scopeQuestion>;
 export const scope = /* @__PURE__ */ object({ frameworkId: string, frameworkName: string, revision: integer, sections: array(scopeSection), exclusions: array(exclusion), questions: array(scopeQuestion), periodFrom: nullable(string), periodTo: nullable(string), waiting: nullable(waiting), inUse: boolean });
 export type Scope = Infer<typeof scope>;
 
-export const sourceGap = /* @__PURE__ */ object({ title: string, scope: nullable(string), problem: string, expected: nullable(string) });
+export const sourceGap = /* @__PURE__ */ object({ title: nullable(string), scope: nullable(string), problem: string, expected: nullable(string) });
 export type SourceGap = Infer<typeof sourceGap>;
 
 export const sourceScope = /* @__PURE__ */ object({ name: string, product: string, place: string, complete: boolean, problem: nullable(string) });

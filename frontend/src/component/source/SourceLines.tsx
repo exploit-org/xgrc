@@ -1,5 +1,6 @@
 import type { Source } from '../../model/api.gen.ts';
 import { text } from '../../text/text.ts';
+import { isWithoutRules } from '../../util/problem.ts';
 import { pathOf } from '../../util/route.ts';
 import type { SquareColor } from '../../util/square.ts';
 import { Line, Lines } from '../common/Lines.tsx';
@@ -17,19 +18,18 @@ export function isSilent({ silent, state }: Source): boolean {
 function colorOf(source: Source): SquareColor {
   if (source.state === 'REMOVED') return 'empty';
   if (source.state !== 'COUNTS') return 'wait';
-  if (!source.lastObservedAt) return 'none';
-
   if (isSilent(source)) return 'bad';
+  if (source.gaps.length > 0) return 'wait';
 
-  return source.gaps.length > 0 ? 'wait' : 'ok';
+  return source.lastObservedAt ? 'ok' : 'none';
 }
 
 /** When it was read last, or what is still in the way. */
 function endOf(source: Source): string {
   const words = text.sources;
 
-  if (source.rules === 'UNUSABLE') return words.rulesBad;
-  if (source.rules === 'WAITING' && !source.lastObservedAt) return words.rulesWait;
+  if (source.rules === 'UNUSABLE' || source.gaps.some(({ problem }) => problem === 'RULES_UNUSABLE')) return words.rulesBad;
+  if (isWithoutRules(source) || (source.rules === 'WAITING' && !source.lastObservedAt)) return words.rulesWait;
   if (!source.lastObservedAt) return words.never;
   if (source.state !== 'COUNTS') return words.states[source.state];
 

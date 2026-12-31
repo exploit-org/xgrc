@@ -30,7 +30,7 @@ Until then, the earlier rules count. For a new application, there are none, so X
 | The file changes while somebody reads it | The approval is refused, and the person reads the new file |
 | The file has a mistake | The earlier rules stay. The source in XGRC and the log of the collector say what's wrong |
 | You remove the application | Its rules stay. A requirement that needs them says that the proof is missing, until somebody turns off the link |
-| The [catalog directory](../../docs/catalog.md) of the server has a file for the same application | The file on the server counts, and the page of the application says so. Remove it and restart the server to use the rules that the application brings |
+| The [catalog directory](../../docs/catalog.md) of the server has a file for the same application | The file on the server counts, and the page of the application says so. Remove it and restart the server to use the rules that the application brings. An approver has to read them first. Until then, nobody reads the application, and **Offboarding** is unknown, so do it when an approver has time |
 
 ## Sign in to the application
 

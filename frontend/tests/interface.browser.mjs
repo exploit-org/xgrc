@@ -713,6 +713,50 @@ test('a list that nobody can read shows on the source, on its application and as
   }
 });
 
+/** The server removed its own file, or a new version refuses the approved rules. The answers of the example change on their way. */
+const withoutRules = (page, state, problem) => page.evaluate(`(() => {
+  const real = window.fetch;
+
+  window.fetch = async (path, init) => {
+    const answer = await real(path, init);
+
+    if (!/^\\/v1\\/(?:sources|applications\\/crm)$/.test(String(path)) || !answer.ok) return answer;
+
+    const content = await answer.json();
+    const changed = Array.isArray(content)
+      ? content.map((source) => (source.kind === 'crm' ? { ...source, rules: '${state}', gaps: [{ title: null, scope: null, problem: '${problem}', expected: null }] } : source))
+      : { ...content, unusable: '${problem}' === 'RULES_UNUSABLE' ? 'The check crm.exports has a wrong expression' : null, offered: content.offered.map((version) => ({ ...version, state: '${state === 'WAITING' ? 'WAITING' : 'DECLINED'}' })) };
+
+    return new Response(JSON.stringify(changed), { status: 200, headers: answer.headers });
+  };
+
+  return true;
+})()`);
+
+test('an application without rules is yellow, and one place says what to do', TIMEOUT, async (t) => {
+  const boxes = `[...document.querySelectorAll('.page .box')].filter((box) => /Customer CRM|rules/.test(box.textContent)).map((box) => box.innerText).join('|')`;
+
+  for (const [state, problem, end, onSources, onPage] of [
+    ['WAITING', 'RULES_MISSING', 'rules not approved', /^New rules of Customer CRM\s+An approver has to read them\. Until then, XGRC takes no data\.[^|]*$/, /^Customer CRM crm does not read everything\s+Nobody has approved its rules[^|]*$/],
+    ['DECLINED', 'RULES_MISSING', 'rules not approved', /^Customer CRM crm does not read everything\s+Nobody has approved its rules, so its data cannot be read\. An approver has to read the rules that it brings[^|]*$/, /^Customer CRM crm does not read everything[^|]*$/],
+    ['DECLINED', 'RULES_UNUSABLE', 'rules cannot be used', /^Customer CRM crm does not read everything\s+The approved rules cannot be used any more[^|]*$/, /^These rules no longer count[^|]*wrong expression[^|]*$/]
+  ]) {
+    const { page, origin } = await site(t, '/controls', 'company', { width: 375, height: 812 });
+
+    await page.until(`!!document.querySelector('.page h1')`);
+    await withoutRules(page, state, problem);
+    await go(page, '/sources');
+    await page.until(`${line('Customer CRM')}?.textContent.includes('${end}')`);
+    assert.equal(await page.evaluate(`${line('Customer CRM')}.querySelector('.square').dataset.color`), 'wait');
+    assert.match(await page.evaluate(boxes), onSources);
+    await go(page, '/applications/crm');
+    await page.until(`${text('.page')}.includes('Installations')`);
+    assert.match(await page.evaluate(boxes), onPage);
+    assert.deepEqual(await page.evaluate(FITS), []);
+    await assertClean(page, origin);
+  }
+});
+
 test('weaker rules stand first in red, with every command in full, and a no keeps the earlier ones', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/');
 

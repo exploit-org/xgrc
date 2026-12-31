@@ -4,6 +4,7 @@ import { applicationRules, source as sourceSchema, type ApplicationRules, type O
 import { useHasRole, useLead, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { itemPath } from '../../util/path.ts';
+import { isWithoutRules } from '../../util/problem.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { COLOR_OF } from '../../util/square.ts';
@@ -38,6 +39,8 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
   const strangers = inUse ? (own ?? []).filter(({ state }) => state === 'WAITING' || state === 'PROPOSED').map(({ id }) => id) : [];
   const waiting = offered.filter(({ state }) => state === 'WAITING');
   const others = offered.filter(({ state }) => state !== 'WAITING');
+  /** Another part of the page already says what is wrong with the rules, and what to do. */
+  const isExplained = unusable !== null || (mayDecide && waiting.length > 0);
   const isEmpty = !inUse && offered.length === 0 && problems.length === 0 && !onServer;
 
   return (
@@ -71,7 +74,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
       {isEmpty && <p class="empty">{words.empty}</p>}
       {mayDecide && <Waiting versions={waiting} rules={rules} strangers={strangers} />}
       {own && <Things sources={own} />}
-      {own?.map((source) => (
+      {own?.filter((source) => !(isExplained && isWithoutRules(source))).map((source) => (
         <SourceGaps key={source.id} source={source} />
       ))}
       <Controls controls={controls} />

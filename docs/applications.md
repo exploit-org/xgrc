@@ -122,7 +122,7 @@ controls:
 - **Give a control one to three codes of NIST SP 800-53 in `nist`**, such as `IA-2` for sign-in. They are categories and no framework. XGRC [suggests requirements](catalog.md#codes-of-nist-sp-800-53) by them, and the company decides. A code that doesn't exist is refused.
 - **Each rule has `fixes`**, the ways to repair it. **Each fact has `recheck`**, the way to look at the same thing without XGRC. XGRC shows these texts and never runs them.
 - **A rule compares values.** Regular expressions with `matches` aren't allowed, because a short one can use up the memory of a machine. A fact can't have an `alias` or `restorePoints`.
-- **After release, don't change the attributes of a fact.** Give the new set another ID.
+- **After release, don't change the attributes of a fact.** Give the new set another ID. The approver then sees which parts end with the old list, so send all of them again in the new one. If you change the attributes anyway, each part is unknown until its next answer.
 - **Every text is what it looks like.** The file can't have invisible characters or ones that turn the direction of a text. A command in `fixes` or `recheck` has only plain letters, digits, and signs, without a long gap in a line. Otherwise somebody could approve and paste something else than they see.
 - **A rule is what it looks like.** Write `expression` and `appliesTo` in one line, with plain letters and without a comment.
 - **The file names nobody.** XGRC can never delete it, so a file with an email address or a phone number is refused. An attribute with text can't be called `email`, `phone`, `userName`, `displayName`, or similar. Write the name of a team. Commands can have a sign-in such as `root@crm.example.com`.
@@ -200,7 +200,7 @@ Each attribute has the type from your rules:
 - **Say so when a list isn't complete.** XGRC then shows the status as unknown. If something is missing from a "complete" list, nobody notices the problem.
 - **Send important things one by one, and masses as a group.** For a million payments, list each kind of payment with the number that nobody approved.
 - **An `identity` names one thing in the world.** It begins with the name of the application and a colon. Your application may run twice in one company. Then add the name of the installation, such as `crm:eu/exports/q4`.
-- **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. Keep the names of the parts, because XGRC takes 1,000 lists of one source at most, counted over all facts and all time.
+- **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. When nothing is left in a part, go on sending it with an empty list. Keep the names of the parts, because XGRC takes 1,000 lists of one source at most, counted over all facts and all time.
 - **One item can have up to 32 attributes**, an `id` with 512 characters, and texts with 1,024 characters. An item with more is left out, and the list isn't complete.
 - **One installation can have about 100,000 results**, one for each thing and each check about it. XGRC refuses a list with more. Group the things then.
 

@@ -33,6 +33,9 @@ export const sourcesText = {
       } as Readonly<Record<string, (field: string) => string>>,
       codes: {
         LIST_MISSING: 'It has not arrived yet. If the next read does not bring it, install the newest collector',
+        RULES_CHANGED: 'No answer since the rules changed. The next read usually brings it. If nothing is left there, the application has to send an empty list',
+        RULES_MISSING: 'Nobody has approved its rules, so its data cannot be read. An approver has to read the rules that it brings',
+        RULES_UNUSABLE: 'The approved rules cannot be used any more, so its data cannot be read. The developer of the application has to correct them',
         LIST_OUTDATED: 'The last answer is older than two days. Look into the log of the collector',
         SIGN_IN_FAILED: 'The sign-in failed. Check the client ID and the key or secret',
         ADMIN_SCOPE_MISSING: 'The client may not read the accounts. Add the client scope kc-admin-api',
@@ -253,6 +256,7 @@ export const sourcesText = {
       FACT: 'List',
       APPLIES_TO: 'Only if',
       EXPRESSION: 'Rule',
+      PARTS: 'Parts that end with it',
       QUANTIFIER: 'Applies to',
       MAX_AGE: 'Valid for',
       WHEN_EMPTY: 'Empty list',

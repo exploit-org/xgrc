@@ -6,6 +6,7 @@ import { record } from '../../service/application.ts';
 import { useHasRole, useOffice } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { itemPath } from '../../util/path.ts';
+import { isWithoutRules } from '../../util/problem.ts';
 import { pathOf } from '../../util/route.ts';
 import { array } from '../../util/schema.ts';
 import { useAction } from '../../util/useAction.ts';
@@ -53,7 +54,7 @@ export function SourcesPage() {
             {sources.filter(isSilent).map((source) => (
               <SilentBox key={source.id} source={source} />
             ))}
-            {sources.map((source) => (
+            {sources.filter((source) => !(source.rules === 'WAITING' && isWithoutRules(source))).map((source) => (
               <SourceGaps key={source.id} source={source} />
             ))}
             {sources.length > 0 && (
@@ -76,7 +77,7 @@ function NewRules({ sources }: { readonly sources: readonly Source[] }) {
   const approver = useHasRole('APPROVER');
   const label = approver ? words.review : words.open;
   const kinds = new Map(sources.filter(({ rules }) => rules === 'WAITING').map((source) => [source.kind, source]));
-  const isFirst = [...kinds.keys()].every((kind) => sources.every((source) => source.kind !== kind || !source.lastObservedAt));
+  const isFirst = [...kinds.keys()].every((kind) => sources.every((source) => source.kind !== kind || !source.lastObservedAt || isWithoutRules(source)));
 
   if (kinds.size === 0) return null;
 

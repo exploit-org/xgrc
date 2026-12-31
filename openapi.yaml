@@ -7733,7 +7733,7 @@ components:
       additionalProperties: false
       required: [title, scope, problem, expected]
       properties:
-        title: { type: string, description: What people call the list }
+        title: { type: [string, 'null'], description: What people call the list. Null when nobody has approved usable rules and so no list is read }
         scope: { type: [string, 'null'], description: The part of the source. Null when the whole list is missing }
         problem: { type: string, description: 'The code of the reason. The name of a field can follow it' }
         expected: { type: [string, 'null'], description: 'What the field in the reason can be, in words' }
@@ -8341,7 +8341,7 @@ components:
       additionalProperties: false
       required: [field, before, after, weaker]
       properties:
-        field: { type: string, enum: [NAME, VENDOR, TITLE, THINGS, ACCOUNTS, ATTRIBUTES, OBJECTIVE, TOPIC, NIST, CONTROL, WHY, SEVERITY, FACT, APPLIES_TO, EXPRESSION, QUANTIFIER, MAX_AGE, WHEN_EMPTY, LABEL, ACTION, REMEDIATION, CARE, EXAMPLES] }
+        field: { type: string, enum: [NAME, VENDOR, TITLE, THINGS, ACCOUNTS, ATTRIBUTES, OBJECTIVE, TOPIC, NIST, CONTROL, WHY, SEVERITY, FACT, APPLIES_TO, EXPRESSION, PARTS, QUANTIFIER, MAX_AGE, WHEN_EMPTY, LABEL, ACTION, REMEDIATION, CARE, EXAMPLES] }
         before: { type: [string, 'null'] }
         after: { type: [string, 'null'] }
         weaker: { type: boolean }
