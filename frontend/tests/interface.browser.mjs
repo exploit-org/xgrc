@@ -738,7 +738,7 @@ test('an application without rules is yellow, and one place says what to do', TI
 
   for (const [state, problem, end, onSources, onPage] of [
     ['WAITING', 'RULES_MISSING', 'rules not approved', /^New rules of Customer CRM\s+An approver has to read them\. Until then, XGRC takes no data\.[^|]*$/, /^Customer CRM crm does not read everything\s+Nobody has approved its rules[^|]*$/],
-    ['DECLINED', 'RULES_MISSING', 'rules not approved', /^Customer CRM crm does not read everything\s+Nobody has approved its rules, so its data cannot be read\. An approver has to read the rules that it brings[^|]*$/, /^Customer CRM crm does not read everything[^|]*$/],
+    ['DECLINED', 'RULES_MISSING', 'rules not approved', /^Customer CRM crm does not read everything\s+Nobody has approved its rules, so its data cannot be read\. An approver has to read the rules that it brings\s+Open rules[^|]*$/, /^Customer CRM crm does not read everything[^|]*$/],
     ['DECLINED', 'RULES_UNUSABLE', 'rules cannot be used', /^Customer CRM crm does not read everything\s+The approved rules cannot be used any more[^|]*$/, /^These rules no longer count[^|]*wrong expression[^|]*$/]
   ]) {
     const { page, origin } = await site(t, '/controls', 'company', { width: 375, height: 812 });

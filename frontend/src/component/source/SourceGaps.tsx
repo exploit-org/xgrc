@@ -3,14 +3,17 @@ import type { Source } from '../../model/api.gen.ts';
 import { useHasRole } from '../../service/user.ts';
 import { text } from '../../text/text.ts';
 import { guideOf, pathOfGuide } from '../../util/guide.ts';
-import { explainGap } from '../../util/problem.ts';
+import { explainGap, isWithoutRules } from '../../util/problem.ts';
+import { pathOf } from '../../util/route.ts';
 import { nameOfScope } from '../../util/scope.ts';
 import { Link } from '../common/Link.tsx';
 import { nameOfSource } from '../common/Names.tsx';
 import { Box } from '../common/PageTop.tsx';
 
+type SourceGapsProps = { readonly source: Source; /** The rules are on the same page. */ readonly withRules?: boolean };
+
 /** What a source could not read, also when no check needs it. Otherwise a list that nobody reads would look fine. */
-export function SourceGaps({ source }: { readonly source: Source }) {
+export function SourceGaps({ source, withRules = false }: SourceGapsProps) {
   const { reasons, gaps } = text.sources;
 
   if (source.gaps.length === 0) return null;
@@ -23,7 +26,7 @@ export function SourceGaps({ source }: { readonly source: Source }) {
           <li key={`${gap.title}/${gap.scope}`}>{explainGap(gap, reasons, (scope) => nameOfScope(source, scope))}</li>
         ))}
       </ul>
-      <Guide source={source} />
+      {isWithoutRules(source) && !withRules ? <Link to={pathOf('applications', { id: source.kind })}>{text.applications.open}</Link> : <Guide source={source} />}
     </Box>
   );
 }

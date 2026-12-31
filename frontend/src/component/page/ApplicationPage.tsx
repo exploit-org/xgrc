@@ -75,7 +75,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
       {mayDecide && <Waiting versions={waiting} rules={rules} strangers={strangers} />}
       {own && <Things sources={own} />}
       {own?.filter((source) => !(isExplained && isWithoutRules(source))).map((source) => (
-        <SourceGaps key={source.id} source={source} />
+        <SourceGaps key={source.id} source={source} withRules />
       ))}
       <Controls controls={controls} />
       {inUse && lead && <UnlinkedNote application={kind} />}
