@@ -80,7 +80,7 @@ The envelope text is stored and passed on unchanged. A reader checks the signatu
 | `application/vnd.xgrc.content-erasure.v1+json`, `application/vnd.xgrc.access-review.v1+json` | The server |
 | `application/vnd.xgrc.access-decisions.v1+json`, `application/vnd.xgrc.other-access-result.v1+json` | The server |
 | `application/vnd.xgrc.access-review-closing.v1+json`, `application/vnd.xgrc.access-removal.v1+json` | The server |
-| `application/vnd.xgrc.rules-decision.v1+json` | The server |
+| `application/vnd.xgrc.rules-decision.v1+json`, `application/vnd.xgrc.facts.v1+json` | The server |
 | `application/vnd.xgrc.checkpoint.v1+json` | The server |
 | `application/vnd.xgrc.package-manifest.v1+json` | The server |
 
@@ -177,6 +177,7 @@ The server adds each accepted envelope to one append-only ledger. Entries are nu
 | 40 | `LINK_DRAFTED` | `application/vnd.xgrc.link-draft.v1+json` |
 | 41 | `RULES_DECIDED` | `application/vnd.xgrc.rules-decision.v1+json` |
 | 42 | `AI_ENTRANCE_RECORDED` | `application/vnd.xgrc.ai-entrance.v1+json` |
+| 43 | `FACTS_RECORDED` | `application/vnd.xgrc.facts.v1+json` |
 
 Source registrations are in the same ledger. A key can sign observations only between its registration and its revocation. Whether the answers of a source count is a separate decision, described in [Second person](#second-person).
 
@@ -357,7 +358,7 @@ A flag says why an account needs a closer look:
 
 A verifier rejects a package that breaks one of these rules:
 
-- The list has every open account with the right person and flags. A verifier builds it again when the package has all observations of the 2 days before. For an application, it also needs the rules of that time. They are unknown when the ledger has no usable rules of the application at this place. With a file in `catalog/`, they are unknown when a newest answer of a counting source doesn't fit the file, or when the file has no accounts and the review does. A verifier can't compare the accounts of such an application, so it says so in a warning. The lists of all other sources still have to be right. Only the person behind an account can differ there, because an account in the application can join two others.
+- The list has every open account with the right person and flags. A verifier builds it again when the package has all observations of the 2 days before. It uses the facts of that time. For an application, they are unknown only when somebody agreed to its rules and this version of the verifier can't use them any more. A verifier can't compare the accounts of such an application, so it says so in a warning. The lists of all other sources still have to be right. Only the person behind an account can differ there, because an account in the application can join two others.
 - A review starts only when every source of accounts has a complete list from the last 2 days.
 - `notCovered` names each open system in the audit that is neither in `places` nor in `others`.
 - One review is open at a time, and nobody can cancel it. It is due within 92 days.
@@ -500,6 +501,24 @@ A link record needs a second person when it has `needed: true`, or when the revi
 
 A link draft has the same fields without `linked`. `closed: true` says that nobody wants it any more. A draft also ends when the company records the link itself.
 
+### Facts of the server
+
+The rules in `catalog/` can change with an update of XGRC or with the files of the company. So the server writes down which facts they let sources report. It does so at its first start, and at a later start only when the facts are others:
+
+| Field | Meaning |
+| --- | --- |
+| `revision` | Number of this record, from 1 |
+| `facts` | JSON as a text: a list with every fact, in the order of the IDs |
+| `recordedBy`, `recordedAt` | The server with the subject `xgrc:server`, and the time |
+
+Each fact has `id`, `asset`, `accounts`, `devices`, `restorePoints`, `optional`, and `attributes`, with the meaning of the [catalog](catalog.md). Titles and other texts for people aren't in it, so another wording doesn't add a record. The facts of the register and the ones that applications bring aren't in it either.
+
+- The facts count from this entry until the next record.
+- No record repeats the facts of the one before it.
+- After the last entry, the facts of the files in `catalog/` are the ones of the last record.
+- In a ledger without any record, the files in `catalog/` count for every entry.
+- When a record has no list of accounts for a kind and another record has one, a warning says from when to when it was missing. Access reviews from this time leave these accounts out.
+
 ### Rules of an application
 
 The collector of an application signs the file with its rules, exactly as the application gave it:
@@ -523,9 +542,9 @@ The file counts for nothing until an approver has agreed. A rules decision has t
 - The last yes counts. A no changes nothing about it.
 - `decidedBy` has the approver role at this entry. A second person isn't needed.
 
-The rules in use at any point of the ledger are the files in `catalog/`, and on top of them the file of the last yes for each application, in the order of their names. An application is left out when a file in `catalog/` already has facts of this kind, or when its rules can't be loaded.
+The facts in use at any point of the ledger are the ones of the last [record of the server](#facts-of-the-server), and on top of them the file of the last yes for each application, in the order of their names. An application is left out when the server has facts of this kind itself, or when its rules can't be loaded. The statuses come from the files in `catalog/`, together with the last yes for each application.
 
-An observation has to match the rules in use at its own entry. When later rules no longer have its fact, or have it with other attributes, the observation is still valid, but it says nothing about the present statuses. It also replaces the answer before it.
+An observation has to match the facts in use at its own entry. When later rules no longer have its fact, or have it with other attributes, the observation is still valid, but it says nothing about the present statuses. It also replaces the answer before it.
 
 ### Digest of the statement of applicability
 
@@ -641,7 +660,7 @@ Verification repeats the whole calculation:
 3. Check the signature of each document with the key registered for its source at that point.
 4. Match every checkpoint with the ledger, and check its signature and timestamp.
 5. Compare files, filenames, and private texts with the records.
-6. Build the rules of applications from the decisions in the ledger, and compare them with `catalog/applications/`. Reject the package when one of them has no yes, differs, or is missing. An answer of an application that didn't fit the rules at its place in the ledger is counted in a warning. Its status always comes from the packaged rules.
+6. Compare the facts in `catalog/` with the last record of the facts. Build the rules of applications from the decisions in the ledger, and compare them with `catalog/applications/`. Reject the package when one of them has no yes, differs, or is missing. An answer of an application that didn't fit the rules at its place in the ledger is counted in a warning. Its status always comes from the packaged rules.
 7. Evaluate the checks from the packaged rules and compare the statuses with the manifest.
 8. Compare each name with the digest that the collector signed.
 

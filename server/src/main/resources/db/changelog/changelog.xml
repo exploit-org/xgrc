@@ -16,4 +16,5 @@
     <include file="postgresql/012-ai-entrance.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/013-area-opened.sql" relativeToChangelogFile="true"/>
     <include file="postgresql/014-clock-check.sql" relativeToChangelogFile="true"/>
+    <include file="postgresql/015-facts.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>
