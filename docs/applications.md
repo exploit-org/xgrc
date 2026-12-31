@@ -9,7 +9,7 @@ You add two addresses to the application. You don't change XGRC or its collector
 | `<base>/controls` | The kinds of things that exist, and the rules for them | With a new version of the application, so put it into the release as a static file |
 | `<base>/assets` | The things that exist now | With each read |
 
-Choose the start of the address yourself, such as `https://crm.example.com/v1/xgrc`. Both addresses answer `GET` without parameters, with status 200, and directly, because the collector doesn't follow a redirect.
+Choose the start of the address yourself, such as `https://crm.example.com/v1/xgrc`. Both addresses answer `GET` without parameters, with status 200, and directly, because the collector doesn't follow a redirect. The answer has to begin within 30 seconds.
 
 A separate program, the [application collector](../deploy/app/README.md), reads both addresses. It signs the answers for XGRC and sends them.
 
@@ -119,13 +119,13 @@ controls:
 - **The file describes only this application.** It can have `format`, `sources`, `facts`, and `controls`. In `sources`, it gives the application a `name` for people, and a `vendor` if somebody else makes it.
 - **A control says which things it's about**, with `fact` and maybe `appliesTo`. The things themselves have no list of controls, because the application could forget one at its weakest thing.
 - **Say in `objective` why it's dangerous**, in plain words. Somebody at the company links your controls to requirements of ISO 27001 or SOC 2 by this text. Leave out the frameworks.
-- **Give a control one or two codes of NIST SP 800-53 in `nist`**, such as `IA-2` for sign-in. They are categories and no framework. XGRC [suggests requirements](catalog.md#codes-of-nist-sp-800-53) by them, and the company decides. A code that doesn't exist is refused.
+- **Give a control one to three codes of NIST SP 800-53 in `nist`**, such as `IA-2` for sign-in. They are categories and no framework. XGRC [suggests requirements](catalog.md#codes-of-nist-sp-800-53) by them, and the company decides. A code that doesn't exist is refused.
 - **Each rule has `fixes`**, the ways to repair it. **Each fact has `recheck`**, the way to look at the same thing without XGRC. XGRC shows these texts and never runs them.
 - **A rule compares values.** Regular expressions with `matches` aren't allowed, because a short one can use up the memory of a machine. A fact can't have an `alias` or `restorePoints`.
 - **After release, don't change the attributes of a fact.** Give the new set another ID.
 - **Every text is what it looks like.** The file can't have invisible characters or ones that turn the direction of a text. A command in `fixes` or `recheck` has only plain letters, digits, and signs, without a long gap in a line. Otherwise somebody could approve and paste something else than they see.
 - **A rule is what it looks like.** Write `expression` and `appliesTo` in one line, with plain letters and without a comment.
-- **The file names nobody.** XGRC can never delete it, so a file with an email address or a phone number is refused. Write the name of a team. Commands can have a sign-in such as `root@crm.example.com`.
+- **The file names nobody.** XGRC can never delete it, so a file with an email address or a phone number is refused. An attribute with text can't be called `email`, `phone`, `userName`, `displayName`, or similar. Write the name of a team. Commands can have a sign-in such as `root@crm.example.com`.
 - **An identity begins with the name of the application and a colon**, such as `crm:q4`. XGRC refuses a list with another one, because it could mean a thing of another system.
 - **The name isn't taken.** `GitHub` or `AWS` as the `name` of your application is refused.
 
@@ -136,8 +136,10 @@ The file has these limits:
 | File | 128 KiB |
 | Facts | 50 |
 | Checks | 100 |
+| `maxAge` | 1,000 days |
 | Titles, labels, and actions | One line with 120 characters |
 | `objective`, `remediation` | 1,000 characters |
+| `why` | One sentence with up to 100 characters. It begins with a capital letter and ends with a full stop |
 | `expression`, `appliesTo` | One line with 1,000 plain characters and no comment. Texts and lists can't be joined with `+` |
 
 [Add a check](catalog.md#add-a-check) explains every field.
@@ -199,6 +201,8 @@ Each attribute has the type from your rules:
 - **Send important things one by one, and masses as a group.** For a million payments, list each kind of payment with the number that nobody approved.
 - **An `identity` names one thing in the world.** It begins with the name of the application and a colon. Your application may run twice in one company. Then add the name of the installation, such as `crm:eu/exports/q4`.
 - **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. Keep the names of the parts, because XGRC takes 1,000 lists of one source at most, counted over all facts and all time.
+- **One item can have up to 32 attributes**, an `id` with 512 characters, and texts with 1,024 characters. An item with more is left out, and the list isn't complete.
+- **One installation can have about 100,000 results**, one for each thing and each check about it. XGRC refuses a list with more. Group the things then.
 
 ## People
 
@@ -256,6 +260,8 @@ docker run --rm --network host -v "$PWD/token:/token:ro" \
   -e XGRC_APP_URL=http://localhost:8000/v1/xgrc -e XGRC_APP_TOKEN_FILE=/token \
   xgrc-collector-app check
 ```
+
+Build the image first, as described in [Check and connect](../deploy/app/README.md#check-and-connect). User 185 in the container has to be able to read the token file. On macOS or Windows, leave out `--network host`, and use `http://host.docker.internal:8000/v1/xgrc` with `-e XGRC_ALLOW_HTTP=true`.
 
 A mistake looks like this, with the name of the field, what it must be, and never the wrong value:
 

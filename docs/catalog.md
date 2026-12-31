@@ -119,7 +119,7 @@ controls:
 | `fixes`, `placeholders`, `care` | How to repair it. See [Write a fix](#write-a-fix) |
 | `appliesTo` | A CEL condition that selects the items to check. When it is missing, each item is checked |
 | `quantifier` | `every` item must pass, or `any` one item is enough. The default is `every` |
-| `maxAge` | How long one observation proves the check, such as `P2D` for two days |
+| `maxAge` | How long one observation proves the check, such as `P2D` for two days, and 1,000 days at most |
 | `whenEmpty` | What a complete answer without items means. See the next table |
 | `examples` | One item that passes and one or more that fail. With several conditions, list a failing item for each one, so that nobody can drop a condition by mistake. The catalog doesn't load when the check gives another answer |
 
@@ -137,7 +137,7 @@ A check says what is true now. Work that was done late passes, because nobody ca
 A control or a requirement can have codes of [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that say what it's about, such as `nist: [IA-2]` or `nist: [AC-2(1), AC-6]`. When both have the same code, XGRC [suggests a link](audit-preparation.md#link-suggested-requirements) between them. It never links them by itself.
 
 - An enhancement also fits its main code. A control with `AC-2(1)` fits a requirement with `AC-2`, but not the other way round.
-- Two or three codes are enough. With more of them, the list of suggestions gets long, and nobody reads it.
+- One to three codes are enough. With more of them, the list of suggestions gets long, and nobody reads it.
 - The catalog doesn't load with a code that doesn't exist or that NIST withdrew. The file `catalog/src/main/resources/catalog/nist/sp800-53.txt` has all codes and titles of Release 5.2.0. They come from the [public catalog of NIST](https://csrc.nist.gov/projects/cprt/catalog), which is in the public domain.
 
 A framework with codes gets suggestions for every control that has some, also for those of applications. Nobody has to change an application for it.
