@@ -90,13 +90,13 @@ Each program signs in with the client ID that XGRC shows. Add the redirect addre
 
 Services that run in the cloud of their provider, such as the connectors of claude.ai or ChatGPT, have to reach both XGRC and your identity provider over the internet. Keep XGRC inside your network and use a program on the computer instead.
 
-A program that keeps the tokens on a server of your own, such as Open WebUI, needs a client with a secret. Create another client for it, and enter both IDs in XGRC.
+A program that keeps the tokens on a server of your own, such as Open WebUI, needs a client with a secret. Create another client for it, and enter both IDs in XGRC. To add an ID later, select **Turn off**, add it, and select **Turn on**.
 
 ## What people can ask for
 
 | Question | What happens |
 | --- | --- |
-| "What is on me?" | The same list as on the first page, the most urgent first, with the due date and the next step |
+| "What do I have to do?" | The same list as on the first page, the most urgent first, with the due date and the next step |
 | "Let's fix the first one" | The AI reads the finding, the ways to repair it, and how to check the repair. It works in your project, not in XGRC. The finding closes when the source sees the repair |
 | "Map the controls of the CRM" | The AI says how many controls have suggestions by the codes of NIST SP 800-53 and how many need a look. It writes drafts with a reason, and it says where nothing fits. You read, correct, and send them under **Frameworks > Suggested links**, up to 500 in one proposal |
 | "Explain requirement A.8.13" | The AI reads the requirement with the controls behind it |

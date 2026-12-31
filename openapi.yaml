@@ -2784,7 +2784,7 @@ paths:
     post:
       tags: [Sources]
       operationId: createInvitation
-      x-ai: work
+      x-ai: person
       x-roles: [ADMINISTRATOR]
       summary: Invite a collector to connect
       description: The code works once and for one hour. Only its hash is stored.
@@ -2862,7 +2862,7 @@ paths:
     post:
       tags: [Sources]
       operationId: registerSource
-      x-ai: work
+      x-ai: person
       x-roles: [ADMINISTRATOR]
       summary: Register the public key of a collector
       description: The source sends its answers from now on, but they count only after its admission. An ID can't be used again after revocation.
@@ -4914,7 +4914,7 @@ components:
         policy: { oneOf: [{ $ref: '#/components/schemas/PolicySummary' }, { type: 'null' }] }
         policyTemplateId: { type: [string, 'null'], description: A template for the missing policy }
         policyTopic: { type: [string, 'null'] }
-        sources: { type: array, items: { $ref: '#/components/schemas/StepSource' }, description: Sources that could answer }
+        sources: { type: array, items: { $ref: '#/components/schemas/StepSource' }, description: 'Sources that could answer, or that do not answer in full while something fails' }
     StepItem:
       type: object
       additionalProperties: false

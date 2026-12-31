@@ -19,9 +19,9 @@ decideProposals: refuse an exception          | person
 takeBackProposal: of le+ap                    | work
 answerApplicationRules: agree                 | person
 answerApplicationRules: refuse                | person
-createInvitation                              | work
+createInvitation                              | person
 cancelInvitation                              | work
-registerSource                                | work
+registerSource                                | person
 proposeAdmission                              | work
 proposeRemoval                                | work
 revokeSource                                  | person
