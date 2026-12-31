@@ -1,7 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startBrowser } from './support/browser.mjs';
-import { assertClean, become, fill, press, read, send, siteWith, text, title } from './support/page-checks.mjs';
+import { assertClean, become, fill, leaveFor, press, read, requests, send, siteWith, text, title } from './support/page-checks.mjs';
 
 const TIMEOUT = { timeout: 120_000 };
 const PHONE = { width: 375, height: 812 };
@@ -20,8 +20,6 @@ before(async () => {
 });
 after(() => browser?.close());
 
-const requests = (page) => page.requests().map(({ url }) => new URL(url).pathname).filter((path) => path.startsWith('/v1/'));
-
 /** The lead records it in the same browser, while the page of the other person stays open. */
 async function recordLeaving(page, id) {
   await page.evaluate(`fetch('/example/dana').then(() => true)`);
@@ -36,16 +34,14 @@ test('somebody who has left sees one page at every address, and nothing else is 
   for (const size of [DESKTOP, PHONE]) {
     const { page, origin } = await site(t, '/', 'company', size);
 
-    await page.evaluate(`fetch('/example/jonas').then(() => true)`);
-
-    const earlier = requests(page).length;
+    const asked = await leaveFor(page, 'jonas');
 
     for (const path of ['/', '/systems/shop', '/people?tab=owners', '/incidents/report']) {
       await page.navigate(origin + path);
       await page.until(ENDED);
     }
 
-    assert.deepEqual([...new Set(requests(page).slice(earlier))], ['/v1/me']);
+    assert.deepEqual([...new Set(asked())], ['/v1/me']);
     assert.equal(await page.evaluate(ALONE), true);
     assert.deepEqual(await page.evaluate(LINKS), [['Sign out', '/auth/logout']]);
     assert.deepEqual(await page.evaluate(FITS), []);

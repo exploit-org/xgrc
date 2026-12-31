@@ -35,6 +35,23 @@ export async function assertClean(page, origin) {
 }
 
 /** Clicks a button or a link by its text, in the short look first. It waits for it, because a list may still load. */
+export const requests = (page) => page.requests().map(({ url }) => new URL(url).pathname).filter((path) => path.startsWith('/v1/'));
+
+/**
+ * Signs in somebody else and leaves the page. On a busy machine it would still ask for its last lists while the next page
+ * loads, and they would count as requests of the other person.
+ *
+ * @returns what the pages after it ask the server for
+ */
+export async function leaveFor(page, person) {
+  await page.evaluate(`fetch('/example/${person}').then(() => true)`);
+  await page.navigate('about:blank');
+
+  const earlier = requests(page).length;
+
+  return () => requests(page).slice(earlier);
+}
+
 export async function press(page, text) {
   const find = `((name) => {
     const all = [...document.querySelectorAll('.peek:not([data-leaving]) :is(button, a), .page :is(button, a)')];

@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SETUPS } from '../src/constant/collector.ts';
 import { startBrowser } from './support/browser.mjs';
-import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, giveReason, go, halfAMinute, line, offer, menu, NO_PEEK, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title } from './support/page-checks.mjs';
+import { assertClean, become, card, change, choose, confirmAll, DESKTOP, fact, fill, giveReason, go, halfAMinute, leaveFor, line, offer, menu, NO_PEEK, openLine, peek, pick, press, pressIn, read, send, siteWith, text, title } from './support/page-checks.mjs';
 
 /** Some tests have a `pick` of their own. */
 const pickItem = pick;
@@ -486,19 +486,16 @@ test('nobody confirms a long change before all of it was on the screen', TIMEOUT
 
 test('an auditor without access sees one sentence, and after the lead has opened it everything but no button to change', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/');
-  const requests = () => page.requests().map(({ url }) => new URL(url).pathname).filter((path) => path.startsWith('/v1/'));
   const until = new Date(Date.now() + 20 * DAY_MS).toISOString().slice(0, 10);
 
-  await page.evaluate(`fetch('/example/lena').then(() => true)`);
-
-  const earlier = requests().length;
+  const asked = await leaveFor(page, 'lena');
 
   for (const path of ['/', '/audit', '/people/theo']) {
     await page.navigate(origin + path);
     await page.until(`${title('No access yet')} && ${text('main')}.includes('Ask Dana Weiss to grant access.')`);
   }
 
-  assert.deepEqual([...new Set(requests().slice(earlier))], ['/v1/me']);
+  assert.deepEqual([...new Set(asked())], ['/v1/me']);
   assert.equal(await page.evaluate(`document.querySelector('.nav') === null`), true);
 
   await become(page, 'dana', origin, '/people?tab=access');
@@ -1000,11 +997,8 @@ test('a page that somebody may not see says so, and does not become another page
 
 test('somebody who looks after nothing reads the rules, and is asked only when a version has to be read', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/');
-  const requests = () => page.requests().map(({ url }) => new URL(url).pathname).filter((path) => path.startsWith('/v1/'));
 
-  await page.evaluate(`fetch('/example/sofia').then(() => true)`);
-
-  const earlier = requests().length;
+  const asked = await leaveFor(page, 'sofia');
 
   await page.navigate(`${origin}/handbook/acceptable-use`);
   await page.until(`${text('.handbook')}.includes('Confirmed')`);
@@ -1013,7 +1007,7 @@ test('somebody who looks after nothing reads the rules, and is asked only when a
   await page.until(`!!document.querySelector('.sign .button')`);
   await press(page, 'I have read this policy');
   await page.until(`document.querySelector('.sign') === null && document.querySelector('.handbook-link[aria-current=page] .square').dataset.color === 'ok'`);
-  assert.deepEqual([...new Set(requests().slice(earlier).filter((path) => !path.startsWith('/v1/handbook') && !['/v1/me', '/v1/my-work', '/v1/ai-entrance'].includes(path)))], []);
+  assert.deepEqual([...new Set(asked().filter((path) => !path.startsWith('/v1/handbook') && !['/v1/me', '/v1/my-work', '/v1/ai-entrance'].includes(path)))], []);
   await assertClean(page, origin);
 });
 
