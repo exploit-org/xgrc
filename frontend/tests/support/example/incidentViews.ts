@@ -280,7 +280,7 @@ export class IncidentViews {
   }
 
   retention(): Retention {
-    return { ...this.book.retention, waiting: this.states.waitingFor('RETENTION', '') };
+    return { ...this.book.retention, waiting: this.states.waitingFor('RETENTION', ''), clock: this.book.clock };
   }
 
   holds(): readonly Hold[] {

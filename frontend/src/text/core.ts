@@ -143,6 +143,7 @@ export const coreText = {
       RULES_TOO_SLOW: 'The rules need too much time. The developer of the application has to make them simpler.',
       RULES_WAITING: 'An approver has to read the new rules of the application first.',
       APPLICATION_NOT_FOUND: 'The application no longer exists. Load the page again.',
+      LEDGER_AHEAD: 'The newest record is later than the clock of the server. Correct the clock first.',
       REVISION_OUTDATED: 'Somebody changed it in the meantime. Load the page again.'
     } as Readonly<Record<string, string>>,
     forbidden: 'Only the owner and the security team can open it.',

@@ -238,6 +238,7 @@ endHold                                       |     !     -     -     -     2   
 getRetention                                  |     !     -     -     -     +     +     +     -     +     +     -     -     -     -     -     -     -     -     -
 changeRetention: longer                       |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 changeRetention: shorter                      |     !     -     -     -     2     -     -     -     2     -     -     -     -     -     -     -     -     -     -
+confirmServerClock                            |     !     -     -     -     +     -     -     -     +     -     -     -     -     -     -     -     -     -     -
 
 # Rules of the company
 getMethod                                     |     !     -     -     -     +     +     +     -     +     +     -     +     +     +     +     +     +     +     -

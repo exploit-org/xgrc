@@ -480,6 +480,23 @@ test('stricter rules hold at once, and weaker ones wait', TIMEOUT, async (t) => 
   await assertClean(page, origin);
 });
 
+test('after a jump of the clock nothing is deleted until the lead says that the date is right', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/', 'clock');
+
+  await page.until(`${text('main')}.includes('Check the clock of the server')`);
+  await page.navigate(origin + RULES);
+  await page.until(`!!document.querySelector('.box[data-tone="ask"]')`);
+
+  const { clock } = await read(page, '/v1/retention');
+  const year = clock.clock.slice(0, 4);
+
+  assert.ok((await page.evaluate(text('.box[data-tone="ask"]'))).includes(year), 'The year shows at once that the clock is wrong');
+  await page.evaluate(`[...document.querySelectorAll('button')].find((button) => /^Yes, it is .*${year}$/.test(button.textContent)).click()`);
+  await page.until(`!document.querySelector('.box[data-tone="ask"]')`);
+  assert.equal((await read(page, '/v1/retention')).clock, null);
+  await assertClean(page, origin);
+});
+
 test('content stays longer at once and shorter only with a second person', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, RULES);
   const kept = async () => (await read(page, '/v1/retention')).files;

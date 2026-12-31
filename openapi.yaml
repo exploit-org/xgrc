@@ -4175,6 +4175,31 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+  /v1/retention/clock:
+    post:
+      tags: [Incidents]
+      operationId: confirmServerClock
+      x-ai: person
+      x-roles: [LEAD]
+      summary: Say that the clock of the server is right
+      description: >-
+        After a long time without a check, the server deletes nothing on its own until a person confirms the date. Then it
+        deletes what is too old within an hour.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClockConfirmation' }
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Retention' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
   /v1/holds:
     get:
       tags: [Incidents]
@@ -4769,7 +4794,7 @@ components:
       required: [id, kind, title, detail, count, severity, broken, dueBy, dueAt, owner, waiting, action, why, place]
       properties:
         id: { type: string, description: Stable while the same thing is open }
-        kind: { type: string, enum: [CLOCK, REPORT, INCIDENT, FINDING, PROPOSAL, RISK, RISKS, POLICY, POLICY_BLANKS, POLICY_APPROVAL, POLICY_CONFIRMATION, TASK, TASKS, VENDOR, ACCOUNTS, LEAVER, COMPUTER, ASSETS, SYSTEM, SOURCE, METHOD, EXCEPTION, STATEMENT, ACCESS_REVIEW, OWNERSHIP, AREA, ROLE, CONTROL] }
+        kind: { type: string, enum: [CLOCK, REPORT, INCIDENT, FINDING, PROPOSAL, RISK, RISKS, POLICY, POLICY_BLANKS, POLICY_APPROVAL, POLICY_CONFIRMATION, TASK, TASKS, VENDOR, ACCOUNTS, LEAVER, COMPUTER, ASSETS, SYSTEM, SOURCE, METHOD, EXCEPTION, STATEMENT, ACCESS_REVIEW, OWNERSHIP, AREA, ROLE, CONTROL, SERVER] }
         title: { type: string, description: Begins with a verb and names the thing }
         detail: { type: string, description: One line. It can be empty }
         why: { type: [string, 'null'], description: What can happen while it is broken. Present exactly for FINDING and CONTROL }
@@ -5592,13 +5617,28 @@ components:
     Retention:
       type: object
       additionalProperties: false
-      required: [revision, files, incidents, leavers, waiting]
+      required: [revision, files, incidents, leavers, waiting, clock]
       properties:
         revision: { type: integer }
         files: { type: [integer, 'null'], description: Months. Null keeps them for good }
         incidents: { type: [integer, 'null'], description: Months after an incident ended }
         leavers: { type: [integer, 'null'], description: Months after somebody left }
         waiting: { oneOf: [{ $ref: '#/components/schemas/Waiting' }, { type: 'null' }], description: A change that a second person has to confirm. Everything else shows what holds now }
+        clock: { oneOf: [{ $ref: '#/components/schemas/ClockDoubt' }, { type: 'null' }], description: Why the server deletes nothing on its own now }
+    ClockDoubt:
+      type: object
+      additionalProperties: false
+      required: [problem, clock, compared]
+      properties:
+        problem: { type: string, enum: [JUMPED, LEDGER_AHEAD], description: 'JUMPED: the last check is long ago, so the clock is wrong or the server was off. LEDGER_AHEAD: a record is later than the clock, and nobody can confirm that' }
+        clock: { type: string, format: date-time, description: What the server believes to be now }
+        compared: { type: string, format: date-time, description: The last check for JUMPED. The newest record for LEDGER_AHEAD }
+    ClockConfirmation:
+      type: object
+      additionalProperties: false
+      required: [clock]
+      properties:
+        clock: { type: string, format: date-time, description: The time that the person read. More than a day away from the clock gives 409 }
     RetentionChange:
       type: object
       additionalProperties: false

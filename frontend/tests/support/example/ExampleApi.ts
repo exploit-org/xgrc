@@ -26,7 +26,7 @@ import { PLACES } from './staff.ts';
 import { States } from './states.ts';
 import { observationId, Views } from './views.ts';
 
-export const SCENARIOS = ['company', 'start', 'quiet', 'empty', 'large', 'slow', 'failing', 'signed-out'] as const;
+export const SCENARIOS = ['company', 'start', 'quiet', 'empty', 'large', 'slow', 'failing', 'signed-out', 'clock'] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 export type ExampleResponse = { readonly status: number; readonly body: unknown; readonly fileName?: string };
 
@@ -81,6 +81,7 @@ export class ExampleApi {
     this.confirmations = new Confirmations(this.company, (action) => this.attempt(action));
 
     if (scenario === 'large') grow(this.company, this.now);
+    if (scenario === 'clock') this.company.incidents.clock = { problem: 'JUMPED', clock: this.time(-95 * 365 * DAY), compared: this.time(DAY) };
     if (scenario === 'company') addIncidents(this.company, this.now);
     if (scenario === 'company') addReviews(this.company, this.now);
     if (scenario === 'company') this.fillConfirmations();
@@ -782,7 +783,8 @@ export class ExampleApi {
 
         return ok(views().rules());
       case 'retention':
-        incidents.changeRetention(input);
+        if (id === 'clock') incidents.clock = null;
+        else incidents.changeRetention(input);
 
         return ok(views().retention());
       case 'holds': {

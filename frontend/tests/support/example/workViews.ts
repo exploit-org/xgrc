@@ -2,6 +2,7 @@ import { productOf } from './products.ts';
 import type { AreaId, Finding, Owner, Severity, Target, Work, WorkAction, WorkCall, WorkItem, WorkWait } from '../../../src/model/api.gen.ts';
 import { addDays, toDay } from '../../../src/util/calendar.ts';
 import { shortName } from '../../../src/util/name.ts';
+import { formatDay } from '../../../src/util/time.ts';
 import { AREAS, RISK_TEMPLATES, TASK_TEMPLATES } from './catalog.ts';
 import { AreaViews } from './areaViews.ts';
 import type { ExamplePerson } from './people.ts';
@@ -76,7 +77,10 @@ export class WorkViews {
     const { clocks, reports, incidents } = this.views.incidents().running(this.person, false);
     const leadOf = (id: string) => this.ownerIn('security', this.company.incidents.find(id).lead);
 
+    const { clock } = this.company.incidents;
+
     return [
+      ...(clock ? [this.item('security', 'server-clock', 'SERVER', 'Check the clock of the server', this.ownerIn('security'), open('Open', 'RETENTION'), { detail: `It says ${formatDay(clock.clock)}. Old files are not deleted until somebody checks this`, severity: 'HIGH', broken: true })] : []),
       ...clocks.map(({ incidentId, dutyId, title, whom, deadline }) => this.item('security', `clock-${incidentId}-${dutyId}`, 'CLOCK', `Tell ${whom}`, leadOf(incidentId), open('Open', 'INCIDENT', incidentId), { detail: title.text ?? '', severity: 'CRITICAL', broken: true, dueBy: deadline?.slice(0, 10) ?? null, dueAt: deadline })),
       ...reports.map(({ id, title }) => this.item('security', `report-${id}`, 'REPORT', `Assess the report: ${title.text ?? id}`, leadOf(id), open('Assess', 'INCIDENT', id), { severity: 'CRITICAL', broken: true })),
       ...incidents.filter(({ id }) => !clocks.some(({ incidentId }) => incidentId === id)).map(({ id, title, personalData }) => this.item('security', `incident-${id}`, 'INCIDENT', `Handle the incident: ${title.text ?? id}`, leadOf(id), open('Open', 'INCIDENT', id), { detail: personalData === 'UNKNOWN' ? 'Is personal data affected?' : '', severity: 'HIGH' }))

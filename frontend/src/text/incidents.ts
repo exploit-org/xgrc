@@ -238,6 +238,15 @@ export const incidentsText = {
     months: (months: number) => plural(months, 'month', 'months'),
     years: (years: number) => plural(years, 'year', 'years'),
     forGood: 'Never deleted',
+    clock: {
+      title: 'Is the clock of the server right?',
+      jumped: (clock: string, checked: string) => `It says ${clock}, and the last check was on ${checked}. Until this is clear, XGRC deletes no old files and names.`,
+      wrong: 'If the date is wrong, correct the clock of the server. XGRC then goes on without you.',
+      right: 'If it is right, for example because the server was off, confirm it. XGRC then deletes everything whose time is over.',
+      confirm: (clock: string) => `Yes, it is ${clock}`,
+      ahead: (clock: string, newest: string) => `It says ${clock}, but the newest record is from ${newest}. XGRC deletes no old files and names now.`,
+      aheadFix: 'If the clock is wrong, correct it. If the record has the wrong date, restore a backup from before it.'
+    },
     at: 'Months',
     range: (least: number, most: number) => `${least} to ${most} months`,
     holds: 'Holds',

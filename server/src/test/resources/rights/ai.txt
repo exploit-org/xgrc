@@ -105,6 +105,7 @@ createHold                                    | work
 endHold                                       | work
 changeRetention: longer                       | work
 changeRetention: shorter                      | work
+confirmServerClock                            | person
 changeMethod: less time to repair             | work
 changeMethod: more time to repair             | work
 changeIncidentRules: more time to tell        | work

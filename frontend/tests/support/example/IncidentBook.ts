@@ -1,4 +1,4 @@
-import type { CorrectionsInput, FieldChange, IncidentAssessmentInput, IncidentChange, IncidentClosing, IncidentDetail, IncidentNoteInput, IncidentReopening, IncidentRequest, IncidentRulesChange, IncidentStatement, IncidentTimes, NewHold, NewIncident, NotificationInput, Owner, Person, ProofInput, RetentionChange } from '../../../src/model/api.gen.ts';
+import type { ClockDoubt, CorrectionsInput, FieldChange, IncidentAssessmentInput, IncidentChange, IncidentClosing, IncidentDetail, IncidentNoteInput, IncidentReopening, IncidentRequest, IncidentRulesChange, IncidentStatement, IncidentTimes, NewHold, NewIncident, NotificationInput, Owner, Person, ProofInput, RetentionChange } from '../../../src/model/api.gen.ts';
 import { snapshotOf, type Moment } from './Book.ts';
 import type { Company } from './Company.ts';
 import { INCIDENT_RULES, RETENTION } from './catalog.ts';
@@ -46,6 +46,8 @@ export class IncidentBook {
   statements: readonly IncidentStatement[] = [];
   rules: StoredRules = { ...INCIDENT_RULES, revision: 0 };
   retention: StoredRetention = { ...RETENTION, revision: 0 };
+  /** Why the server deletes nothing now. */
+  clock: ClockDoubt | null = null;
   private readonly company: Company;
 
   constructor(company: Company) {
@@ -53,12 +55,12 @@ export class IncidentBook {
   }
 
   snapshot(): () => void {
-    const { statements, rules, retention } = this;
+    const { statements, rules, retention, clock } = this;
     const undo = [snapshotOf(this.incidents), snapshotOf(this.holds)];
 
     return () => {
       undo.forEach((back) => back());
-      Object.assign(this, { statements, rules, retention });
+      Object.assign(this, { statements, rules, retention, clock });
     };
   }
 

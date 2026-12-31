@@ -244,6 +244,9 @@ export type ChangeComputerCall = Infer<typeof changeComputerCall>;
 export const checkpoint = /* @__PURE__ */ object({ sequence: integer, hash: string, createdAt: string, timestamped: boolean });
 export type Checkpoint = Infer<typeof checkpoint>;
 
+export const clockDoubt = /* @__PURE__ */ object({ problem: oneOf(['JUMPED', 'LEDGER_AHEAD']), clock: string, compared: string });
+export type ClockDoubt = Infer<typeof clockDoubt>;
+
 export const computer = /* @__PURE__ */ object({ id: string, revision: integer, model: string, serialNumber: string, holder: nullable(owner), issuedOn: nullable(string), returnedOn: nullable(string), wipedOn: nullable(string), recordedBy: person, recordedAt: string, sequence: integer, holderWorksHere: boolean });
 export type Computer = Infer<typeof computer>;
 
@@ -487,7 +490,7 @@ export type WorkAction = Infer<typeof workAction>;
 export const reviewPlaceReference = /* @__PURE__ */ object({ provider: nullable(string), place: nullable(string), number: nullable(integer) });
 export type ReviewPlaceReference = Infer<typeof reviewPlaceReference>;
 
-export const workItem = /* @__PURE__ */ object({ id: string, kind: oneOf(['CLOCK', 'REPORT', 'INCIDENT', 'FINDING', 'PROPOSAL', 'RISK', 'RISKS', 'POLICY', 'POLICY_BLANKS', 'POLICY_APPROVAL', 'POLICY_CONFIRMATION', 'TASK', 'TASKS', 'VENDOR', 'ACCOUNTS', 'LEAVER', 'COMPUTER', 'ASSETS', 'SYSTEM', 'SOURCE', 'METHOD', 'EXCEPTION', 'STATEMENT', 'ACCESS_REVIEW', 'OWNERSHIP', 'AREA', 'ROLE', 'CONTROL']), title: string, detail: string, why: nullable(string), count: integer, severity: nullable(severity), broken: boolean, dueBy: nullable(string), dueAt: nullable(string), owner: nullable(owner), waiting: nullable(workWait), action: workAction, place: nullable(reviewPlaceReference) });
+export const workItem = /* @__PURE__ */ object({ id: string, kind: oneOf(['CLOCK', 'REPORT', 'INCIDENT', 'FINDING', 'PROPOSAL', 'RISK', 'RISKS', 'POLICY', 'POLICY_BLANKS', 'POLICY_APPROVAL', 'POLICY_CONFIRMATION', 'TASK', 'TASKS', 'VENDOR', 'ACCOUNTS', 'LEAVER', 'COMPUTER', 'ASSETS', 'SYSTEM', 'SOURCE', 'METHOD', 'EXCEPTION', 'STATEMENT', 'ACCESS_REVIEW', 'OWNERSHIP', 'AREA', 'ROLE', 'CONTROL', 'SERVER']), title: string, detail: string, why: nullable(string), count: integer, severity: nullable(severity), broken: boolean, dueBy: nullable(string), dueAt: nullable(string), owner: nullable(owner), waiting: nullable(workWait), action: workAction, place: nullable(reviewPlaceReference) });
 export type WorkItem = Infer<typeof workItem>;
 
 export const newArea = /* @__PURE__ */ object({ id: areaId, name: string });
@@ -691,7 +694,7 @@ export type RequirementDetail = Infer<typeof requirementDetail>;
 export const restoreTarget = /* @__PURE__ */ object({ systemId: string, systemName: string, importance: oneOf(['NOT_RATED', 'BASIC', 'IMPORTANT', 'CRITICAL']), rtoMinutes: nullable(integer), rpoMinutes: nullable(integer), testedAt: nullable(string) });
 export type RestoreTarget = Infer<typeof restoreTarget>;
 
-export const retention = /* @__PURE__ */ object({ revision: integer, files: nullable(integer), incidents: nullable(integer), leavers: nullable(integer), waiting: nullable(waiting) });
+export const retention = /* @__PURE__ */ object({ revision: integer, files: nullable(integer), incidents: nullable(integer), leavers: nullable(integer), waiting: nullable(waiting), clock: nullable(clockDoubt) });
 export type Retention = Infer<typeof retention>;
 
 export const reviewedAccount = /* @__PURE__ */ object({ account: account, person: nullable(namedLink), flags: array(oneOf(['LEFT', 'NO_PERSON', 'ADMINISTRATOR', 'IDLE', 'NEW'])), decision: nullable(accountDecision), own: boolean, mayDecide: boolean, deciders: array(string) });
@@ -842,6 +845,8 @@ export type AuditorAccessInput = { readonly until: string | null };
 export type BlankValue = { readonly name: string; readonly value: string };
 
 export type BlankValues = { readonly values: readonly BlankValue[] };
+
+export type ClockConfirmation = { readonly clock: string };
 
 export type ControlOwnerInput = { readonly revision: number; readonly owner: OwnerInput | null };
 

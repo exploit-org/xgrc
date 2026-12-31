@@ -6,6 +6,7 @@ import { useResource } from '../../util/useResource.ts';
 import { WaitingBox } from '../approval/WaitingBox.tsx';
 import { Answer } from '../common/Answer.tsx';
 import { Section } from '../common/PageTop.tsx';
+import { ClockBox } from './ClockBox.tsx';
 import { DutyRules } from './DutyRules.tsx';
 import { Holds } from './Holds.tsx';
 import { LevelRules } from './LevelRules.tsx';
@@ -20,6 +21,7 @@ export function RulesTab() {
 
   return (
     <>
+      {keeping.data && <ClockBox doubt={keeping.data.clock} mayConfirm={lead} />}
       <Answer state={rules}>
         {(current) => (
           <>

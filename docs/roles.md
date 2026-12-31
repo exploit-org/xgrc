@@ -150,6 +150,7 @@ has left, nobody can, until there is another one.
 | Keep content longer, or put it on hold | Lead | Nobody |
 | Keep content for less time, end a hold, or delete a file or text on request | Lead | Approver |
 | Delete the name of somebody who left | Lead | Approver |
+| Confirm the date of the server, so that it deletes old content again | Lead | Nobody |
 | **Rules of the company** | | |
 | Change the method. After the first one, shorter times to repair don't need an approver | Lead | Approver |
 | Add a notification duty or make it shorter | Lead | Nobody |

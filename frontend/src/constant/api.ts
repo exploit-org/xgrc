@@ -51,6 +51,7 @@ export const API = {
   incidentRules: '/v1/incident-rules',
   incidentStatements: '/v1/incident-statements',
   retention: '/v1/retention',
+  retentionClock: '/v1/retention/clock',
   accessReviews: '/v1/access-reviews',
   holds: '/v1/holds',
   access: '/v1/access',

@@ -40,6 +40,19 @@ not law.
 The server deletes content when its time is over. It keeps it longer while a record or an audit period needs it. An audit period needs it until 12 months
 after its end.
 
+### Wrong clock on the server
+
+A clock that jumps ahead would make everything look too old. So the server deletes nothing on its own when more than 30 days have passed since it last checked its
+clock. **Home** then shows **Check the clock of the server** to the lead.
+
+- **The date is wrong:** correct the clock. The server then goes on by itself.
+- **The date is right,** such as after the server was off: confirm it under **Incidents > Rules**. The server then deletes everything whose time is over.
+
+The server also deletes nothing on its own while a record in the ledger is later than the clock. Nobody can change such a record. If a wrong clock wrote it, restore
+a backup from before that.
+
+### Put content on hold
+
 **Put on hold** stops the deletion, such as during a dispute. A hold can be for one incident or for everything. An approver confirms its end.
 
 ## Delete something earlier
