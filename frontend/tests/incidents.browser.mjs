@@ -1,11 +1,11 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { startBrowser } from './support/browser.mjs';
+import { COMMAND, startBrowser } from './support/browser.mjs';
 import { assertClean, become, change, choose, confirmAll, fact, fill, line, openLine, press, read, send, siteWith, text, title } from './support/page-checks.mjs';
 
 const TIMEOUT = { timeout: 120_000 };
 const PHONE = { width: 390, height: 844 };
-const [TAB, ENTER, COMMAND] = ['\uE004', '\uE007', '\uE03D'];
+const [TAB, ENTER] = ['\uE004', '\uE007'];
 const OPEN = '/incidents/inc-3';
 const RULES = '/incidents?tab=rules';
 /** One white square, as a program for screenshots makes it. */

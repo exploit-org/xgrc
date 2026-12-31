@@ -55,6 +55,21 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      # Only bubblewrap may create user namespaces. For every other program, the protection of Ubuntu stays on.
+      - name: Set up the sandbox for the build of the web app
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --quiet --no-install-recommends bubblewrap
+          sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          sudo apparmor_parser --replace /etc/apparmor.d/bwrap
+          bwrap --unshare-all --ro-bind / / true
+
       - name: Run the tests
         run: ./gradlew ${{ matrix.tasks }} --no-daemon --continue --max-workers=2 --console=plain
 

@@ -48,7 +48,7 @@ XGRC_BACKEND_URL=http://127.0.0.1:8080 npm run dev
 | `npm run build` | Builds `dist` in a sandbox and checks it in Firefox. At most three browsers run at once. A browser that answers nothing any more fails its tests at once, and the run ends by itself |
 | `npm run generate:api` | Writes `src/model/api.gen.ts` from `openapi.yaml`. Run it after each change of the contract |
 
-The build needs Firefox. Set `FIREFOX_BIN` if it is in an unusual place. It uses `sandbox-exec` on macOS and `bubblewrap` on Linux. `dist` changes only after every check has passed.
+The build needs Firefox. Set `FIREFOX_BIN` if it is in an unusual place. It uses `sandbox-exec` on macOS and `bubblewrap` on Linux. Ubuntu 24.04 refuses the namespaces of `bubblewrap` until it has a profile for AppArmor. The step for the sandbox in `.github/workflows/tests.yml` shows one. `dist` changes only after every check has passed.
 
 The build stops when:
 

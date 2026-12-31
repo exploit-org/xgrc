@@ -27,7 +27,10 @@ const PREFERENCES = {
   'network.connectivity-service.enabled': false,
   'network.proxy.type': 0,
   'services.settings.server': 'data:,',
-  'toolkit.telemetry.enabled': false
+  'toolkit.telemetry.enabled': false,
+  // A server has no mouse, and then the pages behave as on a phone. 2 is a fine pointer, and 4 can hover.
+  'ui.allPointerCapabilities': 6,
+  'ui.primaryPointerCapabilities': 6
 };
 const LISTENING = /WebDriver BiDi listening on (ws:\/\/127\.0\.0\.1:\d+)/;
 const RECORD_VIOLATIONS = `() => {
@@ -38,6 +41,8 @@ const RECORD_VIOLATIONS = `() => {
 const POLICY_MESSAGE = 'Content-Security-Policy:';
 const START_DEADLINE_MS = 30_000;
 const COMMAND_DEADLINE_MS = 15_000;
+/** The key for shortcuts: Command on macOS, and Control everywhere else. */
+export const COMMAND = process.platform === 'darwin' ? '\uE03D' : '\uE009';
 /** Firefox answers this at once, also while a script of a page still runs. */
 const ALIVE_DEADLINE_MS = 5_000;
 const CONDITION_DEADLINE_MS = 10_000;
