@@ -5,6 +5,7 @@ import { array } from '../../util/schema.ts';
 import { changesToShow, inOrder, isQuestion, lacksReason, sharesOf, takerOf } from '../../util/proposal.ts';
 import { asSentence } from '../../util/sentence.ts';
 import { useResource } from '../../util/useResource.ts';
+import { Answer } from '../common/Answer.tsx';
 import { useFieldWords } from '../common/FieldWords.ts';
 import { TargetLink } from '../common/TargetLink.tsx';
 import { Scopes } from '../source/Admission.tsx';
@@ -65,9 +66,23 @@ export function ProposalItems({ items, limit = Infinity, named = true }: Proposa
 
 /** What a new source reads, and above all what it could not. */
 function ReadBySource({ id }: { readonly id: string }) {
-  const source = useResource(API.sources, SOURCES).data?.find((item) => item.id === id);
+  return (
+    <Answer state={useResource(API.sources, SOURCES)}>
+      {(sources) => {
+        const source = sources.find((item) => item.id === id);
 
-  return source ? <Scopes source={source} /> : null;
+        return source && <Scopes source={source} />;
+      }}
+    </Answer>
+  );
+}
+
+/** What a source reads comes with an answer of its own. Nobody can say yes before it is on the screen. */
+export function useIsShown(items: readonly ProposalItem[]): boolean {
+  const hasSource = items.some(({ kind }) => kind === 'SOURCE_ADMISSION');
+  const sources = useResource(hasSource ? API.sources : null, SOURCES);
+
+  return !hasSource || sources.data !== null;
 }
 
 function Changes({ changes }: { readonly changes: readonly FieldChange[] }) {

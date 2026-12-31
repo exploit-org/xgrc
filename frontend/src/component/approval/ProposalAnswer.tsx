@@ -16,10 +16,12 @@ type AnswerProps = {
   readonly proposal: ProposalView;
   /** All changes have been on the screen. Before that nobody can say yes. */
   readonly seen: boolean;
+  /** False for the moment in which a part of the changes is still on its way. */
+  readonly loaded: boolean;
 };
 
 /** Yes, no, or take it back. Whoever can do nothing reads who can. */
-export function Answer({ proposal, seen }: AnswerProps) {
+export function Answer({ proposal, seen, loaded }: AnswerProps) {
   const words = text.approvals;
   const { id, author, mine, mayConfirm, ownOnly, outdated, confirmers, missingRole } = proposal;
   const [open, setOpen] = useState<'refuse' | 'own' | null>(null);
@@ -45,7 +47,7 @@ export function Answer({ proposal, seen }: AnswerProps) {
       )}
       <div class="buttons">
         {mayConfirm && !outdated && (
-          <button type="button" class={ownOnly ? 'button' : 'button button-main'} disabled={!seen || action.busy} onClick={() => (ownOnly ? setOpen('own') : void action.run(() => answer({ confirmed: true, comment: null, ownReason: null })))}>
+          <button type="button" class={ownOnly ? 'button' : 'button button-main'} disabled={!seen || !loaded || action.busy} onClick={() => (ownOnly ? setOpen('own') : void action.run(() => answer({ confirmed: true, comment: null, ownReason: null })))}>
             {ownOnly ? words.ownConfirm : words.confirm}
           </button>
         )}

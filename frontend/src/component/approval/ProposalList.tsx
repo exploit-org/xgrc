@@ -10,7 +10,7 @@ import { BusyLabel } from '../common/BusyLabel.tsx';
 import { Box } from '../common/PageTop.tsx';
 import { FormFailure } from '../form/Form.tsx';
 import { ProposalCard } from './ProposalCard.tsx';
-import { ProposalItems } from './ProposalItems.tsx';
+import { ProposalItems, useIsShown } from './ProposalItems.tsx';
 
 const LEAST_TOGETHER = 2;
 
@@ -89,6 +89,7 @@ type TogetherProps = { readonly proposals: readonly ProposalView[]; onDone(faile
 /** Every chosen change once more, whole, and one yes for all of them. */
 function Together({ proposals, onDone, onClose }: TogetherProps) {
   const words = text.approvals;
+  const loaded = useIsShown(proposals.flatMap(({ items }) => items));
   const action = useAction();
   const confirm = () =>
     action.run(async () => {
@@ -111,7 +112,7 @@ function Together({ proposals, onDone, onClose }: TogetherProps) {
         ))}
       </ol>
       <div class="buttons">
-        <button type="button" class="button button-main" disabled={action.busy} onClick={() => void confirm()}>
+        <button type="button" class="button button-main" disabled={!loaded || action.busy} onClick={() => void confirm()}>
           <BusyLabel busy={action.busy} idle={words.confirmAll(proposals.length)} active={text.common.saving} />
         </button>
         <button type="button" class="button" disabled={action.busy} onClick={onClose}>

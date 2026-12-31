@@ -118,7 +118,13 @@ export const send = (page, method, path, body) =>
 
 /** A card about something that waits, by the name of the thing. */
 export const card = (name) => `[...document.querySelectorAll('.page .proposal')].find((item) => item.textContent.includes(${JSON.stringify(name)}))`;
-export const pressIn = (page, name, button) => page.evaluate(`([...${card(name)}.querySelectorAll('button')].find((item) => item.textContent.trim() === ${JSON.stringify(button)}).click(), true)`);
+/** Nobody can press a button before it works, so this waits like a person. */
+export async function pressIn(page, name, button) {
+  const element = `[...(${card(name)}?.querySelectorAll('button') ?? [])].find((item) => item.textContent.trim() === ${JSON.stringify(button)} && !item.disabled)`;
+
+  await page.until(`!!${element}`);
+  await page.evaluate(`(${element}.click(), true)`);
+}
 export const menu = `[...document.querySelectorAll('.nav-link:not(.nav-more) span:not([class])')].map((item) => item.textContent).join()`;
 /** Writes the reason that the open form of a card asks for, and sends it. */
 export const giveReason = async (page, label, reason) => {

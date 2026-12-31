@@ -8,7 +8,7 @@ import { useRoute } from '../../util/useRoute.ts';
 import { Avatar } from '../common/Avatar.tsx';
 import { Ago } from '../common/Names.tsx';
 import { Answer } from './ProposalAnswer.tsx';
-import { ProposalItems } from './ProposalItems.tsx';
+import { ProposalItems, useIsShown } from './ProposalItems.tsx';
 
 /** The filter in the address that names one proposal. */
 const MARKED = 'proposal';
@@ -27,6 +27,7 @@ export function ProposalCard({ proposal, named, choice }: ProposalCardProps) {
   const marked = useRoute(router()).filters[MARKED] === proposal.id;
   // Whoever comes from a chat wants to answer this one and not to look for it.
   const [all, setAll] = useState(marked);
+  const loaded = useIsShown(proposal.items);
   const weight = weightOf(proposal);
   const shown = sharesOf(proposal, FIRST_CHANGES).reduce((sum, share) => sum + share, 0);
   const hidden = all ? 0 : countChanges(proposal) - shown;
@@ -54,7 +55,7 @@ export function ProposalCard({ proposal, named, choice }: ProposalCardProps) {
           {isQuestion(proposal) ? words.showDetails(hidden) : words.showAll(hidden)}
         </button>
       )}
-      <Answer proposal={proposal} seen={hidden === 0} />
+      <Answer proposal={proposal} seen={hidden === 0} loaded={loaded} />
     </article>
   );
 }

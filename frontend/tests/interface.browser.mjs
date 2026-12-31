@@ -571,11 +571,30 @@ test('an administrator sees sources and nothing else, and a new source counts on
   assert.equal(source.state, 'PROPOSED');
 
   await become(page, 'anna', origin, '/approvals');
-  await page.until(`!!${card('AWS aws-backups')}`);
+  await page.until(`${card('AWS aws-backups')}?.textContent.includes('Reads AWS account')`);
   assert.match(await page.evaluate(`${card('AWS aws-backups')}.textContent`), /New sourceAWS aws-backupsIts evidence counts from now on\.Reads AWS account 915038201144 \(eu-west-1\) and AWS account 700214558102 \(global services, eu-west-1\)\.Incomplete:AWS account 700214558102 \(global services\)\. The list of all resources is not set up, so assets may be missing\. Set XGRC_AWS_VIEW_ARN/);
   await pressIn(page, `GitHub ${source.id}`, 'Approve');
   await page.until(`!${card(`GitHub ${source.id}`)}`);
   assert.equal((await read(page, '/v1/sources')).at(-1).state, 'COUNTS');
+  await assertClean(page, origin);
+});
+
+test('nobody can approve a source before the page shows what it reads', TIMEOUT, async (t) => {
+  let answer;
+  const held = new Promise((resolve) => (answer = resolve));
+  let isHeld = false;
+  const { page, origin } = await site(t, '/', 'company', DESKTOP, ({ url }) => (isHeld && url === '/v1/sources' ? held : undefined));
+  const approve = `[...(${card('AWS aws-backups')}?.querySelectorAll('button') ?? [])].find((item) => item.textContent.trim() === 'Approve')`;
+
+  isHeld = true;
+  await become(page, 'anna', origin, '/approvals');
+  await page.until(`!!${approve}`);
+  assert.equal(await page.evaluate(`${approve}.disabled`), true);
+  assert.equal(await page.evaluate(`${card('AWS aws-backups')}.textContent.includes('Incomplete')`), false);
+
+  answer();
+  await page.until(`!${approve}.disabled`);
+  assert.equal(await page.evaluate(`${card('AWS aws-backups')}.textContent.includes('Incomplete')`), true, 'The warning is there first');
   await assertClean(page, origin);
 });
 
