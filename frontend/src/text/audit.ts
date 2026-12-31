@@ -25,7 +25,8 @@ export const auditText = {
     excludedCount: 'excluded',
     none: 'No controls yet.',
     calm: 'No gaps.',
-    onlyWaiting: 'Nothing is broken. Some controls are unknown.',
+    onlyWaiting: 'Some required controls are unknown.',
+    noneRequired: 'No required control yet.',
     exclude: 'Exclude requirement',
     excludeWhy: (id: string) => `Reason for excluding ${id}`,
     excludeHint: 'We have no office, everybody works from home',
@@ -77,7 +78,7 @@ export const auditText = {
     title: 'Due dates',
     days: 'days',
     whole: 'Enter whole days from 0 to 365',
-    order: 'Something more dangerous can’t have more days'
+    order: 'A higher severity can’t have more days'
   },
   control: {
     crumb: 'Control',
@@ -101,6 +102,7 @@ export const auditText = {
     policyStep: { missing: 'Policy missing', write: 'Write policy', read: 'Open', finish: 'Continue editing', answer: 'Answer questions', review: 'Review policy' },
     source: {
       title: 'No evidence yet',
+      partly: 'Not everything is checked',
       problems: { NOT_CONNECTED: 'not connected', NOT_ADMITTED: 'pending approval', SILENT: 'silent', INCOMPLETE: 'incomplete data', NOT_TOLD: 'does not report this' },
       connect: 'Connect'
     },

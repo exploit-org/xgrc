@@ -62,6 +62,7 @@ function machineStep(id: string, { states, sources }: Behind): NextStep {
     return {
       ...EMPTY,
       kind: 'FIX_PLACES',
+      sources: silent(id, sources).filter(({ problem }) => problem === 'INCOMPLETE' || problem === 'SILENT'),
       itemCount: findings.length,
       items: findings.slice(0, MOST_ITEMS).map((finding) => ({
         target: { kind: 'FINDING', id: finding.id },
@@ -79,8 +80,16 @@ function machineStep(id: string, { states, sources }: Behind): NextStep {
 
   if (status === 'PROVEN') return EMPTY;
 
+  const missing = silent(id, sources);
+
+  return missing.length > 0 && status !== 'NOTHING_TO_CHECK' ? { ...EMPTY, kind: 'CONNECT_SOURCE', sources: missing } : { ...EMPTY, kind: 'NOTHING_TO_CHECK' };
+}
+
+/** Sources that are not there or do not answer in full. */
+function silent(id: string, sources: Behind['sources']): NextStep['sources'] {
   const kinds = [...new Set(controlOf(id).checks.map(({ fact }) => fact.split('.')[0]))].flatMap((name) => KINDS.filter((kind) => kind === name));
-  const missing = kinds.flatMap((kind): NextStep['sources'] => {
+
+  return kinds.flatMap((kind): NextStep['sources'] => {
     const known = sources.filter((source) => source.kind === kind);
 
     if (known.length === 0 && ALTERNATIVES.some((kinds) => kinds.includes(kind) && sources.some((source) => kinds.includes(source.kind)))) return [];
@@ -93,6 +102,4 @@ function machineStep(id: string, { states, sources }: Behind): NextStep {
       return source.gaps.length > 0 ? [{ kind, kindName: productOf(kind), sourceId: source.id, problem: 'INCOMPLETE' as const }] : [];
     });
   });
-
-  return missing.length > 0 && status !== 'NOTHING_TO_CHECK' ? { ...EMPTY, kind: 'CONNECT_SOURCE', sources: missing } : { ...EMPTY, kind: 'NOTHING_TO_CHECK' };
 }

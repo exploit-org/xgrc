@@ -8,14 +8,16 @@ import { itemPath } from '../../util/path.ts';
 import { fieldsOf, nameOfField, valueOfField } from '../../util/rules.ts';
 import { useAction } from '../../util/useAction.ts';
 import { Ago } from '../common/Names.tsx';
+import { Mark } from '../common/Square.tsx';
 import { FormFailure } from '../form/Form.tsx';
 
-type OfferedCardProps = { readonly version: OfferedRules; readonly rules: ApplicationRules };
+type OfferedCardProps = { readonly version: OfferedRules; readonly rules: ApplicationRules; readonly strangers: readonly string[] };
 
 /** One version of the rules: what gets weaker, everything else, what people could paste, and the answer. */
-export function OfferedCard({ version, rules }: OfferedCardProps) {
+export function OfferedCard({ version, rules, strangers }: OfferedCardProps) {
   const words = text.applications;
   const { sources, receivedAt, changes, instructions, digest } = version;
+  const unknown = sources.filter((source) => strangers.includes(source));
   const weaker = changes.filter((change) => change.weaker);
   const others = changes.filter((change) => !change.weaker);
 
@@ -29,6 +31,11 @@ export function OfferedCard({ version, rules }: OfferedCardProps) {
       <p class="weight" data-weaker={weaker.length > 0 || undefined}>
         {rules.unusable !== null ? words.cannotCompare : !rules.inUse ? words.first : weaker.length > 0 ? words.weaker(weaker.length) : words.notWeaker}
       </p>
+      {unknown.length > 0 && (
+        <p class="care">
+          <Mark color="wait" /> {words.fromStranger(unknown)}
+        </p>
+      )}
       {rules.inUse && changes.length === 0 && instructions.length === 0 && <p>{words.onlyComments}</p>}
       <Changes changes={weaker} />
       <Changes changes={others} />
@@ -105,7 +112,7 @@ function Instruction({ instruction: { change, title, repairs, name, language, wh
 }
 
 /** The digest is in the address, so nobody agrees to a file that they did not see. */
-function Decision({ version: { digest, state }, rules: { kind, revision, mayDecide, approvers, missingRole, onServer } }: OfferedCardProps) {
+function Decision({ version: { digest, state }, rules: { kind, revision, mayDecide, approvers, missingRole, onServer } }: Omit<OfferedCardProps, 'strangers'>) {
   const words = text.applications;
   const action = useAction();
   const answer = (agreed: boolean) =>

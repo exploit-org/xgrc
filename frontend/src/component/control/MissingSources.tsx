@@ -6,15 +6,15 @@ import { pathOf } from '../../util/route.ts';
 import { Link } from '../common/Link.tsx';
 import { SourceName } from '../common/Names.tsx';
 
-/** Nobody can say whether it works, because no source sees it. */
-export function MissingSources({ sources }: { readonly sources: NextStep['sources'] }) {
+/** Nobody can say whether it works, or only for a part, because a source does not answer. */
+export function MissingSources({ sources, partly = false }: { readonly sources: NextStep['sources']; readonly partly?: boolean }) {
   const words = text.control.source;
   const administrator = useHasRole('ADMINISTRATOR');
 
   return (
     <>
       <p>
-        <b>{words.title}</b>
+        <b>{partly ? words.partly : words.title}</b>
       </p>
       <ul class="plain step-sources">
         {sources.map(({ kind, kindName, sourceId, problem }) => (
@@ -29,7 +29,7 @@ export function MissingSources({ sources }: { readonly sources: NextStep['source
           </li>
         ))}
       </ul>
-      {!administrator && <p class="dim">{text.sources.forAdministrator}</p>}
+      {!administrator && !partly && <p class="dim">{text.sources.forAdministrator}</p>}
     </>
   );
 }

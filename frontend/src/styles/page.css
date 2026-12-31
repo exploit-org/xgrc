@@ -116,7 +116,7 @@
   margin-top: 14px;
 }
 
-.box .button:not(.button-main),
+.box .button:not(.button-main, .command > *),
 .box .options span,
 .box .field input {
   background: #fff;
@@ -126,7 +126,7 @@
   background: var(--ink);
 }
 
-.box .button:not(.button-main):hover:enabled,
+.box .button:not(.button-main, .command > *):hover:enabled,
 .box a.button:hover:not(.button-main) {
   background: var(--soft-hover);
 }
@@ -393,6 +393,10 @@ details[open] > summary::before {
 
 .box + .facts {
   margin-top: 18px;
+}
+
+.section + .facts {
+  margin-top: 30px;
 }
 
 .guide h3,

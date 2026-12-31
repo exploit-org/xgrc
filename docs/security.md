@@ -27,7 +27,8 @@ One installation serves one company.
 
 The server connects only to PostgreSQL, your identity provider, and the timestamp authority if
 you set one. A collector takes its settings from its own environment and files. The answer of the
-server to a collector is a receipt or an error, and nothing in it changes what the collector does.
+server to a collector is a receipt or an error. For an application, it also says whether its rules are approved, and the
+collector then reads again sooner. Nothing in it changes what the collector reads.
 
 ### Collectors
 
@@ -44,7 +45,7 @@ An [application](../deploy/app/README.md) says itself what it has, and it brings
 only after an approver has read them, so the application can't make its own check weaker without anybody noticing. It can
 still lie about what it has.
 
-The rules are a file of a stranger. The server takes it only from a connected source. It keeps the last file of each
+The rules come from outside the control of your company. The server takes it only from a connected source. It keeps the last file of each
 source and checks one file at a time. It refuses:
 
 - names that XGRC uses itself
@@ -104,7 +105,7 @@ fact in the name of one. An auditor sees a source with another key when they com
 
 ### An AI program
 
-A text of a stranger can bring an AI to do something that the person didn't ask for. Somebody who steals its token can do
+A text of a stranger can make an AI do something that the person didn't ask for. Somebody who steals its token can do
 the same for up to one hour. Both can read what the person can read, and do ordinary work in this name. They can't approve
 anything, accept a risk, change who has access, or upload a file. A change that makes protection weaker waits for a second
 person. The ledger marks each record that came this way.

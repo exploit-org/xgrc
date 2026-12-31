@@ -6,9 +6,9 @@ export const aiText = {
     title: 'Connect your AI',
     nav: 'Connect your AI',
     /** What people get. */
-    lead: 'Ask what is on you, repair findings, and map controls in a chat.',
+    lead: 'Ask what you have to do, fix findings, and map controls in a chat.',
     closed: 'Off',
-    closedText: 'Nobody works through an AI.',
+    closedText: 'AI programs can’t use XGRC.',
     askAdministrator: 'An administrator can turn it on.',
     setting: 'Access for AI',
     clients: 'Client IDs',
@@ -24,7 +24,7 @@ export const aiText = {
     client: 'Client ID',
     address: 'Address',
     signIn: 'Sign in with the company account when the program asks.',
-    tryIt: 'Then ask: “What is on me in XGRC?”',
+    tryIt: 'Then ask: “What do I have to do in XGRC?”',
     limits: 'Rights and data',
     rights: 'The AI has your rights. Approvals, accepted risks and other personal decisions stay on the screen.',
     data: 'Everything that the AI reads goes to the provider of the AI. A local model keeps it in the company.'

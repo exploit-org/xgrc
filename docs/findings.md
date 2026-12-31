@@ -41,7 +41,7 @@ Each check has a severity, and the severity gives the time to repair:
 | Medium | 14 |
 | Low | 30 |
 
-Change them under **Controls > Due dates**. Something more dangerous can't have more days. The first change needs
+Change them under **Controls > Due dates**. A higher severity can't have more days. The first change needs
 an approver. After that, only longer times need one.
 
 ### More time

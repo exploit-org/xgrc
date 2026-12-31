@@ -27,7 +27,7 @@ export function RequirementPage({ frameworkId, id }: { readonly frameworkId: str
 function Requirement({ detail }: { readonly detail: RequirementDetail }) {
   const words = text.requirement;
   const lead = useLead();
-  const { frameworkId, frameworkName, requirement, excludable, findings, risks } = detail;
+  const { frameworkId, frameworkName, requirement, excludable, risks } = detail;
   const [excluding, setExcluding] = useState(false);
   // A second proposal about the same scope would replace the first one.
   const busy = useResource(excludable ? itemPath(API.scopes, frameworkId) : null, scope).data?.waiting ?? null;
@@ -41,7 +41,7 @@ function Requirement({ detail }: { readonly detail: RequirementDetail }) {
       {detail.waiting.map((waiting) => (
         <WaitingBox key={waiting.id} waiting={waiting} named />
       ))}
-      {excluded ? <Excluded detail={detail} busy={busy !== null} /> : <InTheWay findings={findings} status={requirement.status} />}
+      {excluded ? <Excluded detail={detail} busy={busy !== null} /> : <InTheWay detail={detail} />}
       <RequirementControls detail={detail} />
       {excluding && (
         <Box>
@@ -70,7 +70,7 @@ function Requirement({ detail }: { readonly detail: RequirementDetail }) {
   );
 }
 
-function InTheWay({ findings, status }: { readonly findings: RequirementDetail['findings']; readonly status: RequirementDetail['requirement']['status'] }) {
+function InTheWay({ detail: { findings, links, requirement: { status } } }: { readonly detail: RequirementDetail }) {
   const words = text.requirement;
 
   if (findings.length > 0)
@@ -83,7 +83,7 @@ function InTheWay({ findings, status }: { readonly findings: RequirementDetail['
       </Box>
     );
 
-  return <p class="dim">{status === 'PROVEN' ? words.calm : status === 'BROKEN' ? text.status.BROKEN : words.onlyWaiting}</p>;
+  return <p class="dim">{status === 'PROVEN' ? words.calm : status === 'BROKEN' ? text.status.BROKEN : links.some(({ needed }) => needed) ? words.onlyWaiting : words.noneRequired}</p>;
 }
 
 function Excluded({ detail: { frameworkId, requirement }, busy }: { readonly detail: RequirementDetail; readonly busy: boolean }) {

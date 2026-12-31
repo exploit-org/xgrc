@@ -31,6 +31,11 @@ export function NextStepBox({ control }: { readonly control: ControlDetail }) {
   return (
     <section class="next-step" aria-label={text.control.nextStep}>
       <Box tone={toneOf(control)}>{contents[step.kind]()}</Box>
+      {step.kind !== 'CONNECT_SOURCE' && step.sources.length > 0 && (
+        <Box tone="ask">
+          <MissingSources sources={step.sources} partly />
+        </Box>
+      )}
     </section>
   );
 }

@@ -35,6 +35,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
   const office = useOffice();
   const lead = useLead();
   const own = useResource(API.sources, SOURCES).data?.filter((source) => source.kind === kind);
+  const strangers = inUse ? (own ?? []).filter(({ state }) => state === 'WAITING' || state === 'PROPOSED').map(({ id }) => id) : [];
   const waiting = offered.filter(({ state }) => state === 'WAITING');
   const others = offered.filter(({ state }) => state !== 'WAITING');
   const isEmpty = !inUse && offered.length === 0 && problems.length === 0 && !onServer;
@@ -68,7 +69,7 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
         </Box>
       ))}
       {isEmpty && <p class="empty">{words.empty}</p>}
-      {mayDecide && <Waiting versions={waiting} rules={rules} />}
+      {mayDecide && <Waiting versions={waiting} rules={rules} strangers={strangers} />}
       {own && <Things sources={own} />}
       {own?.map((source) => (
         <SourceGaps key={source.id} source={source} />
@@ -76,22 +77,25 @@ function Rules({ rules }: { readonly rules: ApplicationRules }) {
       <Controls controls={controls} />
       {inUse && lead && <UnlinkedNote application={kind} />}
       {own && <Sources kind={kind} own={own} />}
-      {!mayDecide && <Waiting versions={waiting} rules={rules} />}
-      {others.length > 0 && <Others versions={others} rules={rules} />}
+      {!mayDecide && <Waiting versions={waiting} rules={rules} strangers={strangers} />}
+      {others.length > 0 && <Others versions={others} rules={rules} strangers={strangers} />}
       {decisions.length > 0 && <Decisions decisions={decisions} inUse={onServer ? null : inUse} />}
     </>
   );
 }
 
+/** @property strangers sources of the application that nobody has approved, although its rules are in use */
+type VersionsProps = { readonly versions: readonly OfferedRules[]; readonly rules: ApplicationRules; readonly strangers: readonly string[] };
+
 /** It stands first only for somebody who can answer. */
-function Waiting({ versions, rules }: { readonly versions: readonly OfferedRules[]; readonly rules: ApplicationRules }) {
+function Waiting({ versions, rules, strangers }: VersionsProps) {
   if (versions.length === 0) return null;
 
   return (
     <Section title={text.applications.newRules}>
       <div class="proposals">
         {versions.map((version) => (
-          <OfferedCard key={version.digest} version={version} rules={rules} />
+          <OfferedCard key={version.digest} version={version} rules={rules} strangers={strangers} />
         ))}
       </div>
     </Section>
@@ -144,14 +148,14 @@ function Sources({ kind, own }: { readonly kind: string; readonly own: readonly 
 }
 
 /** Nobody is asked about these again. An application that went back to an earlier version still needs a way to use it. */
-function Others({ versions, rules }: { readonly versions: readonly OfferedRules[]; readonly rules: ApplicationRules }) {
+function Others({ versions, rules, strangers }: VersionsProps) {
   const words = text.applications;
 
   return (
     <Section title={words.others}>
       {versions.map((version) => (
         <More key={version.digest} title={`${words.states[version.state]}, ${version.sources.join(', ')}`}>
-          <OfferedCard version={version} rules={rules} />
+          <OfferedCard version={version} rules={rules} strangers={strangers} />
         </More>
       ))}
     </Section>

@@ -517,7 +517,7 @@ test('an auditor without access sees one sentence, and after the lead has opened
 
     const buttons = await page.evaluate(`[...document.querySelectorAll('.page :is(.button, .fact button, input[type=checkbox]):not(:disabled)')].map((item) => item.textContent.trim())`);
 
-    assert.deepEqual(buttons.filter((name) => !/^(?:Employee view|PDF|People|Access|Open the table|Copy)$/.test(name)), [], path);
+    assert.deepEqual(buttons.filter((name) => !/^(?:Employee view|PDF|People|Access|Open the table|Open Company sign-in|Copy)$/.test(name)), [], path);
   }
 
   await assertClean(page, origin);
@@ -597,7 +597,7 @@ test('an application is connected from the screen, and its sign-in changes the s
   await page.until(`${text('.command')}.includes('/etc/xgrc-crm-2:/etc/xgrc')`);
   await fill(page, { 'Source name': 'crm-eu' });
   await page.until(`${text('.command')}.includes('--name xgrc-collector-crm-eu ')`);
-  assert.match(await page.evaluate(text('.steps')), /create an account for a program[\s\S]*\/etc\/xgrc-crm-eu\/secret/);
+  assert.match(await page.evaluate(text('.steps')), /create a client for a program[\s\S]*\/etc\/xgrc-crm-eu\/secret/);
   await choose(page, { 'Sign in to the application with': 'a token of the application' });
   await page.until(`${text('.steps')}.includes('Save it as /etc/xgrc-crm-eu/token')`);
   await press(page, 'Download invite.txt');
@@ -773,6 +773,28 @@ test('suggestions change nothing before a person marks them, and then they wait 
   await page.until(`${text('.requirement-links')}.includes('A.8.5') && ${text('.requirement-links')}.includes('CC6.6')`);
   await go(page, '/requirements/iso27001/A.8.5');
   await page.until(`${text('.page')}.includes('(NIST SP 800-53)')`);
+  await assertClean(page, origin);
+});
+
+test('a broken control names the source that did not answer in full, and its command can be copied', TIMEOUT, async (t) => {
+  const { page, origin } = await site(t, '/controls/access.mfa');
+  const boxes = `[...document.querySelectorAll('.next-step > .box')].map((box) => box.textContent)`;
+
+  await page.until(`${boxes}.length === 2`);
+
+  const [, unread] = await page.evaluate(boxes);
+
+  assert.match(unread, /^Not everything is checked.*keycloak incomplete data/);
+  assert.doesNotMatch(unread, /aws-backups/, 'It does not count yet, so nothing of it is missing');
+
+  await go(page, '/controls/data.no-public-exposure');
+  await page.until(`!!document.querySelector('.box .command .button')`);
+  assert.equal(await page.evaluate(`${boxes}.length`), 1);
+
+  const [ground, ink] = await page.evaluate(`(({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('.box .command .button')))`);
+
+  assert.equal(ink, 'rgb(255, 255, 255)');
+  assert.notEqual(ground, 'rgb(255, 255, 255)', 'White on white says nothing');
   await assertClean(page, origin);
 });
 

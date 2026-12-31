@@ -311,7 +311,7 @@ test('fewer days count at once, more of them ask why and wait for a second perso
   await page.until(`document.querySelectorAll('.due-days input').length === 4`);
   await days('high', 40);
   await press(page, 'Save');
-  await page.until(`${text('.page form')}.includes('Something more dangerous can’t have more days')`);
+  await page.until(`${text('.page form')}.includes('A higher severity can’t have more days')`);
   await days('high', 5);
   await press(page, 'Save');
   await page.until(`fetch('/v1/method').then((answer) => answer.json()).then(({ dueDays, waiting }) => dueDays.high === 5 && waiting === null)`);

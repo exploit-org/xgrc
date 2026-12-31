@@ -77,7 +77,7 @@ export const sourcesText = {
         LIST_KEEPS_CHANGING: 'The list changed during the read, so something may be missing. The next read usually has them',
         READ_TIMEOUT: 'The read took too long. The next read usually works',
         READ_CAPACITY_EXHAUSTED: 'Earlier reads still wait for an answer. Restart the collector if this stays',
-        LIMIT_EXCEEDED: 'There is more than one answer can hold. Use another source for a part of it',
+        LIMIT_EXCEEDED: 'The list is too long for one answer. Split it into parts, or use another source for one part',
         MISSING_FIELD: 'The provider left out a value. The next read usually has it',
         TAGS_NOT_READ: 'The tags of a bucket are not visible. Allow s3:GetBucketTagging in the policy of the bucket',
         VIEW_NOT_CONFIGURED: 'The list of all resources is not set up, so assets may be missing. Set XGRC_AWS_VIEW_ARN',
@@ -104,7 +104,7 @@ export const sourcesText = {
         LIST_CUT_OFF: 'Fleet stopped in the middle of the list. The next read usually works',
         OWNER_UNKNOWN: 'Intune does not know who owns some laptops. Set their ownership to Corporate or Personal',
         RULES_INVALID: 'The application has new rules that cannot be used. Its developer has to correct them',
-        NOT_UTF_8: 'The rules of the application are no readable text. Its developer has to correct them',
+        NOT_UTF_8: 'The rules of the application are not readable text. Its developer has to correct them',
         FIELD_MISSING: 'The application left out a field. Its developer has to add it',
         FIELD_UNEXPECTED: 'The application sent a field that is not in its rules. Its developer has to remove it',
         FIELD_WRONG: 'A field does not fit the rules of the application. Its developer has to correct it',
@@ -112,7 +112,7 @@ export const sourcesText = {
         ID_REPEATED: 'The application gave two things the same ID. Its developer has to correct it',
         FACT_UNEXPECTED: 'The application sent a list that is not in its rules. Its developer has to correct it',
         FACT_MISSING: 'The application left out a list. Its developer has to add it, also when it is empty',
-        MAIN_SCOPE_MISSING: 'The application left out its part main. Its developer has to add it',
+        MAIN_SCOPE_MISSING: 'The application did not send its part “main”. Its developer has to add it',
         TOKEN_INSIDE: 'The answer of the application has the token of the collector in it. Its developer has to correct it',
         SCOPE_REPEATED: 'The application sent one part twice. Its developer has to correct it',
         HOSTNAME_NOT_SET: 'The server has no name of its own. Set one with hostnamectl'
@@ -168,7 +168,7 @@ export const sourcesText = {
       signIn: 'Sign in to the application with',
       ways: { account: 'an account at your identity provider', token: 'a token of the application' },
       before: {
-        account: (directory: string) => ['At your identity provider, create an account for a program', 'In the application, let this client read only the two addresses for XGRC', `Save its secret as ${directory}/secret`],
+        account: (directory: string) => ['At your identity provider, create a client for a program', 'In the application, let this client read only the two addresses for XGRC', `Save its secret as ${directory}/secret`],
         token: (directory: string) => ['In the application, create a token that can read only the two addresses for XGRC', `Save it as ${directory}/token`]
       },
       repeat: 'Let a timer repeat the last command, such as every six hours'
@@ -229,6 +229,7 @@ export const sourcesText = {
     problemNextKept: 'The developer of the application has to correct them. Until then, the earlier rules count, and what the application has is unknown.',
     empty: 'No rules yet. They come with the first run of the collector.',
     from: (sources: readonly string[]) => sources.join(', '),
+    fromStranger: (sources: readonly string[]) => `Nobody has approved the source ${sources.join(', ')} yet. These rules would count for all installations.`,
     first: 'New application',
     weaker: (count: number) => `${plural(count, 'change may lower', 'changes may lower')} protection`,
     notWeaker: 'No change that would lower protection',

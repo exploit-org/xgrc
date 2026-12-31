@@ -35,7 +35,7 @@ test('everybody gets the command for their own program, and only an administrato
     await become(page, 'kaan', origin);
     await page.navigate(`${origin}/ai`);
     await press(page, 'Turn off');
-    await page.until(`${text('main')}.includes('Nobody works through an AI.')`);
+    await page.until(`${text('main')}.includes('AI programs can’t use XGRC.')`);
     await fill(page, { 'Client IDs': 'xgrc-ai xgrc-chat' });
     await press(page, 'Turn on');
     await page.until(`!!document.querySelector('.command') && ${text('.command')}.includes('--client-id xgrc-ai ')`);
