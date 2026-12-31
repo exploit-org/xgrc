@@ -74,8 +74,6 @@ Entra needs a second app registration, because XGRC tells an AI from the screen 
 
 5. Enter the client ID of the second registration in XGRC.
 
-This follows the documentation of Microsoft. Nobody has tried it with a real tenant yet.
-
 ## Programs
 
 Each program signs in with the client ID that XGRC shows. Add the redirect addresses of the programs that your people use:

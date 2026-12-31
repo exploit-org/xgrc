@@ -6,7 +6,7 @@ The server needs PostgreSQL, an OpenID Connect identity provider, and a director
 
 ## Install on one machine
 
-The machine needs Docker with Compose and `openssl`. To build the images, you need the tools from the [README](../README.md#try-it). There are no published images yet.
+The machine needs Docker with Compose and `openssl`. To build the images, you need the tools from the [README](../README.md#try-it).
 
 1. Build the images with `./gradlew images`. To [install on another machine](#install-without-an-internet-connection), copy them as files.
 

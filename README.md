@@ -24,7 +24,8 @@ your resources filled in. The finding closes when the collector sees the repair.
 a lower risk, or anything else that makes it weaker needs the approval of another person. See [Roles and rights](docs/roles.md).
 
 **Audit package.** The package has the ledger, the rules, and the policies. The program
-`xgrc verify` checks every signature and calculates every status again. See
+`xgrc verify` checks every signature and calculates every status again. XGRC doesn't issue
+certificates: an auditor or a certification body does. See
 [Check an audit package](docs/audit.md).
 
 ![The home page with everything that a person has to do](docs/images/home.png)
@@ -41,12 +42,6 @@ a lower risk, or anything else that makes it weaker needs the approval of anothe
   saw the real system.
 
 See [Security model](docs/security.md) for what an attacker gets from each part.
-
-## State of the project
-
-The collectors are tested with emulators and stand-ins, and the one for Keycloak with a real
-Keycloak. None has run on the account of a customer yet. No licensed auditor has looked at
-XGRC. It doesn't issue certificates: an auditor or a certification body does.
 
 ## Try it
 

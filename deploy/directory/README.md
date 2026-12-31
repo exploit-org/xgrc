@@ -4,13 +4,6 @@ Use this page to connect the system that your company signs in with to XGRC. The
 
 Run one collector for each directory. If your company has two, connect both.
 
-| Directory | Tested against |
-| --- | --- |
-| Keycloak | A real Keycloak 26.8.2 in a container |
-| Microsoft Entra | Stand-ins with invented people. **Not yet tested on a real tenant** |
-| Google Workspace | Stand-ins with invented people. **Not yet tested on a real account** |
-| AWS IAM Identity Center | Stand-ins with invented people. **Not yet tested on a real account** |
-
 ## What it reads
 
 | About each account | Values |

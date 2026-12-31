@@ -4,13 +4,7 @@ Use this page to connect the tool that manages your laptops to XGRC. The collect
 
 Run one collector for each tool. If the same laptop is in two tools, XGRC shows it once.
 
-| Tool | Tested against |
-| --- | --- |
-| Fleet | A real Fleet 5.0.1 server in a container, with five simulated laptops and two policies. Labels, long lists, and Fleet 4 only against stand-ins |
-| Microsoft Intune | Stand-ins that follow Microsoft's documentation. **Not yet tested on a real tenant** |
-| Jamf Pro | Stand-ins that follow Jamf's documentation. **Not yet tested on a real server** |
-
-Whether the program of your tool reads a laptop correctly isn't part of these tests.
+The collector takes over what your tool says about a laptop, and doesn't check the laptop itself.
 
 ## What it reads
 

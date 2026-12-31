@@ -2,7 +2,7 @@
 
 This page is for the auditor. With it, you check a package without a network connection and without access to the company's systems.
 
-You need Java 25 and the `xgrc` program, or its container image `xgrc/cli`. Get the program from the XGRC project, not from the company you audit. There is no published release yet, so build it from the source: `./gradlew :cli:installDist` writes it to `cli/build/install/cli/bin`.
+You need Java 25 and the `xgrc` program, or its container image `xgrc/cli`. Get the program from the XGRC project, not from the company you audit. Build it from the source: `./gradlew :cli:installDist` writes it to `cli/build/install/cli/bin`.
 
 1. Ask the company for the key ID of its server and of each source. XGRC shows them under **Frameworks > Audit package**. Use another channel than the one the package came through, such as a call.
 2. If the company uses a timestamp authority, get the root certificate from that authority.
