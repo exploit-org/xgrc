@@ -13,6 +13,9 @@ export function siteWith(browser) {
     const origin = await startSite(t, DIST, scenario, onRequest);
     const page = await browser.open(origin + path, size);
 
+    // A test that has failed says why. A browser that is gone has nothing to close.
+    t.after(() => page.close().catch(() => {}));
+
     await page.until('!!document.querySelector("h1")');
 
     return { page, origin };

@@ -84,7 +84,7 @@ export async function startBrowser() {
   async function open(url, size) {
     const { userContext } = await connection.send('browser.createUserContext', {});
     const { context } = await connection.send('browsingContext.create', { type: 'tab', userContext });
-    const page = new Page(connection, context);
+    const page = new Page(connection, context, userContext);
 
     if (size) await page.resize(size);
 
@@ -113,9 +113,15 @@ async function prepare(connection) {
 }
 
 class Page {
-  constructor(connection, context) {
+  constructor(connection, context, userContext) {
     this.connection = connection;
     this.context = context;
+    this.userContext = userContext;
+  }
+
+  /** Every open page keeps its memory. Seventy of them are more than a small machine has, and then Firefox stops. */
+  async close() {
+    await this.connection.send('browser.removeUserContext', { userContext: this.userContext });
   }
 
   /** Rarely, Firefox opens the page and never says so. A page that really does not open fails the second time too. */
