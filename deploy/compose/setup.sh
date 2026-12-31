@@ -9,12 +9,19 @@ umask 077
 owner="$(id -u):$(id -g)"
 
 mkdir -p keys secrets archive
+# Nobody else on this machine gets into these directories, whatever the files in them allow.
+chmod 700 keys secrets
 
 for name in database-owner-password database-password; do
     if [ ! -e "secrets/$name" ]; then
         openssl rand -hex 32 | tr -d '\n' > "secrets/$name"
     fi
 done
+
+# Inside their containers, the database and Keycloak run as users of their own and have to read these files.
+chmod a+r secrets/database-password
+chmod a+rx create-application-role.sh
+[ ! -e evaluation-realm.json ] || chmod a+r evaluation-realm.json
 
 if [ ! -e secrets/oidc-client-secret ]; then
     openssl rand -hex 32 | tr -d '\n' > secrets/oidc-client-secret

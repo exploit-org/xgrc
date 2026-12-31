@@ -13,7 +13,8 @@ services:
       - ./create-application-role.sh:/docker-entrypoint-initdb.d/create-application-role.sh:ro
     networks: [data]
     healthcheck:
-      test: [CMD, pg_isready, --host=127.0.0.1, --username=xgrc, --dbname=xgrc]
+      # Fails without the database of the server, which pg_isready would not notice.
+      test: [CMD, psql, --host=127.0.0.1, --username=xgrc, --dbname=xgrc, --command=SELECT 1]
       interval: 5s
       timeout: 3s
       retries: 20
