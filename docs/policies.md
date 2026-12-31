@@ -3,7 +3,7 @@
 Use this page to write a policy and to get it approved and read.
 
 Keep all policies of the company in XGRC, not only the ones about security. The built-in catalog has 10 security policies, and together
-they cover all topics that XGRC looks for. No lawyer has reviewed them.
+they cover all topics that XGRC looks for.
 
 ## Write and approve
 

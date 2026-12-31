@@ -29,8 +29,6 @@ Tasks with the same rhythm belong to one meeting. You record a result and proof 
 | Yearly training | 12 months | Training, code of conduct |
 | Independent review | 12 months | Somebody else looks at everything. Only an auditor can record it |
 
-Before you rely on this, ask your auditor whether one meeting for several tasks is fine.
-
 ## Change how often
 
 Doing a task more often needs nobody else. Doing it less often or later, or stopping it, needs an approver.

@@ -34,8 +34,7 @@ them.
 | Files and texts of an incident | 36 months after it closed |
 | Names of people who left | 12 months |
 
-Change this under **Incidents > Rules**, between 12 and 120 months, or never delete. A shorter time needs an approver. These periods are suggestions and
-not law.
+Change this under **Incidents > Rules**, between 12 and 120 months, or never delete. A shorter time needs an approver.
 
 The server deletes content when its time is over. It keeps it longer while a record or an audit period needs it. An audit period needs it until 12 months
 after its end.
