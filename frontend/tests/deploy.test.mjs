@@ -44,7 +44,7 @@ test('the blanks of terraform.tfvars cannot pass by mistake', () => {
 });
 
 test('the commands are the ones of the guides, and none has the code in it', () => {
-  const guides = { github: [/collector-github\.key/, /xgrc-collector-github enroll/], gitlab: [/collector-gitlab\.key/, /xgrc-collector-gitlab enroll/, /--env-file \/etc\/xgrc\/collector-gitlab\.env/], linux: [/org\.exploit\.xgrc\.collector\.linux\.Application enroll/, /xgrc-collector-linux\.timer/, /xgrc-collector-linux\.service/], aws: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], azure: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], gcp: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], oci: [/terraform init/, /terraform apply/, /oci os object put --bucket-name xgrc-collector-invitation --name code --force --file invite\.txt/] };
+  const guides = { github: [/collector-github\.key/, /xgrc-collector-github enroll/], gitlab: [/sudo install -d -o 185 -g 0 -m 700 \/etc\/xgrc/, /xgrc-collector-gitlab enroll/, /--env-file \/etc\/xgrc\/collector-gitlab\.env/], linux: [/org\.exploit\.xgrc\.collector\.linux\.Application enroll/, /xgrc-collector-linux\.timer/, /xgrc-collector-linux\.service/], aws: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], azure: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], gcp: [/TF_VAR_invitation_code/, /terraform init/, /terraform apply/], oci: [/terraform init/, /terraform apply/, /oci os object put --bucket-name xgrc-collector-invitation --name code --force --file invite\.txt/] };
 
   for (const kind of THING_SETUPS) {
     const command = ENROLL_COMMANDS[kind](SERVER).join('\n');
@@ -67,9 +67,10 @@ test('the commands for a sign-in are word for word the ones of the guide, which 
   for (const [setup, provider] of Object.entries(PROVIDERS)) {
     const commands = ENROLL_COMMANDS[setup](SERVER);
 
-    assert.equal(commands.length, 2);
-    assert.match(commands[0], / < invite\.txt$/);
-    for (const command of commands) assert.ok(command.includes(`collector-${provider}`) && guide.includes(command.replaceAll(`collector-${provider}`, 'collector-keycloak')), command);
+    assert.equal(commands.length, 3);
+    assert.ok(guide.includes(commands[0]), 'The program in the container has to write its key');
+    assert.match(commands[1], / < invite\.txt$/);
+    for (const command of commands.slice(1)) assert.ok(command.includes(`collector-${provider}`) && guide.includes(command.replaceAll(`collector-${provider}`, 'collector-keycloak')), command);
   }
 });
 

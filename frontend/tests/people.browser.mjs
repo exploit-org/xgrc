@@ -326,7 +326,7 @@ test('the first person without a sign-in is led to it, and the settings have the
   await press(page, 'Connect');
   await page.until(`${title('Company sign-in')} && document.querySelectorAll('.choice').length === 4`);
   await press(page, 'Microsoft Entra');
-  await page.until(`document.querySelectorAll('.step').length === 4 && ${text('.command')}.includes('collector-entra.key xgrc-collector-directory enroll ${origin}')`);
+  await page.until(`document.querySelectorAll('.step').length === 4 && ${text('.command')}.includes('collector-entra.env xgrc-collector-directory enroll ${origin}')`);
   await press(page, 'Download invite.txt');
   await page.until(`location.search === '?tab=microsoft'`);
   assert.equal((await read(page, '/v1/invitations'))[0].kind, 'directory');

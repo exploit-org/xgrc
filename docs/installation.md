@@ -99,7 +99,7 @@ A source can work and still miss a list, such as the accounts of an application.
 
 - **Assets > Sources**: the source is yellow, with each list and the reason.
 - The page of the application, if it is one.
-- **Home** and **My work**: one line for the source with the next step. It begins with **Complete the data of**. The owner of Technology gets it. It's due in 7 days for a list of accounts, and in 14 days for anything else.
+- **Home** and **My work**: one line for the source with the next step. It begins with **Complete the data of**. The owner of Technology gets it. By default, it's due in 7 days for a list of accounts, and in 14 days for anything else. The [method](risks.md#the-method) sets these days.
 
 XGRC also notices lists without a check, missing lists, and accounts that are older than two days. As long as accounts are unread, the control **Offboarding** is unknown and an access review can't begin.
 
@@ -166,4 +166,4 @@ The Compose file has four more settings: `XGRC_LISTEN` is the address on the mac
 - **Timestamps.** Without a timestamp authority, everything works, and the verifier reports that no outside party confirmed the time.
 - **Database.** Back it up as usual, and keep backups only as long as you need them, because they still have [deleted content](personal-data.md#copies-that-remain). The server connects as a role without superuser rights.
 - **Uploaded documents.** The server reads the text of a PDF or Word file in a separate process. This process gets 256 MB of memory and stops after 20 seconds. It doesn't see any password. Leave 512 MB free next to the server, because uploads can overlap.
-- **Network.** The server needs connections only to PostgreSQL, the identity provider, and the timestamp authority. Block the rest. Collectors use `/v1/enrollment`, `/v1/observations`, `/v1/account-profiles`, and `/v1/device-profiles`. Keep them inside your network or behind a VPN, because anyone who reaches them can keep the server busy.
+- **Network.** The server needs connections only to PostgreSQL, the identity provider, and the timestamp authority. Block the rest. Collectors use `/v1/enrollment`, `/v1/observations`, `/v1/account-profiles`, `/v1/device-profiles`, and `/v1/application-rules`. Keep them inside your network or behind a VPN, because anyone who reaches them can keep the server busy.

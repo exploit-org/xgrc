@@ -183,14 +183,14 @@ XGRC_KEYCLOAK_CLIENT_SECRET_FILE=/etc/xgrc/keycloak-secret
 Create an invitation for a directory in XGRC and save it as `invite.txt`. Then connect the collector:
 
 ```shell
-docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector-keycloak.key \
+sudo docker run --rm -i -v /etc/xgrc:/etc/xgrc --env-file /etc/xgrc/collector-keycloak.env \
   xgrc-collector-directory enroll https://xgrc.example.com < invite.txt
 ```
 
 At the end it prints the key ID of the server. Compare this ID with the one that XGRC shows. Then start the collector:
 
 ```shell
-docker run -d --name xgrc-collector-keycloak --restart unless-stopped \
+sudo docker run -d --name xgrc-collector-keycloak --restart unless-stopped \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -v /etc/xgrc:/etc/xgrc:ro --env-file /etc/xgrc/collector-keycloak.env \
   xgrc-collector-directory

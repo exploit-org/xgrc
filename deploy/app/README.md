@@ -89,7 +89,7 @@ XGRC_APP_CLIENT_SECRET_FILE=/etc/xgrc/secret
 First look at what the collector would send. This works without a server and doesn't send anything:
 
 ```shell
-docker run --rm -v /etc/xgrc-crm:/etc/xgrc:ro --env-file /etc/xgrc-crm/collector.env \
+sudo docker run --rm -v /etc/xgrc-crm:/etc/xgrc:ro --env-file /etc/xgrc-crm/collector.env \
   xgrc-collector-app check
 ```
 
@@ -98,7 +98,7 @@ Then invite the collector. An administrator opens **Assets > Sources > + Source*
 Then connect the collector:
 
 ```shell
-docker run --rm -i -v /etc/xgrc-crm:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector.key \
+sudo docker run --rm -i -v /etc/xgrc-crm:/etc/xgrc --env-file /etc/xgrc-crm/collector.env \
   xgrc-collector-app enroll https://xgrc.example.com < invite.txt
 ```
 
@@ -111,7 +111,7 @@ For a second installation of the same application, open the page of the applicat
 Let a timer start the collector with `once`, such as every six hours. Between two reads, there is no process to break into:
 
 ```shell
-docker run --rm --name xgrc-collector-crm --read-only --tmpfs /tmp --cap-drop ALL \
+sudo docker run --rm --name xgrc-collector-crm --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges -v /etc/xgrc-crm:/etc/xgrc \
   --env-file /etc/xgrc-crm/collector.env xgrc-collector-app once
 ```
@@ -151,5 +151,6 @@ After the first run, an approver [reads the rules](#the-rules-need-an-approver).
 | `MAIN_SCOPE_MISSING`, `SCOPE_REPEATED` | One list of each fact has the scope `main`, and no scope is there twice |
 | `UNEXPECTED_ANSWER` | The answer isn't valid JSON, or it's nested too deeply |
 | `ANSWER_TOO_LARGE`, `LIMIT_EXCEEDED` | Group the things, or [split the list](../../docs/applications.md#the-things) |
-| `READ_TIMEOUT` | The application took longer than three minutes |
+| `HttpTimeoutException` | The application didn't begin its answer within 30 seconds, also not when asked again |
+| `READ_TIMEOUT` | The whole answer took longer than three minutes, with all repetitions |
 | Any other | A code of the application itself, or the type of the failure, such as `ConnectException` |

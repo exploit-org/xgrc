@@ -33,6 +33,7 @@ export const ENROLL_COMMANDS: Readonly<Record<Setup, (server: string) => readonl
   azure: applyModule,
   gcp: applyModule,
   github: (server) => [
+    directoryCommand('/etc/xgrc'),
     `docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector-github.key xgrc-collector-github enroll ${server} < ${INVITATION_FILE}`
   ],
   gitlab: containerCommands('collector-gitlab', 'xgrc-collector-gitlab'),
@@ -64,11 +65,17 @@ function directoryCommands(provider: DirectoryProvider): (server: string) => rea
   return containerCommands(`collector-${provider}`, 'xgrc-collector-directory');
 }
 
+/** The program in our containers. It has to write its key, and Docker reads the settings as the person who calls it. */
+function directoryCommand(path: string): string {
+  return `sudo install -d -o 185 -g 0 -m 700 ${path}`;
+}
+
 /** Enrolls once, and then keeps reading. */
 function containerCommands(name: string, image: string): (server: string) => readonly string[] {
   return (server) => [
-    `docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/${name}.key ${image} enroll ${server} < ${INVITATION_FILE}`,
-    `docker run -d --name xgrc-${name} --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v /etc/xgrc:/etc/xgrc:ro --env-file /etc/xgrc/${name}.env ${image}`
+    directoryCommand('/etc/xgrc'),
+    `sudo docker run --rm -i -v /etc/xgrc:/etc/xgrc --env-file /etc/xgrc/${name}.env ${image} enroll ${server} < ${INVITATION_FILE}`,
+    `sudo docker run -d --name xgrc-${name} --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v /etc/xgrc:/etc/xgrc:ro --env-file /etc/xgrc/${name}.env ${image}`
   ];
 }
 
@@ -180,13 +187,14 @@ export function applicationSettings(sourceId: string, signIn: ApplicationSignIn)
   return { name: 'collector.env', place: applicationDirectory(sourceId), content: () => ['XGRC_KEY_FILE=/etc/xgrc/collector.key', 'XGRC_APP_URL=<https://your-application/v1/xgrc>', ...APPLICATION_SECRETS[signIn], ''].join('\n') };
 }
 
-/** The first command connects it, and the second one reads once. */
+/** The last command reads once. */
 export function applicationCommands(sourceId: string, server: string): readonly string[] {
   const directory = applicationDirectory(sourceId);
 
   return [
-    `docker run --rm -i -v ${directory}:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector.key xgrc-collector-app enroll ${server} < ${INVITATION_FILE}`,
-    `docker run --rm --name xgrc-collector-${sourceId} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v ${directory}:/etc/xgrc --env-file ${directory}/collector.env xgrc-collector-app once`
+    directoryCommand(directory),
+    `sudo docker run --rm -i -v ${directory}:/etc/xgrc --env-file ${directory}/collector.env xgrc-collector-app enroll ${server} < ${INVITATION_FILE}`,
+    `sudo docker run --rm --name xgrc-collector-${sourceId} --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v ${directory}:/etc/xgrc --env-file ${directory}/collector.env xgrc-collector-app once`
   ];
 }
 

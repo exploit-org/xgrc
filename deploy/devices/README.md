@@ -150,14 +150,14 @@ XGRC_FLEET_SCREEN_LOCK_POLICY=12
 Create an invitation for your tool in XGRC and save it as `invite.txt`. Then connect the collector:
 
 ```shell
-docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector-fleet.key \
+sudo docker run --rm -i -v /etc/xgrc:/etc/xgrc --env-file /etc/xgrc/collector-fleet.env \
   xgrc-collector-devices enroll https://xgrc.example.com < invite.txt
 ```
 
 At the end it prints the key ID of the server. Compare this ID with the one that XGRC shows. Then start the collector:
 
 ```shell
-docker run -d --name xgrc-collector-fleet --restart unless-stopped \
+sudo docker run -d --name xgrc-collector-fleet --restart unless-stopped \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -v /etc/xgrc:/etc/xgrc:ro --env-file /etc/xgrc/collector-fleet.env \
   xgrc-collector-devices

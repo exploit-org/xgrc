@@ -76,7 +76,7 @@ XGRC_GITLAB_TOKEN_FILE=/etc/xgrc/gitlab-token
 Create an invitation on the server and save it as `invite.txt`. Then connect the collector with the address of your server:
 
 ```shell
-docker run --rm -i -v /etc/xgrc:/etc/xgrc -e XGRC_KEY_FILE=/etc/xgrc/collector-gitlab.key \
+sudo docker run --rm -i -v /etc/xgrc:/etc/xgrc --env-file /etc/xgrc/collector-gitlab.env \
   xgrc-collector-gitlab enroll https://xgrc.example.com < invite.txt
 ```
 
@@ -85,7 +85,7 @@ The code works once and for one hour. At the end, the command prints the key ID 
 Start the collector:
 
 ```shell
-docker run -d --name xgrc-collector-gitlab --restart unless-stopped --read-only --tmpfs /tmp \
+sudo docker run -d --name xgrc-collector-gitlab --restart unless-stopped --read-only --tmpfs /tmp \
   --cap-drop ALL --security-opt no-new-privileges -v /etc/xgrc:/etc/xgrc:ro \
   --env-file /etc/xgrc/collector-gitlab.env xgrc-collector-gitlab
 ```
