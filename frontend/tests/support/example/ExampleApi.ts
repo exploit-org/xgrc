@@ -380,11 +380,11 @@ export class ExampleApi {
       case 'risks':
         return ok(id ? views.riskDetail(id) : views.risks());
       case 'controls':
-        return ok(id ? views.controlDetail(id, person) : states.controls());
+        return ok(id ? withoutDrafts(person, views.controlDetail(id, person)) : states.controls());
       case 'control-decisions':
         return ok(states.decisions());
       case 'requirements':
-        return ok(other ? views.requirementDetail(id!, other) : views.requirements(id!));
+        return ok(other ? withoutDrafts(person, views.requirementDetail(id!, other)) : views.requirements(id!));
       case 'scopes':
         return ok(views.scope(id!));
       case 'frameworks':
@@ -420,7 +420,7 @@ export class ExampleApi {
       case 'link-work':
         return ok(views.linkWork(query));
       case 'link-drafts':
-        return ok(views.linkDrafts(() => true));
+        return ok(seesDrafts(person) ? views.linkDrafts(() => true) : []);
       case 'ai-entrance':
         return ok(this.aiEntrance(person));
       case 'proposals':
@@ -1216,4 +1216,13 @@ function ok(body: unknown): ExampleResponse {
 
 function problem(status: number, code: string, details: string, line?: number): ExampleResponse {
   return { status, body: { code, details, ...(line !== undefined && { line }) } };
+}
+
+/** Drafts are working papers of those who write and approve them. */
+function seesDrafts({ roles }: ExamplePerson): boolean {
+  return roles.includes('LEAD') || roles.includes('APPROVER');
+}
+
+function withoutDrafts<T extends { readonly drafts: readonly unknown[] }>(person: ExamplePerson, page: T): T {
+  return seesDrafts(person) ? page : { ...page, drafts: [] };
 }

@@ -90,7 +90,8 @@ export function Navigation({ page }: { readonly page: PageName }) {
   useEffect(() => setMore(false), [page]);
 
   const place = placeOf(page, items, office);
-  const open = work?.todo.length ?? 0;
+  // The first page of an auditor has no list of work.
+  const open = user.roles.includes('AUDITOR') ? 0 : (work?.todo.length ?? 0);
   const counts: Partial<Record<PageName, number>> = { home: open, work: open, approvals: user.waitingForMe + (work ? decisionsIn(work).length : 0) };
 
   // A phone has room for four of them. The others open above the bar.

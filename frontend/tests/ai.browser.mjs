@@ -84,6 +84,15 @@ test('nobody else can send suggestions', TIMEOUT, async (t) => {
   const { page, origin } = await site(t, '/links', 'company', DESKTOP);
 
   await become(page, 'oskar', origin);
+  // An auditor sees no drafts, and no number without a list behind it.
+  await page.navigate(`${origin}/frameworks`);
+  await page.until(`${title('Frameworks')} && ${text('.page')}.includes('SOC 2')`);
+  assert.doesNotMatch(await page.evaluate(text('.page')), /suggested/);
+  assert.equal(await page.evaluate(`document.querySelector('.nav-count') === null`), true);
+  await page.navigate(`${origin}/links`);
+  await page.until(`${title('Suggested links')} && document.querySelector('.suggested') === null`);
+
+  await become(page, 'anna', origin);
   await page.navigate(`${origin}/links`);
   await page.until(`document.querySelectorAll('.suggested > li').length === 3`);
   assert.equal(await page.evaluate(`document.querySelectorAll('.page :is(input, .suggested button, .gaps button)').length`), 0);
