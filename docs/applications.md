@@ -201,7 +201,7 @@ Each attribute has the type from your rules:
 - **Send important things one by one, and masses as a group.** For a million payments, list each kind of payment with the number that nobody approved.
 - **An `identity` names one thing in the world.** It begins with the name of the application and a colon. Your application may run twice in one company. Then add the name of the installation, such as `crm:eu/exports/q4`.
 - **One list can have up to 10,000 items and 3 MB**, and the whole answer up to 16 MB. The collector cuts off the rest of a longer list and marks it as incomplete. Split such a list into parts with their own `scope`, such as one for each department. One part must be called `main`. When nothing is left in a part, go on sending it with an empty list. Keep the names of the parts, because XGRC takes 1,000 lists of one source at most, counted over all facts and all time.
-- **One item can have up to 32 attributes**, an `id` with 512 characters, and texts with 1,024 characters. An item with more is left out, and the list isn't complete.
+- **One item can have up to 32 attributes.** Its `id` can have 512 characters. A text can have 1,024. An item with more is left out, and the list isn't complete.
 - **One installation can have about 100,000 results**, one for each thing and each check about it. XGRC refuses a list with more. Group the things then.
 
 ## People

@@ -28,7 +28,7 @@ One installation serves one company.
 The server connects only to PostgreSQL, your identity provider, and the timestamp authority if
 you set one. A collector takes its settings from its own environment and files. The answer of the
 server to a collector is a receipt or an error. For an application, it also says whether its rules are approved, and the
-collector then reads again sooner. Nothing in it changes what the collector reads.
+collector then reads again sooner. The answer can't change what the collector reads.
 
 ### Collectors
 
