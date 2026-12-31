@@ -118,8 +118,17 @@ class Page {
     this.context = context;
   }
 
+  /** Rarely, Firefox opens the page and never says so. A page that really does not open fails the second time too. */
   async navigate(url) {
-    await this.connection.send('browsingContext.navigate', { context: this.context, url, wait: 'complete' });
+    const open = () => this.connection.send('browsingContext.navigate', { context: this.context, url, wait: 'complete' });
+
+    await open().catch((cause) => {
+      if (!(cause instanceof NoAnswer)) throw cause;
+
+      process.stderr.write(`Firefox did not answer while it opened ${url}. Trying once more.\n`);
+
+      return open();
+    });
   }
 
   async resize({ width, height, scale = 1 }) {
